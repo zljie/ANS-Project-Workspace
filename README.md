@@ -20,6 +20,10 @@ A repository-agnostic project workspace specification for human–AI collaborati
 - [Project-Scrum：迭代执行与交付管理](docs/Project-Scrum.md)
 - [Project-ANS：框架与项目实例化契约](docs/Project-ANS.md)
 
+## 分支治理
+
+\`main\` 默认仅维护讨论与设计。正式版本的开发、构建及回归使用独立发布分支，详见 [分支治理规范](docs/Branch-Policy.md)。
+
 ## 当前状态
 
 本仓库记录规范和设计，尚未实现 CLI、自动初始化、迁移或真实项目验收。先确认契约，再逐步实现。
