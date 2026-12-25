@@ -18,6 +18,7 @@ A repository-agnostic project workspace specification for human–AI collaborati
 - [AWP 1.0 设计理念与初始结构](docs/AWP-1.0-Design.md)
 - [Project-Control：项目治理与交付承诺](docs/Project-Control.md)
 - [Project-Scrum：迭代执行与交付管理](docs/Project-Scrum.md)
+- [Project-ANS：框架与项目实例化契约](docs/Project-ANS.md)
 
 ## 当前状态
 
