@@ -24,6 +24,7 @@ A repository-agnostic project workspace specification for human–AI collaborati
 - [Project-Scrum：迭代执行与交付管理](docs/Project-Scrum.md)
 - [Project-ANS：框架与项目实例化契约](docs/Project-ANS.md)
 - [Project-Wiki：基于 OKF 的项目知识体系](docs/Project-Wiki.md)
+- [Project-Evidence：事实记录与证据校验](docs/Project-Evidence.md)
 
 ## 分支治理
 

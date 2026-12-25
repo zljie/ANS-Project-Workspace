@@ -35,7 +35,7 @@
 
 根规范：[Project Workspace](Project-Workspace.md)。
 
-职责域详细说明：[Project-Control](Project-Control.md) · [Project-Wiki](Project-Wiki.md) · [Project-Scrum](Project-Scrum.md) · [Project-ANS](Project-ANS.md)。
+职责域详细说明：[Project-Control](Project-Control.md) · [Project-Wiki](Project-Wiki.md) · [Project-Scrum](Project-Scrum.md) · [Project-ANS](Project-ANS.md) · [Project-Evidence](Project-Evidence.md)。
 
 ## 3. ANS 的三层实例化
 
@@ -64,6 +64,7 @@ Project-ANS/
 - 主 Agent 在授权范围内规划、协调、监控、处理工程问题并汇报实际证据；明确需要人的决策，而非把普通技术步骤反复交给用户。
 - ANS 组织专业 Agent 完成规划、执行、独立 Review 和 Retrospective。
 - 每个对象由稳定 ID 连接：Goal → Requirement/Decision → Story → Task → Commit → Test Evidence → Release → Acceptance。
+- Evidence 记录并校验证据，不替代决策。证据可以约束决策，但不能替代决策。
 - 对已编码、已提交、已测试、已部署、业务已验收分别记录；测试证据必须绑定精确目标版本及环境。未执行标记 NOT_RUN，不能以模拟或接口存在代替真实验收。
 - 决策与任务状态有版本、作者、时间、证据及有效范围；生成的驾驶舱和列表是权威记录的投影，不建立另一套手工状态正本。
 
@@ -101,6 +102,6 @@ ans-workspace upgrade --dry-run
 - 项目实例与既有 ANS 初始化器的兼容映射、升级及回滚；
 - 多仓库提交组合、依赖和交付基线；
 - 项目视图如何从该项目权威记录生成；
-- 证据存放、敏感材料边界及任务恢复的验收用例。
+- Evidence 机器 Schema、采集/校验器及任务恢复的实际验收用例（设计见 [Project-Evidence](Project-Evidence.md)）。
 
 以上均须在后续正式规范中明确，不以当前设计草案冒充已实现能力。

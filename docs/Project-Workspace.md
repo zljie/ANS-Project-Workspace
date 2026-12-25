@@ -94,7 +94,7 @@ environments: []
 
 ## 6. 对 Project-Evidence 的接口
 
-根规范提供证据可追溯所需的项目 ID、repo ID、源码 commit、env ID 和模块定位。具体 TestRun、Artifact、Review、Release、Acceptance 与证据保留策略将由 Project-Evidence 另行定义。
+根规范提供证据可追溯所需的项目 ID、repo ID、源码 commit、env ID 和模块定位。具体 Run、Artifact、Verification、Release、Acceptance 与证据保留策略见 [Project-Evidence](Project-Evidence.md)。Evidence 记录并校验证据，不替代 Control、Scrum 或授权责任人的决策。
 
 证明某次交付时冻结当次仓库提交组合、相关配置和环境；后续工作树变更不能改变历史证据所指的版本。同一 Workspace 可跨宿主或模型续接，但必须重新确认实际宿主资产、授权及源码是否与历史候选一致，避免把不同版本的 PASS 拼成一次不存在的交付。
 
