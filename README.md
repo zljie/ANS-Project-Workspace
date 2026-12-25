@@ -15,6 +15,10 @@ A repository-agnostic project workspace specification for human–AI collaborati
 
 ## 规范
 
+一个 Workspace 只管理一个项目，兼容一个或多个属于该项目的代码仓库。默认独立管理仓库，渐进式初始化，正式研发须确认目标及验收并具备必要项目实例与环境。
+
+- [Project Workspace 根规范与初始化原则](docs/Project-Workspace.md)
+
 - [AWP 1.0 设计理念与初始结构](docs/AWP-1.0-Design.md)
 - [Project-Control：项目治理与交付承诺](docs/Project-Control.md)
 - [Project-Scrum：迭代执行与交付管理](docs/Project-Scrum.md)

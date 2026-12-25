@@ -4,35 +4,36 @@
 
 ## 1. 核心目标
 
-在多个项目持续迭代的情况下，人与主 Agent 共享项目目标、业务认知、决策、任务、质量标准与实际交付证据。Agent 更换模型、宿主、会话或电脑时，不必重新收集已确定的项目上下文。聊天是沟通入口，不是项目管理的唯一权威记录。
+在单个项目持续迭代的情况下，人与主 Agent 共享项目目标、业务认知、决策、任务、质量标准与实际交付证据。一个 Workspace 仅对应一个项目，不承担项目组合管理。Agent 更换模型、宿主、会话或电脑时，不必重新收集已确定的项目上下文。聊天是沟通入口，不是项目管理的唯一权威记录。
 
 ## 2. 项目级工作空间
 
 目录是逻辑职责划分；不强制每个目录独立 Git 仓库，也不强制已有代码迁移。一个独立项目管理仓库可引用多个代码仓库的精确版本。
 
 ```text
-Workspace/
-  Portfolio/              # 多项目优先级、资源与组合视图
-  <project>/
-    PROJECT.md            # 人类可读：项目入口
-    project.yaml          # 机器可读：身份、资产与仓库映射
-    Project-Control/      # 章程、Goal、里程碑、决策
-    Project-Wiki/         # 业务知识、PRD、SDD、设计与规范
-    Project-Scrum/        # Backlog、Story、Sprint、Task、复盘
-    Project-ANS/          # 项目级 ANS 实例
-    Project-Evidence/     # 测试、发布、交付与验收证据
-    git-code-1/           # 实际代码仓库，可另行维护
-    git-code-2/
+<project-workspace>/
+  PROJECT.md              # 人类可读：项目入口
+  project.yaml            # 机器可读：身份、资产与仓库映射
+  AGENTS.md               # Agent 入口与协作规则
+  .gitignore              # 保护不应入 Git 的文件
+  Project-Control/        # 章程、Goal、里程碑、决策
+  Project-Wiki/           # 业务知识、PRD、SDD、设计与规范
+  Project-Scrum/          # Backlog、Story、Sprint、Task、复盘
+  Project-ANS/            # 项目级 ANS 实例
+  Project-Evidence/       # 测试、发布、交付与验收证据
+  git-code-1/             # 实际代码仓库，可另行维护
+  git-code-2/
 ```
 
 | 职责域 | 权威记录 | 主要回答 |
 |---|---|---|
-| Portfolio | 项目索引、优先级、资源分配 | 哪些项目值得投入？ |
 | Project-Control | Goal、Milestone、Decision | 为什么做、做到哪里？ |
 | Project-Wiki | 业务资料、需求及设计规范 | 已经知道、确认了什么？ |
 | Project-Scrum | Story、Sprint、Task、Review、Retrospective | 这轮做什么？ |
 | Project-ANS | 版本锁、角色实例、规则及绑定 | Agent 如何开展工作？ |
 | Project-Evidence | 测试、源版本、发布、验收回执 | 凭什么证明做完？ |
+
+根规范：[Project Workspace](Project-Workspace.md)。
 
 职责域详细说明：[Project-Control](Project-Control.md) · [Project-Wiki](Project-Wiki.md) · [Project-Scrum](Project-Scrum.md) · [Project-ANS](Project-ANS.md)。
 
@@ -99,7 +100,7 @@ ans-workspace upgrade --dry-run
 - project.yaml 与 ans.lock.yaml 的机器可验证 Schema；
 - 项目实例与既有 ANS 初始化器的兼容映射、升级及回滚；
 - 多仓库提交组合、依赖和交付基线；
-- 项目视图如何从权威记录生成，如何处理跨项目优先级；
+- 项目视图如何从该项目权威记录生成；
 - 证据存放、敏感材料边界及任务恢复的验收用例。
 
 以上均须在后续正式规范中明确，不以当前设计草案冒充已实现能力。
