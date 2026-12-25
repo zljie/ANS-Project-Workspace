@@ -20,7 +20,7 @@ OKF 官方仓库同时介绍了与 Apache OSSIE 语义模型链接的用例；�
 
 ## 2. 逻辑分层与目录
 
-原始资料与编译后知识应区分。为避免原始 Markdown 或 schema 文件被 OKF 读取器误识别为知识概念，建议将 `wiki/` 明确作为 OKF bundle 根，`raw/` 和 `schema/` 独立于该根。逻辑结构如下：
+原始资料与编译后知识应区分。为避免原始 Markdown 或 schema 文件被 OKF 读取器误识别为知识概念，建议将 `wiki/` 明确作为 OKF bundle 根，`raw/` 和 `schema/` 独立于该根。逻辑结构如下（兼容接入时，既有 ANS 的 wiki/workitems、wiki/iterations、wiki/reviews 等管理正本即使物理上位于同一上层目录，也必须通过显式映射排除于 OKF bundle 的知识编译范围，不自动复制或生成重复的正本）：
 
 ```text
 Project-Wiki/
@@ -69,7 +69,7 @@ sources:
     resource: "https://example.invalid/project/spec/value-sandbox"
     title: 经营沙盘设计
 x-awp-source-revision: "<待绑定真实提交>"
-x-awp-verification-state: NOT_RUN
+x-awp-evidence-refs: []        # 示例：暂无核验证据，状态由 Evidence 投影
 ---
 # 业务语义
 配置草稿和已发布版本应相互隔离。[^design]
@@ -79,6 +79,8 @@ x-awp-verification-state: NOT_RUN
 
 [^design]: 经营沙盘设计说明。
 ```
+
+Wiki 的 verified 记录指知识条目本身的核验时间与来源，不能代替任务、运行或交付验收状态。业务验证通过、未运行、失败等可变状态由 Evidence 及 Control/Scrum 的权威记录投影；不得在 Wiki 头部独立维护第二份状态。
 
 当源代码、需求、本体版本或业务规则发生变化，受影响知识必须提示复核，不将旧版本验证直接用于新版本。验证事件与源修订、结果、验证范围关联；实际代码运行、真实数据联调及业务接受的状态分别记录。
 
