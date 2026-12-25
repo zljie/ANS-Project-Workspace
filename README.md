@@ -1,0 +1,22 @@
+# ANS-Project-Workspace
+
+A repository-agnostic project workspace specification for human–AI collaboration, project governance, and ANS instantiation.
+
+**ANS Project Workspace 1.0 — 设计草案。**
+
+## 为什么建设
+
+一个企业项目往往跨越需求、业务知识、设计、代码仓库、测试与交付。Monorepo 或 Multi-repo 解决代码组织问题，却不天然解决人与 AI 的协作、决策延续和交付状态管理。ANS Project Workspace（AWP）旨在提供统一的项目工作空间契约，让人和 Agent 基于同一份项目权威记录开展工作。
+
+- 人负责产品目标、业务决策和最终接受。
+- 主 Agent 负责项目治理、计划、执行监督、证据核查与反馈。
+- AI-Native-Scrum（ANS）负责组织专业 Agent 及研发执行闭环。
+- AWP 不限定代码仓库拓扑，也不替代 ANS。
+
+## 规范
+
+- [AWP 1.0 设计理念与初始结构](docs/AWP-1.0-Design.md)
+
+## 当前状态
+
+本仓库记录规范和设计，尚未实现 CLI、自动初始化、迁移或真实项目验收。先确认契约，再逐步实现。
