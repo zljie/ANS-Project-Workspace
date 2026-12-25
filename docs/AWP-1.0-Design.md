@@ -34,6 +34,8 @@ Workspace/
 | Project-ANS | 版本锁、角色实例、规则及绑定 | Agent 如何开展工作？ |
 | Project-Evidence | 测试、源版本、发布、验收回执 | 凭什么证明做完？ |
 
+职责域详细说明：[Project-Control](Project-Control.md) · [Project-Scrum](Project-Scrum.md)。
+
 ## 3. ANS 的三层实例化
 
 AWP 和 AI-Native-Scrum 是互补的独立项目。
