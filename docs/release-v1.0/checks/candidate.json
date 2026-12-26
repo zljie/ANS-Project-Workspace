@@ -1,0 +1,333 @@
+{
+  "candidate": "9b212b68f70dff443baa8119b07c61fe289fdc93",
+  "scope": "isolated synthetic fixtures, local engineering verification only",
+  "design": "aabceac65f4ce2abb8c614974599cacb29ab532d",
+  "entries": {
+    "source": {
+      "tree": "e4219192126bf6b715968f62026716ef35f720e4",
+      "started": "2026-12-26T04:33:41+00:00",
+      "entry": "source",
+      "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+      "validation_python": "3.13.18",
+      "result": "PASS",
+      "zip_sha256": "28f2609b44492631773e32d97999d7bcfbfcf3cc6d54d18f79bd96600bd90bc2",
+      "cli_sha256": "c800be6bab71394f325b1cfb639aefde463b7dcd7d69b5aa6f09114834495033",
+      "tests": 41,
+      "skipped": 0,
+      "invocations": 278,
+      "unexpected_exits": 0,
+      "finished": "2026-12-26T04:36:29+00:00",
+      "index_sha256": "86b239d9e2110b8d734e3c887f865ac104b54d389663754337aec8fd642728da",
+      "log_sha256": "353a9b6278bf23b598f02ae31de74024f8357e17a9e9ed61ea29e12b3e522f6f",
+      "transcript_sha256": "c880c33e572a58bb315fa0a32013c805364d54c903cf1c070b5c3a268ae2ad97",
+      "commands": [
+        {
+          "argv": [
+            "<validation-python>",
+            "-B",
+            "tools/build.py"
+          ],
+          "log": "build.log",
+          "exit": 0
+        },
+        {
+          "argv": [
+            "<validation-python>",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests",
+            "-v"
+          ],
+          "log": "suite.log",
+          "exit": 0
+        }
+      ],
+      "verified_files": 95,
+      "cli_exits": {
+        "0": 201,
+        "1": 75,
+        "2": 2
+      },
+      "recorded_runs": {
+        "PASS": 19,
+        "FAIL": 1,
+        "BLOCKED": 4
+      },
+      "blocked_before_run": 7,
+      "assertion_and_retest": [
+        {
+          "ac": [
+            "AC-1"
+          ],
+          "actor": {
+            "account": "uid:501",
+            "adapter_sha256": "c5fd05ef16ba9eb8e180767987d5e034a0d66a0ae0c7bd2675365f3a13cf49da",
+            "host": "386febefbb78b3db561f7e310173a374dd70116fc193e91fc68eeaabfa9622e1",
+            "kind": "local_process",
+            "role": "test_agent",
+            "session": "322e415e0567ab6222e4e0dc2985e7f7e327b79cafb2f7c4c01b3b3c6413db91",
+            "tool": "unittest",
+            "version": "Python 3.9.6"
+          },
+          "adapter_exit": 1,
+          "artifact": "32fbc87cfa1dee8f06c3c69895e13bca3a6d7f2bb0304b252f3e85c60c09f6b7",
+          "at": "2026-12-26T04:34:45.298603Z",
+          "candidate": {
+            "commits": {
+              "api": "7d83c2a97e72f2dc72f9d81144ea728f3bf649a0",
+              "code": "75a82ae56be446b15197a8effca530e8561273c8"
+            },
+            "context": "44e985c39073954b0fe9f75293612ed404a3b9d98f2eb7e5817714d8345db893",
+            "environment": {
+              "authorization": "fixture:local-only",
+              "credential_ref": null,
+              "data_version": "v1",
+              "id": "lab",
+              "kind": "fixture",
+              "scope": "隔离合成数据"
+            },
+            "framework": "b275e31047344843c6d75ce40ab542b775cd4eaa"
+          },
+          "command": [
+            "python3",
+            "-B",
+            "-m",
+            "unittest",
+            "-v",
+            "test_calc.py"
+          ],
+          "exit_code": 1,
+          "goal": "GOAL-1",
+          "id": "a336f371291918e2878a40e26b6f8a895edcfe9c50a704f7c956b64e06865da4",
+          "previous": null,
+          "published_at": "2026-12-26T04:34:45.950105Z",
+          "raw": "362f3323ee88c08f0f76bbe8e850fe4b092662b561bb56fd4141fedfdcffcca1",
+          "reason": "fixture assertion failed",
+          "result": "FAIL",
+          "run": "a8b1ded58074204d885f9643d41e99c95f01dea9707b66edeff4d6bad97e5c6d",
+          "story": "STORY-1",
+          "task": "TASK-1"
+        },
+        {
+          "ac": [
+            "AC-1"
+          ],
+          "actor": {
+            "account": "uid:501",
+            "adapter_sha256": "c5fd05ef16ba9eb8e180767987d5e034a0d66a0ae0c7bd2675365f3a13cf49da",
+            "host": "386febefbb78b3db561f7e310173a374dd70116fc193e91fc68eeaabfa9622e1",
+            "kind": "local_process",
+            "role": "test_agent",
+            "session": "cc8c12b8466c01a265069a053cd657580ecf9b6e830a5c71d5b00ad2d962e93b",
+            "tool": "unittest",
+            "version": "Python 3.9.6"
+          },
+          "adapter_exit": 0,
+          "artifact": "26d91ed15655186106210bb95028bc45cb838004769d4fb93331cfdf614f8860",
+          "at": "2026-12-26T04:34:47.950978Z",
+          "candidate": {
+            "commits": {
+              "api": "7d83c2a97e72f2dc72f9d81144ea728f3bf649a0",
+              "code": "82356046b18092aef35715a354de642116750aba"
+            },
+            "context": "44e985c39073954b0fe9f75293612ed404a3b9d98f2eb7e5817714d8345db893",
+            "environment": {
+              "authorization": "fixture:local-only",
+              "credential_ref": null,
+              "data_version": "v1",
+              "id": "lab",
+              "kind": "fixture",
+              "scope": "隔离合成数据"
+            },
+            "framework": "b275e31047344843c6d75ce40ab542b775cd4eaa"
+          },
+          "command": [
+            "python3",
+            "-B",
+            "-m",
+            "unittest",
+            "-v",
+            "test_calc.py"
+          ],
+          "exit_code": 0,
+          "goal": "GOAL-1",
+          "id": "74da7c7bababceeb1b26cdc09f7f73741486e5437a09f35eef17e0d72abd8a9a",
+          "previous": "a336f371291918e2878a40e26b6f8a895edcfe9c50a704f7c956b64e06865da4",
+          "published_at": "2026-12-26T04:34:48.756486Z",
+          "raw": "e57ad7f141a2e528b6e739d4d3c29e95187dec51e62760f16dad944fccefd118",
+          "reason": "native verification and test summary agree (fixture)",
+          "result": "PASS",
+          "run": "e2b9a19854d101c8aa8de375826ff97f0c1316c74b8292e3155256d2ac30534a",
+          "story": "STORY-1",
+          "task": "TASK-1"
+        }
+      ]
+    },
+    "zip": {
+      "tree": "e4219192126bf6b715968f62026716ef35f720e4",
+      "started": "2026-12-26T04:33:41+00:00",
+      "entry": "zip",
+      "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+      "validation_python": "3.13.18",
+      "result": "PASS",
+      "zip_sha256": "28f2609b44492631773e32d97999d7bcfbfcf3cc6d54d18f79bd96600bd90bc2",
+      "cli_sha256": "28f2609b44492631773e32d97999d7bcfbfcf3cc6d54d18f79bd96600bd90bc2",
+      "tests": 41,
+      "skipped": 0,
+      "invocations": 278,
+      "unexpected_exits": 0,
+      "finished": "2026-12-26T04:36:07+00:00",
+      "index_sha256": "0e90ac37a5f211224552e07dacf37dc981d1cbec3130ba4d907affdf7bc83e0d",
+      "log_sha256": "b94a0c60e91b0f39182ebe15722b2588aaa877fd59a19e6125a841f861f8b4bc",
+      "transcript_sha256": "f50b2b3803b03e56bb0c2529f288f5749105d95af00b48c114721bd5bd0f7d2d",
+      "commands": [
+        {
+          "argv": [
+            "<validation-python>",
+            "-B",
+            "tools/build.py"
+          ],
+          "log": "build.log",
+          "exit": 0
+        },
+        {
+          "argv": [
+            "<validation-python>",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests",
+            "-v"
+          ],
+          "log": "suite.log",
+          "exit": 0
+        }
+      ],
+      "verified_files": 95,
+      "cli_exits": {
+        "0": 201,
+        "1": 75,
+        "2": 2
+      },
+      "recorded_runs": {
+        "PASS": 19,
+        "FAIL": 1,
+        "BLOCKED": 4
+      },
+      "blocked_before_run": 7,
+      "assertion_and_retest": [
+        {
+          "ac": [
+            "AC-1"
+          ],
+          "actor": {
+            "account": "uid:501",
+            "adapter_sha256": "c5fd05ef16ba9eb8e180767987d5e034a0d66a0ae0c7bd2675365f3a13cf49da",
+            "host": "386febefbb78b3db561f7e310173a374dd70116fc193e91fc68eeaabfa9622e1",
+            "kind": "local_process",
+            "role": "test_agent",
+            "session": "f8b32fa1c35d3e5efb379833bad74ace2fa15883b1686f5a413f554990ed632a",
+            "tool": "unittest",
+            "version": "Python 3.13.18"
+          },
+          "adapter_exit": 1,
+          "artifact": "6208d103d169f75ee748e4bce2a4ab610a5e6806f90fb1a402d492b8faf88702",
+          "at": "2026-12-26T04:34:38.230571Z",
+          "candidate": {
+            "commits": {
+              "api": "237eac35c111c0436dc7580c111b745c17a628f0",
+              "code": "047a8d7e8193eb153cfe04e1bb503714743d07db"
+            },
+            "context": "eb61bc573c581d7a99e20f5d163fb2d9ce4d1d639452e3ce9a785a2a74edcdce",
+            "environment": {
+              "authorization": "fixture:local-only",
+              "credential_ref": null,
+              "data_version": "v1",
+              "id": "lab",
+              "kind": "fixture",
+              "scope": "隔离合成数据"
+            },
+            "framework": "b275e31047344843c6d75ce40ab542b775cd4eaa"
+          },
+          "command": [
+            "python3",
+            "-B",
+            "-m",
+            "unittest",
+            "-v",
+            "test_calc.py"
+          ],
+          "exit_code": 1,
+          "goal": "GOAL-1",
+          "id": "b9e51ef134e408436e252f2bbb7957037c517fb2b5de913d3980e00f517bebf4",
+          "previous": null,
+          "published_at": "2026-12-26T04:34:38.812734Z",
+          "raw": "deda51d0f15839c97c1cadcac8455895ac3ac89fbe3c77fdbc6e0d5287c18b4f",
+          "reason": "fixture assertion failed",
+          "result": "FAIL",
+          "run": "316116d5621b67e940a3eeefc1ed2ed4f77dcade3fccc2a61adb40681885ec9b",
+          "story": "STORY-1",
+          "task": "TASK-1"
+        },
+        {
+          "ac": [
+            "AC-1"
+          ],
+          "actor": {
+            "account": "uid:501",
+            "adapter_sha256": "c5fd05ef16ba9eb8e180767987d5e034a0d66a0ae0c7bd2675365f3a13cf49da",
+            "host": "386febefbb78b3db561f7e310173a374dd70116fc193e91fc68eeaabfa9622e1",
+            "kind": "local_process",
+            "role": "test_agent",
+            "session": "a5c940ec4ebcc3a9e8db199c9e59b0e37914ee2cb5c92aa9148721e7174c2d64",
+            "tool": "unittest",
+            "version": "Python 3.13.18"
+          },
+          "adapter_exit": 0,
+          "artifact": "e3ccd675b8f10d6c7cb8d1a8fcda3db273737862473cd491f74f9886d6178668",
+          "at": "2026-12-26T04:34:40.497327Z",
+          "candidate": {
+            "commits": {
+              "api": "237eac35c111c0436dc7580c111b745c17a628f0",
+              "code": "7d8a59f37ebcf185e703ee8ecae91a4e8b4abde8"
+            },
+            "context": "eb61bc573c581d7a99e20f5d163fb2d9ce4d1d639452e3ce9a785a2a74edcdce",
+            "environment": {
+              "authorization": "fixture:local-only",
+              "credential_ref": null,
+              "data_version": "v1",
+              "id": "lab",
+              "kind": "fixture",
+              "scope": "隔离合成数据"
+            },
+            "framework": "b275e31047344843c6d75ce40ab542b775cd4eaa"
+          },
+          "command": [
+            "python3",
+            "-B",
+            "-m",
+            "unittest",
+            "-v",
+            "test_calc.py"
+          ],
+          "exit_code": 0,
+          "goal": "GOAL-1",
+          "id": "3f6a4a6a2ea2f42291e25f29a085520f63c4c20236042ac3da19725263278790",
+          "previous": "b9e51ef134e408436e252f2bbb7957037c517fb2b5de913d3980e00f517bebf4",
+          "published_at": "2026-12-26T04:34:41.130212Z",
+          "raw": "274b60c516357cbea2450ac971dbf29ff71dd656b67347043cca221cb0807a16",
+          "reason": "native verification and test summary agree (fixture)",
+          "result": "PASS",
+          "run": "8b7bad2cf9dea17e9b3dd9b8c08f9c52adfcd038ebc5771e75b665f41a2b40fe",
+          "story": "STORY-1",
+          "task": "TASK-1"
+        }
+      ]
+    }
+  }
+}
