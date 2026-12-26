@@ -1,0 +1,138 @@
+"""Machine contracts, exported as JSON Schema and checked without a runtime dependency.
+
+Only the keywords used below are interpreted. Cross-document invariants live with
+their owners. The CLI never evaluates third-party schemas or resolves remote refs.
+"""
+from __future__ import annotations
+
+import re
+from datetime import datetime
+
+from . import VERSION
+from .storage import Problem, require
+
+MODULES = {key: "Project-" + ("ANS" if key == "ans" else key.title())
+           for key in ("control", "scrum", "ans", "wiki", "evidence")}
+TEXT = {"type": "string", "minLength": 1, "pattern": r"\S"}
+ID = {"type": "string", "pattern": r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$"}
+SHA = {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+COMMIT = {"type": "string", "pattern": "^[a-f0-9]{40}([a-f0-9]{24})?$"}
+TIME = {"type": "string", "format": "date-time"}
+BOOL = {"type": "boolean"}
+INT = {"type": "integer"}
+REF = {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@-]{0,199}$"}
+
+
+def obj(**fields):
+    return {"type": "object", "properties": fields, "required": list(fields),
+            "additionalProperties": False}
+
+
+def array(item, minimum=0):
+    return {"type": "array", "items": item, "minItems": minimum, "uniqueItems": True}
+
+
+def one(*values):
+    return {"type": "string", "enum": list(values)}
+
+
+def maybe(schema):
+    return {**schema, "type": [schema["type"], "null"]}
+
+
+def mapping(item):
+    return {"type": "object", "additionalProperties": item, "minProperties": 1}
+
+
+def identifier(prefix):
+    return {"type": "string", "pattern": "^" + prefix + "-[a-zA-Z0-9][a-zA-Z0-9_-]{0,69}$"}
+
+
+def record(prefix, **fields):
+    return obj(id=identifier(prefix), project=ID, revision={"type": "integer", "minimum": 1},
+               author=ID, updated_at=TIME, title=TEXT, **fields)
+
+
+ENV = obj(id=ID, kind=one("fixture", "local", "test", "staging", "production"),
+          scope=TEXT, data_version=ID, authorization=maybe(REF), credential_ref=maybe(REF))
+REPO = obj(id=ID, location=TEXT, purpose=TEXT, authorization=REF,
+           branch=maybe(TEXT), commit=COMMIT)
+SCHEMAS = {
+    "project": obj(awp_version=one(VERSION), project=obj(id=ID, name=TEXT, owner=maybe(ID)),
+                   modules=obj(**{key: TEXT for key in MODULES}),
+                   repositories=array(REPO), environments=array(ENV)),
+    "environment": ENV,
+    "goal": record("GOAL", value=TEXT, status=one("draft", "confirmed", "closed", "paused"),
+                   authorization=maybe(REF), constraints=array(TEXT), non_goals=array(TEXT),
+                   criteria=array(obj(id=identifier("GSC"), expected=TEXT), 1)),
+    "decision": record("DEC", goal=identifier("GOAL"), scope=TEXT, rationale=TEXT,
+                       authority=maybe(REF), supersedes=maybe(identifier("DEC"))),
+    "risk": record("RISK", goal=identifier("GOAL"), impact=TEXT, mitigation=TEXT, owner=ID),
+    "story": record("STORY", goal=identifier("GOAL"), scope=TEXT,
+                    criteria=array(obj(id=identifier("AC"), gsc=identifier("GSC"), expected=TEXT), 1)),
+    "sprint": record("SPRINT", stories=array(identifier("STORY"), 1), timebox=TEXT, review=maybe(REF)),
+    "task": record("TASK", story=identifier("STORY"), ac=array(identifier("AC"), 1),
+                   status=TEXT, role=ID, repo=ID, env=ID, scope=TEXT, inputs=array(TEXT, 1),
+                   tests=array(TEXT, 1), blockers=array(TEXT), next_step=TEXT),
+    "lock": obj(schema=one("awp-ans-lock/1"), source=TEXT, commit=COMMIT, version=TEXT,
+                bootstrap=mapping(SHA), framework_manifest=SHA, assets=mapping(SHA),
+                executable=array(TEXT), compatibility=one("initdir/framework-version-v1")),
+    "instance": obj(schema=one("awp-instance/1"), project=ID, mode=TEXT,
+                    repos=array(ID), roles=array(ID), standards=array(TEXT),
+                    required_capabilities=array(ID)),
+    "profile": obj(role=ID, contract=TEXT, profile=TEXT, skills=array(TEXT),
+                   extensions=array(TEXT), boundary=TEXT),
+    "binding": obj(repo=ID, markers=array(TEXT), test_hint=maybe(TEXT)),
+}
+
+
+def export(name):
+    return {"$schema": "https://json-schema.org/draft/2020-12/schema",
+            "title": "AWP 1.0 " + name, **SCHEMAS[name]}
+
+
+TYPES = {"object": dict, "string": str, "boolean": bool, "array": list,
+         "integer": int, "null": type(None)}
+
+
+def validate(name, value):
+    check(SCHEMAS[name], value, name)
+    return value
+
+
+def check(spec, value, path):
+    kinds = spec["type"]
+    if isinstance(kinds, str):
+        kinds = [kinds]
+    require(any(type(value) is TYPES[k] for k in kinds), f"{path}: expected {' or '.join(kinds)}")
+    if value is None:
+        return
+    if "enum" in spec:
+        require(value in spec["enum"], f"{path}: expected {' | '.join(spec['enum'])}")
+    if isinstance(value, dict):
+        fields = spec.get("properties", {})
+        missing = set(spec.get("required", ())) - value.keys()
+        require(not missing, f"{path}: missing {', '.join(sorted(missing))}")
+        require(len(value) >= spec.get("minProperties", 0), f"{path}: empty mapping")
+        for key, item in value.items():
+            sub = fields.get(key, spec["additionalProperties"])
+            require(sub is not False, f"{path}: unknown field")
+            check(sub, item, f"{path}.{key}")
+    elif isinstance(value, list):
+        require(len(value) >= spec["minItems"], f"{path}: empty list")
+        for i, item in enumerate(value):
+            require(item not in value[:i], f"{path}: duplicate entry")
+            check(spec["items"], item, f"{path}[{i}]")
+    elif isinstance(value, str):
+        require(len(value) >= spec.get("minLength", 0) and "\0" not in value, f"{path}: invalid text")
+        if "pattern" in spec:
+            require(re.search(spec["pattern"], value) and not value.endswith("\n"),
+                    f"{path}: invalid format")
+        if spec.get("format") == "date-time":
+            try:
+                parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            except ValueError as exc:
+                raise Problem(f"{path}: invalid timestamp") from exc
+            require("T" in value and parsed.tzinfo is not None, f"{path}: timezone required")
+    elif "minimum" in spec:
+        require(value >= spec["minimum"], f"{path}: below minimum")
