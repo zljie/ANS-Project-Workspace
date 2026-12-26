@@ -86,11 +86,15 @@ class Workspace:
             self._local_checked = True
         return safe(self.root, ".awp-local/" + name)
 
-    def protect_raw(self):
+    def protect_raw(self, name="sample.json"):
         raw = self.data["modules"]["evidence"] + "/raw/"
+        tracked = git(self.root, "--literal-pathspecs", "ls-files", "-z", "--", raw, binary=True)
         require(
-            git(self.root, "check-ignore", "-q", "--no-index", "--", raw + "sample.json", optional=True)
-            is not None,
+            set(tracked.split(b"\0")) <= {b"", (raw + ".gitkeep").encode()},
+            "tracked private Evidence raw file, review the index before verification",
+        )
+        require(
+            git(self.root, "check-ignore", "-q", "--no-index", "--", raw + name, optional=True) is not None,
             "protect the Evidence raw directory in .gitignore",
         )
 
@@ -225,9 +229,16 @@ def attach(root, args):
             value = {"project": ws.project["id"], "path": str(target)}
             if binding.exists():
                 require(load(binding) == value, "local repository binding conflict")
+        pending = []
         for key, repo in ws.repos.items():
-            if key != name:
-                require(repository(ws.location(repo)) != common, "repository already registered")
+            if key == name:
+                continue
+            # Fresh clones have no machine bindings. Restore an existing ID separately,
+            # but do not register new IDs until all earlier mappings can be checked.
+            if prior and repo["location"].startswith("local:") and not ws.local(f"repos/{key}.json").exists():
+                pending.append(key)
+                continue
+            require(repository(ws.location(repo)) != common, "repository already registered")
         state = snapshot(target)
         scan = legacy(target)
         require(not scan["conflicts"], "ambiguous legacy authorities, review adopt --dry-run first")
@@ -248,12 +259,12 @@ def attach(root, args):
                 }
             )
             check_manifest(ws.data)
-        if binding:
-            write(binding, value, reuse=True)
+        restored = binding and write(binding, value, reuse=True)
         if not prior:
             ws.save()
         return {
-            "action": "unchanged" if prior else "attached",
+            "action": "attached" if not prior else "restored" if restored else "unchanged",
+            "pending_bindings": pending,
             "id": name,
             "location": location,
             **state,

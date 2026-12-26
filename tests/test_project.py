@@ -102,6 +102,29 @@ class ProjectTest(Sandbox):
         self.assertEqual({r["id"] for r in repos}, {"api", "ui"})
         self.assertEqual(len(repos), 2)
 
+    def test_clone_restores_multiple_external_bindings_one_at_a_time(self):
+        self.init()
+        api = self.repo(self.tmp / "api", {"schema.txt": "v1"})
+        ui = self.repo(self.tmp / "ui", {"package.json": "{}"})
+        for repo in (api, ui):
+            self.call("attach", repo, "--external")
+        self.commit(self.ws)
+        clone = self.tmp / "fresh-manager"
+        self.git(self.tmp, "clone", "--quiet", "--no-hardlinks", str(self.ws), str(clone))
+        self.ws = clone
+        before = tree(api), tree(ui), (clone / "project.yaml").read_bytes()
+        self.call("attach", ui, "--external", "--id", "other", code=1)
+        restored = self.call("attach", ui, "--external")
+        self.assertEqual(restored["action"], "restored")
+        self.assertEqual(restored["pending_bindings"], ["api"])
+        self.assertIn("api", str(self.call("doctor", code=1)["errors"]))
+        self.call("attach", ui, "--external", "--id", "api", code=1)
+        self.assertFalse((clone / ".awp-local/repos/api.json").exists())
+        self.assertEqual(self.call("attach", api, "--external")["pending_bindings"], [])
+        self.assertEqual(set(self.call("status")["repositories"]), {"api", "ui"})
+        self.assertEqual(before, (tree(api), tree(ui), (clone / "project.yaml").read_bytes()))
+        self.assertFalse(self.git(clone, "status", "--porcelain"))
+
     def test_dry_run_mandatory_and_ambiguous_mapping(self):
         self.repo(self.ws, {"wiki/workitems/one": "", "Project-Scrum/tasks/two": ""})
         before = tree(self.ws)

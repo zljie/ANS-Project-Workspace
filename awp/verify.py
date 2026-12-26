@@ -9,6 +9,9 @@ import tempfile
 from pathlib import Path
 
 from . import evidence
+from .ans import standard
+from .audit import history
+from .contracts import validate
 from .framework import TOOLS, get_lock, installation, native
 from .git import blob, git, snapshot
 from .project import Workspace
@@ -17,6 +20,7 @@ from .storage import (
     Problem,
     clean_path,
     decode,
+    inventory,
     load,
     locked,
     now,
@@ -62,8 +66,23 @@ def checkout(root, commit, dest):
     require(not snapshot(dest)["dirty"], "unclean temporary checkout")
 
 
-def context(temp, framework, candidate, goal, story, task, checkout_dir, instance):
+def project_sources(ws, instance, task):
+    """Bind the selected project files explicitly in the native pack, without embedding their bodies."""
+    profile = "profiles/" + task["role"] + ".json"
+    role = validate("profile", load(ws.module("ans", profile)))
+    refs = [profile, "bindings/" + task["repo"] + ".json"]
+    refs.extend("skills/" + name for name in role["extensions"])
+    refs.extend("policies/" + name for name in inventory(ws.module("ans", "policies")))
+    for name in refs:
+        require(not sensitive(name), "sensitive project policy or extension")
+        yield "ans/" + name, ws.module("ans", name)
+    for name in instance["standards"]:
+        yield "wiki/" + name, standard(ws, name)
+
+
+def context(ws, temp, framework, candidate, goal, story, task, checkout_dir, state):
     directory = temp / "context"
+    instance = state["ans"]["instance"]
     docs = {
         "goal.json": goal,
         "story.json": story,
@@ -81,6 +100,14 @@ def context(temp, framework, candidate, goal, story, task, checkout_dir, instanc
         "tests": [],
         "implementation": [],
     }
+    for name, source in project_sources(ws, instance, task):
+        write(safe(directory, name), read_bytes(source))
+        groups["architecture"].append(name)
+    for decision in state["records"]["decision"].values():
+        if decision["goal"] == goal["id"]:
+            name = "decisions/" + decision["id"] + ".json"
+            write(safe(directory, name), decision)
+            groups["requirements"].append(name)
     for group, names in (("tests", task["tests"]), ("implementation", task["inputs"])):
         for name in names:
             entry = "code/" + name
@@ -153,7 +180,7 @@ def run(ws, state, key, runner, temp):
                 f"{name}: file differs from the committed input",
             )
             artifact[group][name] = sha(raw)
-    pack = context(temp, framework, candidate, goal, story, task, code, state["ans"]["instance"])
+    pack = context(ws, temp, framework, candidate, goal, story, task, code, state)
     tool = native([command[0], "--version"], temp, temp)
     require(tool.returncode == 0, "test tool not available")
     actor = identity(runner, tool.stdout.decode("utf-8").strip(), task, lock)
@@ -218,13 +245,17 @@ def verify(root, args):
         ws = Workspace(root)
         state = inspect(ws)
         check_ready(state, args.task)
+        # Missing local material or an interrupted run may be recovered by retesting.
+        # Corrupt historical records must be investigated before extending the chain.
+        history(ws, {**state, "gaps": []})
     with tempfile.TemporaryDirectory(prefix="awp-test-run-") as directory:
         artifact, record, raw = run(ws, state, args.task, args.runner, Path(directory).resolve())
     with locked(root):
         current = Workspace(root)
         require(current.project["id"] == ws.project["id"], "workspace identity changed during verification")
+        after = inspect(current)
+        history(current, {**after, "gaps": []})
         try:
-            after = inspect(current)
             check_ready(after, args.task)
             record["stable"] &= task_candidate(after, args.task) == artifact["candidate"]
         except Problem:

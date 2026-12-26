@@ -80,7 +80,10 @@ def inspect(ws):
         errors.append(str(exc))
     if not any(g["status"] == "confirmed" for g in rows["goal"].values()):
         gaps.append("no confirmed Goal with criteria and authorization reference")
-    if not any(env["authorization"] and env["kind"] == "fixture" for env in ws.envs.values()):
+    if not any(
+        env["authorization"] and env["kind"] == "fixture" and not env["credential_ref"]
+        for env in ws.envs.values()
+    ):
         gaps.append("no authorized isolated fixture environment")
     knowledge = wiki.inspect(ws, repos)
     lock, instance, declared, bindings = {}, {}, {}, {}
@@ -197,6 +200,7 @@ def source_facts(ws, state):
 def project_view(ws):
     state = inspect(ws)
     tasks = source_facts(ws, state)
+    invalid_baseline = bool(state["errors"])
     entries, receipts, outcomes = audit(ws, state)
     matrix = coverage(state["records"], outcomes)
     environments = {t["env"] for t in state["records"]["task"].values()}
@@ -204,7 +208,9 @@ def project_view(ws):
     if len(environments) > 1 and all(outcome == "PASS" for outcome in outcomes.values()):
         state["gaps"].append("mixed environment results cannot prove one delivery")
         result = "BLOCKED"
-    if state["errors"]:
+    # A broken test chain blocks its outcomes in audit(). An invalid external
+    # acceptance or release blocks readiness without rewriting valid test results.
+    if invalid_baseline:
         result = "BLOCKED"
     facts = {
         "coded": {key: row["coded"] for key, row in tasks.items()},
@@ -285,6 +291,8 @@ def render(data):
         )
     for row in data["receipts"]:
         lines.append(f"{row['kind']}  {row['reported']}  {row['currency']}  [{row['id']}]")
+        for ref, key in row.get("missing_originals", {}).items():
+            lines.append(f"  Original unavailable: {ref} [{key}]")
     lines.extend(
         ["", "  ".join(f"{key}={facts[key]}" for key in ("tested", "deployed", "business_acceptance"))]
     )

@@ -85,54 +85,65 @@ def history(ws, state):
     return entries, outcomes
 
 
-def external(ws, state):
-    """Verify links to existing receipts. The CLI does not authenticate human or service issuers."""
-    receipts = []
-    for kind in ("release", "acceptance"):
-        for key in ids(ws, kind):
-            item = read(ws, kind, key)
-            decision = state["records"]["decision"].get(item["decision"])
-            goal = state["records"]["goal"].get(item["goal"])
-            require(
-                goal and decision and decision["authority"] and decision["goal"] == item["goal"],
-                f"{kind}: missing Control authority reference",
-            )
-            require(set(item["gsc"]) <= {c["id"] for c in goal["criteria"]}, f"{kind}: GSC mismatch")
-            env = item["candidate"]["environment"]
-            for ref in ["raw", "readback"] if kind == "release" else ["raw"]:
-                raw = read(ws, "raw", item[ref])
-                require(
-                    isinstance(raw, dict)
-                    and raw.get("candidate") == digest(item["candidate"])
-                    and raw.get("kind") == ("readback" if ref == "readback" else kind)
-                    and all(raw.get(k) == item[k] for k in ("project", "goal", "gsc", "outcome", "actor"))
-                    and raw.get("issuer")
-                    and raw.get("receipt"),
-                    f"{kind}: unbound {ref}",
-                )
-            current = item["candidate"] == {
-                **state["candidate"],
-                "environment": state["environments"].get(env["id"]),
-            }
-            receipts.append(
-                {
-                    "kind": kind,
-                    "id": key,
-                    "goal": item["goal"],
-                    "gsc": item["gsc"],
-                    "reported": item["outcome"],
-                    "decision": item["decision"],
-                    "currency": "UNVERIFIED" if current else "STALE",
-                }
-            )
-    return receipts
+def external_receipt(ws, state, kind, key):
+    """Validate available originals. Portable references alone cannot authenticate an issuer."""
+    item = read(ws, kind, key)
+    decision = state["records"]["decision"].get(item["decision"])
+    goal = state["records"]["goal"].get(item["goal"])
+    require(
+        goal and decision and decision["authority"] and decision["goal"] == item["goal"],
+        f"{kind}: missing Control authority reference",
+    )
+    require(set(item["gsc"]) <= {c["id"] for c in goal["criteria"]}, f"{kind}: GSC mismatch")
+    env = item["candidate"]["environment"]
+    missing = {}
+    for ref in ["raw", "readback"] if kind == "release" else ["raw"]:
+        if not filename(ws, "raw", item[ref]).exists():
+            missing[ref] = item[ref]
+            continue
+        raw = read(ws, "raw", item[ref])
+        require(
+            isinstance(raw, dict)
+            and raw.get("candidate") == digest(item["candidate"])
+            and raw.get("kind") == ("readback" if ref == "readback" else kind)
+            and all(raw.get(k) == item[k] for k in ("project", "goal", "gsc", "outcome", "actor"))
+            and raw.get("issuer")
+            and raw.get("receipt"),
+            f"{kind}: unbound {ref}",
+        )
+    current = item["candidate"] == {
+        **state["candidate"],
+        "environment": state["environments"].get(env["id"]),
+    }
+    return {
+        "kind": kind,
+        "id": key,
+        "goal": item["goal"],
+        "gsc": item["gsc"],
+        "reported": item["outcome"],
+        "decision": item["decision"],
+        "missing_originals": missing,
+        "currency": "UNVERIFIED" if current else "STALE",
+    }
 
 
 def audit(ws, state):
+    receipts = []
+    for kind in ("release", "acceptance"):
+        try:
+            keys = list(ids(ws, kind))
+        except Problem as exc:
+            state["errors"].append(f"{kind}: {exc}")
+            continue
+        for key in keys:
+            try:
+                receipts.append(external_receipt(ws, state, kind, key))
+            except Problem as exc:
+                state["errors"].append(f"{kind} {key}: {exc}")
+                receipts.append({"kind": kind, "id": key, "reported": "INVALID", "currency": "UNVERIFIED"})
     try:
-        receipts = external(ws, state)
         entries, outcomes = history(ws, state)
     except Problem as exc:
         state["errors"].append(f"evidence: {exc}")
-        return [], [], {key: "BLOCKED" for key in state["records"]["task"]}
+        return [], receipts, {key: "BLOCKED" for key in state["records"]["task"]}
     return entries, receipts, outcomes

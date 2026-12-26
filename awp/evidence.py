@@ -75,6 +75,30 @@ def test_result(runner, output, code, tests):
     return "BLOCKED"
 
 
+def check_pack(pack, artifact):
+    """Cross-check the native snapshot against this exact artifact, including the other repositories."""
+    sources = pack.get("sources")
+    require(isinstance(sources, dict), "missing Context Pack sources")
+    for group, expected in (
+        ("requirements", {"candidate.json": digest(artifact["candidate"])}),
+        ("implementation", {"code/" + k: v for k, v in artifact["inputs"].items()}),
+        ("tests", {"code/" + k: v for k, v in artifact["tests"].items()}),
+    ):
+        entries = sources.get(group)
+        require(
+            isinstance(entries, list)
+            and all(isinstance(e, dict) and isinstance(e.get("ref"), str) for e in entries),
+            f"invalid Context Pack {group}",
+        )
+        actual = {e["ref"]: e.get("sha256") for e in entries}
+        require(
+            len(actual) == len(entries)
+            and all(actual.get(k) == v for k, v in expected.items())
+            and (group == "requirements" or actual == expected),
+            f"Context Pack {group} mismatch",
+        )
+
+
 def verdict(artifact, run, raw):
     require(
         isinstance(raw, dict)
@@ -96,6 +120,7 @@ def verdict(artifact, run, raw):
         and pack.get("agent_dispatch") == "not_performed",
         "invalid ANS Context Pack",
     )
+    check_pack(pack, artifact)
     command = run["command"]
     covers = [run["story"] + "#" + ac for ac in run["ac"]]
     candidate = artifact["candidate"]
@@ -187,7 +212,7 @@ def proof(ws, run_id, create=False):
 
 
 def publish(ws, artifact, run, raw):
-    ws.protect_raw()
+    ws.protect_raw(digest(raw) + ".json")
     previous = None
     for verification_id in ids(ws, "verification"):
         item = read(ws, "verification", verification_id)

@@ -142,8 +142,18 @@ class IntegrityTest(Scenario):
         self.assertEqual(len(state["receipts"]), 2)
         self.assertEqual(state["records"]["goal"]["GOAL-1"]["status"], "confirmed")
         raw = self.evidence / "raw" / (entry["raw"] + ".json")
+        raw.unlink()  # A new host frequently has the portable reference but no private original.
+        unavailable = self.call("status")
+        self.assertEqual(unavailable["facts"]["tested"], "PASS")
+        self.assertEqual(unavailable["facts"]["business_acceptance"], "UNVERIFIED")
+        self.assertEqual(unavailable["evidence"][0]["id"], run["id"])
+        self.assertIn(entry["raw"], str(unavailable["receipts"]))
         raw.write_text("{}")
-        self.assertIn("digest mismatch", str(self.call("status", code=1)["errors"]))
+        damaged = self.call("status", code=1)
+        self.assertIn("digest mismatch", str(damaged["errors"]))
+        self.assertEqual(damaged["evidence"][0]["id"], run["id"])
+        self.assertEqual(damaged["facts"]["tested"], "PASS")
+        self.assertEqual(damaged["facts"]["business_acceptance"], "UNVERIFIED")
 
     def test_untracked_local_key_must_be_protected(self):
         config = self.ws / ".gitignore"
@@ -151,6 +161,60 @@ class IntegrityTest(Scenario):
         report = self.verify(code=1)
         self.assertEqual(report["result"], "BLOCKED")
         self.assertFalse((self.ws / ".awp-local/receipt.key").exists())
+
+    def test_corrupt_history_cannot_be_hidden_by_a_successful_rerun(self):
+        first = self.verify()
+        path = self.evidence / "raw" / (first["raw"] + ".json")
+        original = path.read_bytes()
+        path.write_text("{}")
+        before = tree(self.ws)
+        blocked = self.verify(code=1)
+        self.assertIn("digest mismatch", str(blocked))
+        self.assertEqual(tree(self.ws), before)
+        path.write_bytes(original)
+        self.assertEqual(self.verify()["previous"], first["id"])
+
+    def test_tracked_private_raw_file_prevents_publication(self):
+        path = self.evidence / "raw/old.json"
+        path.write_text("{}")
+        self.git(self.ws, "add", "-f", "Project-Evidence/raw/old.json")
+        before = tree(self.ws)
+        self.assertIn("tracked", str(self.verify(code=1)))
+        self.assertEqual(tree(self.ws), before)
+
+    def test_native_context_includes_bound_project_inputs(self):
+        profile = self.ws / "Project-ANS/profiles/test_agent.json"
+        write(profile, {**read(profile), "extensions": ["signed.md"]})
+        skill = self.ws / "Project-ANS/skills/signed.md"
+        skill.write_text("Check signed operands in isolation.")
+        run = self.verify()
+        pack = read(self.evidence / "raw" / (run["raw"] + ".json"))["pack"]
+        paths = {item["ref"]: item["sha256"] for group in pack["sources"].values() for item in group}
+        for name, path in {
+            "ans/profiles/test_agent.json": profile,
+            "ans/skills/signed.md": skill,
+            "ans/bindings/code.json": self.ws / "Project-ANS/bindings/code.json",
+            "ans/policies/boundary.md": self.ws / "Project-ANS/policies/boundary.md",
+            "wiki/knowledge/provenance.md": self.ws / "Project-Wiki/wiki/knowledge/provenance.md",
+        }.items():
+            self.assertEqual(paths.get(name), hashlib.sha256(path.read_bytes()).hexdigest(), name)
+        skill.write_text("Changed scope.")
+        self.assertEqual(self.call("status")["evidence"][0]["currency"], "STALE")
+
+    def test_native_pack_cannot_be_spliced_onto_another_candidate(self):
+        report = self.verify()
+        previous = {}
+        for folder, key in (("raw", "raw"), ("runs", "run"), ("verifications", "id")):
+            path = self.evidence / folder / (report[key] + ".json")
+            entry = read(path)
+            path.unlink()
+            if key == "raw":
+                refs = entry["pack"]["sources"]["requirements"]
+                next(r for r in refs if r["ref"] == "candidate.json")["sha256"] = "0" * 64
+            previous = {key: publish(path.parent, {**entry, **previous})}
+        state = self.call("status", code=1)
+        self.assertIn("Context Pack", str(state["errors"]))
+        self.assertEqual(state["facts"]["tested"], "BLOCKED")
 
     def test_test_process_cannot_publish_changed_inputs_as_pass(self):
         test = self.code / "test_calc.py"
