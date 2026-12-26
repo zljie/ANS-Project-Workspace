@@ -135,7 +135,9 @@ def cite(ws, args):
     require(not sensitive(args.file), "protected source")
     path = ws.location(ws.repos[args.repo])
     state = snapshot(path)
-    require(not state["dirty"], "source tree is dirty, cannot cite as committed")
+    require(
+        not state["dirty"] and not state["unchecked_paths"], "source tree is dirty or incompletely checked"
+    )
     commit = state["commit"]
     file = safe(path, args.file)
     raw = blob(path, commit, args.file)

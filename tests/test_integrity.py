@@ -30,6 +30,7 @@ class IntegrityTest(Scenario):
         state = self.call("status")
         self.assertNotEqual(state["facts"]["tested"], "PASS")
         self.assertEqual(state["evidence"][0]["currency"], "STALE")
+        self.assertEqual(state["repositories"]["code"]["unchecked_paths"], 1)
         self.assertEqual(self.verify(code=1)["result"], "BLOCKED")
 
     def test_coverage_gap_and_cross_environment_not_combined(self):
@@ -150,3 +151,17 @@ class IntegrityTest(Scenario):
         report = self.verify(code=1)
         self.assertEqual(report["result"], "BLOCKED")
         self.assertFalse((self.ws / ".awp-local/receipt.key").exists())
+
+    def test_test_process_cannot_publish_changed_inputs_as_pass(self):
+        test = self.code / "test_calc.py"
+        test.write_text(
+            test.read_text() + '\nfrom pathlib import Path\nPath("calc.py").write_text("# changed by test")\n'
+        )
+        self.commit(self.code)
+        before = tree(self.code)
+        run = self.verify(code=1)
+        self.assertEqual(run["exit_code"], 0)
+        self.assertEqual(run["result"], "BLOCKED")
+        self.assertIn("changed during execution", run["reason"])
+        self.assertEqual(tree(self.code), before)
+        self.assertEqual(self.call("status")["facts"]["tested"], "BLOCKED")

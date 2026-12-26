@@ -59,7 +59,7 @@ def native(argv, cwd, temp):
     return subprocess.run(argv, cwd=cwd, env=env, capture_output=True, timeout=90, check=False)
 
 
-def version_file(raw):
+def version_file(raw, *, preview_bootstrap=None):
     lines = raw.decode("utf-8").splitlines()
     headers, files = {}, {}
     in_files = False
@@ -80,12 +80,20 @@ def version_file(raw):
                 "invalid framework file digest",
             )
             files[clean_path(name)] = value
+    # ANS --upgrade compares bootstrap files outside its generated reference tree.
+    if preview_bootstrap is not None:
+        for name, value in preview_bootstrap.items():
+            require(name not in files or files[name] == value, "upgrade bootstrap digest mismatch")
+        script_hash = preview_bootstrap["initdir.sh"]
+    else:
+        require(all(k in files for k in BOOTSTRAP), "missing installed ANS bootstrap")
+        script_hash = files["initdir.sh"]
     require(
-        headers.get("framework_version") and all(k in files for k in (*BOOTSTRAP, REGISTRY, *TOOLS)),
+        headers.get("framework_version") and all(k in files for k in (REGISTRY, *TOOLS)),
         "incomplete ANS framework-version or missing required native tool",
     )
     require(
-        headers.get("initialized_by") == headers.get("last_run_by") == files["initdir.sh"],
+        headers.get("initialized_by") == headers.get("last_run_by") == script_hash,
         "framework initializer identity mismatch",
     )
     return headers["framework_version"], files
@@ -215,24 +223,26 @@ def native_preview(ws, lock, args):
         reports = list(temp.glob("ai-scrum-upgrade.*/report.md"))
         require(len(reports) == 1, "unsupported ANS upgrade report")
         ref = reports[0].parent / "ref"
-        version, _ = version_file_without_bootstrap(ref, files)
+        bootstrap = {name: sha(content) for name, content in files.items()}
+        version, recorded = version_file(read_bytes(safe(ref, MANIFEST)), preview_bootstrap=bootstrap)
+        generated = inventory(ref)
+        require(
+            all(generated.get(name) == h for name, h in recorded.items()),
+            "ANS upgrade target asset digest mismatch",
+        )
+        require(
+            all(sha(read_bytes(safe(temp, name))) == h for name, h in bootstrap.items()),
+            "ANS upgrade bootstrap changed",
+        )
         require(not args.ans_version or version == args.ans_version, "upgrade target version mismatch")
         changes = parse_report(read_bytes(reports[0]).decode("utf-8"), result.stdout.decode("utf-8"))
         return {
             "source": origin,
             "commit": args.ans_commit,
             "version": version,
-            "bootstrap": {k: sha(v) for k, v in files.items()},
+            "bootstrap": bootstrap,
+            "verified_reference_assets": len(recorded),
         }, changes
-
-
-def version_file_without_bootstrap(ref, files):
-    # --upgrade generates the reference in an empty folder and compares the two
-    # bootstrap files separately. Supply those entries in memory for the same validation.
-    raw = read_bytes(safe(ref, MANIFEST))
-    for name, content in files.items():
-        raw += f"{sha(content)}  {name}\n".encode()
-    return version_file(raw)
 
 
 def parse_report(text, output):
@@ -246,7 +256,7 @@ def parse_report(text, output):
             section = line[3:]
         if line.startswith("### "):
             section = None
-        match = re.fullmatch(r"- " + chr(96) + "(.+)" + chr(96), line)
+        match = re.fullmatch(r"- `(.+)`", line)
         if section in result and match:
             result[section].append(clean_path(match[1]))
     require({k: len(v) for k, v in result.items()} == expected, "unrecognized ANS upgrade classification")

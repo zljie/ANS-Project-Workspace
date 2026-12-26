@@ -61,6 +61,10 @@ def inspect(ws):
             }
             if state["dirty"]:
                 gaps.append(f"{key}: dirty worktree, commit or isolate before verification")
+            if state["unchecked_paths"]:
+                gaps.append(
+                    f"{key}: {state['unchecked_paths']} paths hidden by Git index flags, use a full checkout"
+                )
             mapping = legacy(root)
             if mapping["mappings"]:
                 mappings[key] = mapping
@@ -238,7 +242,8 @@ def render(data):
         "Repositories and environment",
     ]
     for key, row in data["repositories"].items():
-        lines.append(f"{key}  {row['commit']}  {'DIRTY' if row['dirty'] else 'clean'}  {row['location']}")
+        status = "DIRTY" if row["dirty"] else "UNVERIFIED" if row["unchecked_paths"] else "clean"
+        lines.append(f"{key}  {row['commit']}  {status}  {row['location']}")
     for env in data["environments"].values():
         lines.append(f"{env['id']}  {env['kind']}  {env['data_version']}  {env['scope']}")
     lines += [

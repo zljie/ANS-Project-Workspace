@@ -54,6 +54,7 @@ class FrameworkTest(Sandbox):
         before = tree(self.ws)
         report = self.call("upgrade", "--dry-run", "--ans-source", ANS, "--ans-commit", PREVIOUS)
         self.assertEqual(report["target"]["version"], "1.3")
+        self.assertGreater(report["target"]["verified_reference_assets"], 100)
         self.assertTrue(report["commit_changed"])
         self.assertIn("extension.md", str(report["preserved"]))
         self.assertTrue(report["changes"]["UPDATE"])

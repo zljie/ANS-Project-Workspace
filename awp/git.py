@@ -85,10 +85,15 @@ def snapshot(root):
         binary=True,
     )
     branch = git(root, "symbolic-ref", "--short", "-q", "HEAD", optional=True)
+    # Porcelain alone omits assume-unchanged and skip-worktree entries, including
+    # files outside the declared task inputs in other members of the candidate.
+    tracked = git(root, "ls-files", "-v", "-z", binary=True).split(b"\0")
+    unchecked = sum(row[:1] == b"S" or row[:1].islower() for row in tracked)
     return {
         "commit": commit_id(commit),
         "branch": branch,
         "dirty": bool(state),
+        "unchecked_paths": unchecked,
         "changes": state.count(b"\0"),
         "porcelain_sha256": sha(state) if state else None,
     }

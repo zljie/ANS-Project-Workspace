@@ -12,7 +12,7 @@ from .storage import Problem, digest, read_bytes, require, safe, sha
 def applicable(ws, state, key, run, artifact):
     if key not in state["records"]["task"] or task_candidate(state, key) != artifact["candidate"]:
         return False
-    if any(row["dirty"] for row in state["repositories"].values()):
+    if any(row["dirty"] or row["unchecked_paths"] for row in state["repositories"].values()):
         return False
     goal, story, task = by_task(state["records"], key)
     require(

@@ -193,7 +193,7 @@ def run(ws, state, key, runner, temp):
         output = read_bytes(log)
         exit_code = record.get("exit_code")
     current = snapshot(code)
-    stable = not current["dirty"] and current["commit"] == commit
+    stable = not current["dirty"] and not current["unchecked_paths"] and current["commit"] == commit
     record_data = {
         "schema": "awp-run/1",
         "project": ws.project["id"],
