@@ -131,13 +131,15 @@ class Sandbox(unittest.TestCase):
             row["verification"] = {k: v for k, v in report.items() if k != "error"}
             if "id" in report:
                 dest = Path(os.environ["AWP_TEST_TRACE"]).parent / "receipts"
+                workspace = Path(proc.args[proc.args.index("--root") + 1])
+                evidence = workspace / read(workspace / "project.yaml")["modules"]["evidence"]
                 for folder, key in (
                     ("verifications", "id"),
                     ("runs", "run"),
                     ("artifacts", "artifact"),
                     ("raw", "raw"),
                 ):
-                    src = self.evidence / folder / (report[key] + ".json")
+                    src = evidence / folder / (report[key] + ".json")
                     (dest / folder).mkdir(exist_ok=True, parents=True)
                     raw = src.read_bytes()
                     self.assertEqual(hashlib.sha256(raw).hexdigest(), report[key])
