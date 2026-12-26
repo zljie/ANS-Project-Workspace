@@ -1,8 +1,9 @@
 """Resolve work from the registered document roots. No workflow transition engine."""
+
 from __future__ import annotations
 
 from .contracts import validate
-from .storage import load, require, safe, sensitive, unique_ids
+from .storage import clean_path, load, require, sensitive, unique_ids
 
 LOCATIONS = {
     "goal": ("control", "goals"),
@@ -24,8 +25,10 @@ def read_records(ws):
             require(not path.is_symlink(), f"unsafe reference in {folder}")
             if path.name == ".gitkeep":
                 continue
-            require(path.suffix == ".json" and path.is_file(),
-                    f"unmapped record in {folder}: review {path.name} before using")
+            require(
+                path.suffix == ".json" and path.is_file(),
+                f"unmapped record in {folder}: review {path.name} before using",
+            )
             record = validate(kind, load(path))
             key = record["id"]
             require(path.name == key + ".json", f"{folder}: filename must equal record ID")
@@ -51,8 +54,12 @@ def check_links(ws, rows):
         seen = {key}
         while row["supersedes"]:
             parent = row["supersedes"]
-            require(parent not in seen and parent in rows["decision"]
-                    and rows["decision"][parent]["goal"] == row["goal"], f"{key}: invalid supersession")
+            require(
+                parent not in seen
+                and parent in rows["decision"]
+                and rows["decision"][parent]["goal"] == row["goal"],
+                f"{key}: invalid supersession",
+            )
             seen.add(parent)
             row = rows["decision"][parent]
     for key, row in stories.items():
@@ -61,13 +68,18 @@ def check_links(ws, rows):
     for key, row in rows["sprint"].items():
         require(set(row["stories"]) <= stories.keys(), f"{key}: unknown Story")
     for key, row in rows["task"].items():
-        require(row["story"] in stories and set(row["ac"]) <= ac[row["story"]].keys(),
-                f"{key}: unknown Story or AC")
+        require(
+            row["story"] in stories and set(row["ac"]) <= ac[row["story"]].keys(),
+            f"{key}: unknown Story or AC",
+        )
         require(row["env"] in ws.envs and row["repo"] in ws.repos, f"{key}: unknown environment or repo")
         require(not set(row["inputs"]) & set(row["tests"]), f"{key}: tests and inputs must differ")
         for name in row["inputs"] + row["tests"]:
-            require(not sensitive(name), f"{key}: sensitive path")
-            safe(ws.location(ws.repos[row["repo"]]), name)
+            # Identity and scope must be recoverable before a new host binds the repository.
+            require(
+                not name.startswith("-") and not sensitive(clean_path(name)),
+                f"{key}: unsafe or sensitive path",
+            )
 
 
 def by_task(rows, key):
@@ -88,22 +100,43 @@ def coverage(rows, outcomes):
                 for ac in story["criteria"]:
                     if ac["gsc"] != item["id"]:
                         continue
-                    tasks = [t["id"] for t in rows["task"].values()
-                             if t["story"] == story["id"] and ac["id"] in t["ac"]]
-                    links.append({"story": story["id"], "ac": ac["id"], "tasks": tasks,
-                                  "result": combined([outcomes[k] for k in tasks])})
-            result.append({"goal": goal["id"], "gsc": item["id"], "links": links,
-                           "result": combined([link["result"] for link in links])})
+                    tasks = [
+                        t["id"]
+                        for t in rows["task"].values()
+                        if t["story"] == story["id"] and ac["id"] in t["ac"]
+                    ]
+                    envs = sorted({rows["task"][k]["env"] for k in tasks})
+                    links.append(
+                        {
+                            "story": story["id"],
+                            "ac": ac["id"],
+                            "tasks": tasks,
+                            "environments": envs,
+                            "expected": ac["expected"],
+                            "result": combined([outcomes[k] for k in tasks], envs),
+                        }
+                    )
+            scopes = sorted({env for link in links for env in link["environments"]})
+            result.append(
+                {
+                    "goal": goal["id"],
+                    "gsc": item["id"],
+                    "links": links,
+                    "expected": item["expected"],
+                    "environments": scopes,
+                    "result": combined([link["result"] for link in links], scopes),
+                }
+            )
     return result
 
 
-def combined(results):
+def combined(results, environments=()):
     if not results:
         return "NOT_RUN"
     for failure in ("FAIL", "BLOCKED", "NOT_RUN"):
         if failure in results:
             return failure
-    return "PASS" if all(r == "PASS" for r in results) else "BLOCKED"
+    return "PASS" if len(environments) <= 1 and all(r == "PASS" for r in results) else "BLOCKED"
 
 
 def task_candidate(state, key):

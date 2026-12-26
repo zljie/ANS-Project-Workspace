@@ -20,8 +20,10 @@ class FrameworkTest(Sandbox):
         result = self.call("instantiate", *self.options, "--role", "test_agent", "--require", "browser")
         lock = read(self.module / "ans.lock.yaml")
         self.assertEqual(lock["commit"], ANS_COMMIT)
-        self.assertEqual(lock["bootstrap"]["initdir.sh"],
-                         "affe91a6f409405d8a39c90a70ce0a7ed3560fd05acb97076a28ef0bab666dfb")
+        self.assertEqual(
+            lock["bootstrap"]["initdir.sh"],
+            "affe91a6f409405d8a39c90a70ce0a7ed3560fd05acb97076a28ef0bab666dfb",
+        )
         self.assertGreater(len(lock["assets"]), 120)
         self.assertEqual(result["framework_check"]["errors"], 0)
         self.assertIn("pyproject.toml", read(self.module / "bindings/api.json")["markers"])
@@ -58,8 +60,27 @@ class FrameworkTest(Sandbox):
         self.assertEqual(tree(self.ws), before)
         (self.installed / "initdir.sh").write_text("edited locally")
         drifted = tree(self.ws)
-        preview = self.call("upgrade", "--dry-run", "--ans-source", ANS,
-                            "--ans-commit", PREVIOUS, code=1)
+        preview = self.call("upgrade", "--dry-run", "--ans-source", ANS, "--ans-commit", PREVIOUS, code=1)
         self.assertIn("initdir.sh", preview["changes"]["MERGE"])
         self.assertEqual(tree(self.ws), drifted)
         self.assertEqual(read(self.module / "ans.lock.yaml")["commit"], ANS_COMMIT)
+
+    def test_explicit_extension_preserves_local_skills_and_contracts(self):
+        self.call("instantiate", *self.options, "--role", "test_agent")
+        local = self.module / "skills/local.md"
+        local.write_text("local boundary")
+        existing = tree(self.module / "profiles")
+        self.repo(self.ws / "web", {"package.json": "{}"})
+        self.call("attach", "web")
+        self.assertIn("--extend", str(self.call("doctor", code=1)))
+        self.call("instantiate", "--extend", "--role", "invented", code=1)
+        self.assertEqual(tree(self.module / "profiles"), existing)
+        self.call("instantiate", "--extend", "--role", "developer_agent")
+        state = read(self.module / "instance.yaml")
+        self.assertEqual(set(state["repos"]), {"api", "web"})
+        self.assertEqual(set(state["roles"]), {"test_agent", "developer_agent"})
+        self.assertIn("package.json", read(self.module / "bindings/web.json")["markers"])
+        self.assertEqual(local.read_text(), "local boundary")
+        before = tree(self.ws)
+        self.call("instantiate", "--extend", "--role", "developer_agent")
+        self.assertEqual(before, tree(self.ws))

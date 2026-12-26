@@ -1,4 +1,5 @@
 """Two isolated application stacks. No ambient task or approval from a chat."""
+
 from base import ANS, ANS_COMMIT, Sandbox, read, write
 
 PYTHON = {
@@ -20,7 +21,8 @@ import assert from 'node:assert/strict';
 import {add} from './calc.mjs';
 test('negative operand', () => assert.equal(add(4, -2), 2));
 """,
-    "wiki/README.md": "existing documentation\n", "schema/notes.md": "keep\n",
+    "wiki/README.md": "existing documentation\n",
+    "schema/notes.md": "keep\n",
     ".ai/local.md": "project-local asset\n",
 }
 
@@ -46,12 +48,19 @@ class Scenario(Sandbox):
         m["environments"].append(env)
         write(self.ws / "project.yaml", m)
         changes = {
-            "goal": {"title": "Support signed operands", "status": "confirmed",
-                     "authorization": "fixture:synthetic-scope",
-                     "criteria": [{"id": "GSC-1", "expected": "4 + (-2) = 2"}]},
+            "goal": {
+                "title": "Support signed operands",
+                "status": "confirmed",
+                "authorization": "fixture:synthetic-scope",
+                "criteria": [{"id": "GSC-1", "expected": "4 + (-2) = 2"}],
+            },
             "story": {"title": "Add a negative number"},
-            "task": {"role": "test_agent", "inputs": ["calc." + suffix],
-                     "tests": ["test_calc." + suffix], "next_step": "Run signed-operand regression"},
+            "task": {
+                "role": "test_agent",
+                "inputs": ["calc." + suffix],
+                "tests": ["test_calc." + suffix],
+                "next_step": "Run signed-operand regression",
+            },
             "sprint": {"title": "Test addition"},
             "risk": {"title": "Sign handling"},
         }
@@ -65,8 +74,17 @@ class Scenario(Sandbox):
         self.evidence = self.ws / "Project-Evidence"
 
     def install(self):
-        return self.call("instantiate", "--ans-source", ANS, "--ans-commit", ANS_COMMIT,
-                         "--role", "test_agent", "--standard", "knowledge/provenance.md")
+        return self.call(
+            "instantiate",
+            "--ans-source",
+            ANS,
+            "--ans-commit",
+            ANS_COMMIT,
+            "--role",
+            "test_agent",
+            "--standard",
+            "knowledge/provenance.md",
+        )
 
     def verify(self, runner="unittest", code=0):
         return self.call("verify", "TASK-1", "--runner", runner, code=code)

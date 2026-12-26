@@ -1,4 +1,5 @@
 """Small POSIX file boundary shared by all commands. No shell, state DB or daemon."""
+
 from __future__ import annotations
 
 import fcntl
@@ -56,10 +57,17 @@ def decode(raw, label):
 
 
 def clean_path(name):
-    require(isinstance(name, str) and 0 < len(name) <= 512 and "\\" not in name
-            and not re.search(r"[\x00-\x1f\x7f:]", name), "invalid relative path")
-    require(all(p.strip() == p and p.casefold() not in ("", ".", "..", ".git")
-                for p in name.split("/")), "unsafe or non-canonical path")
+    require(
+        isinstance(name, str)
+        and 0 < len(name) <= 512
+        and "\\" not in name
+        and not re.search(r"[\x00-\x1f\x7f:]", name),
+        "invalid relative path",
+    )
+    require(
+        all(p.strip() == p and p.casefold() not in ("", ".", "..", ".git") for p in name.split("/")),
+        "unsafe or non-canonical path",
+    )
     return name
 
 
@@ -79,9 +87,12 @@ def explicit(path):
     for parent in path.parents:
         if not parent.is_symlink():
             continue
-        require(sys.platform == "darwin" and str(parent) in ("/tmp", "/var")
-                and parent.resolve() == Path("/private") / parent.name,
-                "symbolic link in root path")
+        require(
+            sys.platform == "darwin"
+            and str(parent) in ("/tmp", "/var")
+            and parent.resolve() == Path("/private") / parent.name,
+            "symbolic link in root path",
+        )
     return path.resolve()
 
 
@@ -158,8 +169,9 @@ def write(path, data, *, previous=None, reuse=False):
 
 
 def token(value, label="ID"):
-    require(isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}", value),
-            f"invalid {label}")
+    require(
+        isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}", value), f"invalid {label}"
+    )
     return value
 
 
@@ -170,9 +182,14 @@ def unique_ids(rows, label):
 
 
 def sensitive(name):
-    return any(re.search(r"(?i)^(\.env($|\.)|\.ssh$|\.aws$|\.netrc$|\.npmrc$|secrets?($|\.)|"
-                         r"credentials?($|\.)|id_rsa$)|\.(key|pem|p12|pfx)$", part)
-               for part in name.split("/"))
+    return any(
+        re.search(
+            r"(?i)^(\.env($|\.)|\.ssh$|\.aws$|\.netrc$|\.npmrc$|secrets?($|\.)|"
+            r"credentials?($|\.)|id_rsa$)|\.(key|pem|p12|pfx)$",
+            part,
+        )
+        for part in name.split("/")
+    )
 
 
 def overlaps(a, b):

@@ -1,4 +1,3 @@
-import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -33,9 +32,17 @@ class DocumentsTest(Scenario):
 
     def test_identity_and_dangling_authority_links(self):
         task = read(self.task)
-        for changes in [{"project": "other"}, {"id": "TASK-2"}, {"story": "STORY-2"},
-                        {"ac": ["AC-2"]}, {"repo": "typo"}, {"env": "unlisted"},
-                        {"revision": True}, {"inputs": [".env"]}, {"updated_at": "never"}]:
+        for changes in [
+            {"project": "other"},
+            {"id": "TASK-2"},
+            {"story": "STORY-2"},
+            {"ac": ["AC-2"]},
+            {"repo": "typo"},
+            {"env": "unlisted"},
+            {"revision": True},
+            {"inputs": [".env"]},
+            {"updated_at": "never"},
+        ]:
             with self.subTest(changes=changes):
                 write(self.task, {**task, **changes})
                 self.assertTrue(self.call("status", code=1)["errors"])
@@ -63,7 +70,8 @@ class DocumentsTest(Scenario):
         self.assertTrue(path.is_file())
         self.assertIn("historical source", str(self.call("status")["wiki"]["review"]))
         (self.ws / "Project-Wiki/wiki/knowledge/link.md").write_text(
-            path.read_text() + "\n[wrong](/%2e%2e/%2e%2e/.env)\n")
+            path.read_text() + "\n[wrong](/%2e%2e/%2e%2e/.env)\n"
+        )
         self.assertIn("escapes OKF", str(self.call("status")["wiki"]["review"]))
         (self.ws / "Project-Wiki/wiki/knowledge/escape").symlink_to(self.home)
         self.assertIn("symbolic link", str(self.call("doctor", code=1)))
@@ -71,6 +79,7 @@ class DocumentsTest(Scenario):
     def test_cite_concurrent_duplicate_and_protected_paths(self):
         def cite(_):
             return self.call("cite", "code", "calc.py", "--title", "Arithmetic")
+
         with ThreadPoolExecutor(max_workers=2) as pool:
             pages = list(pool.map(cite, range(2)))
         self.assertEqual(pages[0]["page"], pages[1]["page"])
@@ -88,8 +97,19 @@ class DocumentsTest(Scenario):
         self.assertEqual(data["capabilities"]["model"], "UNVERIFIED")
 
     def test_machine_schemas_are_exportable(self):
-        for name in ("project", "instance", "lock", "goal", "story", "task", "run",
-                     "artifact", "verification", "release", "acceptance"):
+        for name in (
+            "project",
+            "instance",
+            "lock",
+            "goal",
+            "story",
+            "task",
+            "run",
+            "artifact",
+            "verification",
+            "release",
+            "acceptance",
+        ):
             schema = self.call("schema", name)
             self.assertEqual(schema["type"], "object")
             self.assertFalse(schema["additionalProperties"])
@@ -100,7 +120,6 @@ class RecoveryTest(Sandbox):
     def test_interrupted_init_replay_and_mismatched_content(self):
         # Crash after writing the recoverable intent. Exercise the real CLI with Git absent.
         old = self.env["PATH"]
-        self.env["PATH"] = os.path.dirname(sys.executable)
         # A pristine Python-only bin avoids incidental Git in the system Python directory.
         binaries = self.tmp / "python-bin"
         binaries.mkdir()
@@ -123,7 +142,10 @@ class RecoveryTest(Sandbox):
 
     def test_nested_link_and_existing_nested_workspace(self):
         self.init()
-        self.init(ws=self.ws / "nested", project="another")
+        self.call("init", self.ws / "nested", code=1)
+        self.call("init", self.ws / ".git/unsafe", code=1)
+        self.init(ws=self.tmp / "separate", project="another")
+        (self.tmp / "separate").rename(self.ws / "nested")
         self.call("attach", "nested", code=1)
         before = tree(self.home)
         (self.tmp / "via").symlink_to(self.home)
@@ -140,7 +162,12 @@ class RecoveryTest(Sandbox):
 
     def test_failure_preserves_ignored_raw_and_git(self):
         self.init()
-        for path in (".awp-local/receipt.key", "Project-ANS/runtime/cache",
-                     "Project-Evidence/raw/private", "Project-Wiki/raw/customer", ".env.test"):
+        for path in (
+            ".awp-local/receipt.key",
+            "Project-ANS/runtime/cache",
+            "Project-Evidence/raw/private",
+            "Project-Wiki/raw/customer",
+            ".env.test",
+        ):
             self.assertEqual(self.git(self.ws, "check-ignore", path), path)
         self.assertEqual(self.git(self.ws, "remote"), "")

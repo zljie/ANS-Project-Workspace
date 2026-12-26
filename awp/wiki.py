@@ -1,4 +1,5 @@
 """OKF 0.3 producer and conservative local checks. Never fetch a referenced resource."""
+
 from __future__ import annotations
 
 import json
@@ -9,8 +10,20 @@ from urllib.parse import quote, unquote, urlsplit
 
 from . import OKF
 from .git import blob, snapshot
-from .storage import (Problem, decode, digest, inventory, load, now, read_bytes,
-                      require, safe, sensitive, sha, write)
+from .storage import (
+    Problem,
+    decode,
+    digest,
+    inventory,
+    load,
+    now,
+    read_bytes,
+    require,
+    safe,
+    sensitive,
+    sha,
+    write,
+)
 
 
 def frontmatter(content):
@@ -26,8 +39,10 @@ def frontmatter(content):
     fields = {}
     for line in header.splitlines():
         key, sep, value = line.partition(":")
-        require(re.fullmatch("[a-zA-Z0-9_-]+", key) and sep and value.strip(),
-                "unsupported frontmatter, review with pinned OKF validator")
+        require(
+            re.fullmatch("[a-zA-Z0-9_-]+", key) and sep and value.strip(),
+            "unsupported frontmatter, review with pinned OKF validator",
+        )
         require(key not in fields, "duplicate frontmatter key")
         value = value.strip()
         fields[key] = decode(value, key) if value.startswith(('"', "[", "{")) else value
@@ -38,8 +53,9 @@ def check_link(root, current, link):
     require(isinstance(link, str), "invalid knowledge reference")
     url = urlsplit(link)
     if url.scheme or url.netloc or not url.path:
-        require(url.scheme not in ("file", "javascript", "data") and not url.username,
-                "unsafe external reference")
+        require(
+            url.scheme not in ("file", "javascript", "data") and not url.username, "unsafe external reference"
+        )
         return
     name = unquote(url.path)
     base = root if name.startswith("/") else current.parent
@@ -53,8 +69,10 @@ def check_link(root, current, link):
 def inspect(ws, snapshots):
     bundle = ws.module("wiki", "wiki")
     spec = load(ws.module("wiki", "schema/okf.json"))
-    require(isinstance(spec, dict) and spec.get("commit") == OKF
-            and spec.get("okf_version") == "0.3", "OKF schema revision mismatch")
+    require(
+        isinstance(spec, dict) and spec.get("commit") == OKF and spec.get("okf_version") == "0.3",
+        "OKF schema revision mismatch",
+    )
     pages = inventory(bundle)
     require({"index.md", "log.md"} <= pages.keys(), "missing OKF index or log")
     findings, concepts, sources = [], [], set()
@@ -71,9 +89,10 @@ def inspect(ws, snapshots):
             if page.name not in ("index.md", "log.md"):
                 require(isinstance(fields.get("type"), str) and fields["type"].strip(), "missing OKF type")
                 concepts.append(name)
-                require(fields.get("sources") and fields.get("x-awp-source-revision"),
-                        "missing AWP provenance")
-            for ref in re.findall(r"\]\(\s*<?([^)\s>]+)|^\[(?!\^)[^]]+\]:\s+<?(\S+)", body, re.M):
+                require(
+                    fields.get("sources") and fields.get("x-awp-source-revision"), "missing AWP provenance"
+                )
+            for ref in re.findall(r"\]\(\s*<?([^)\s>]+)|^\[(?!\^)[^]]+\]:\s+<?(\S+)", body, re.MULTILINE):
                 check_link(bundle, page, ref[0] or ref[1])
             for key in ("resource", "superseded_by", "computation"):
                 if key in fields:
@@ -93,14 +112,21 @@ def inspect(ws, snapshots):
                     require(isinstance(revision, str) and key not in sources, "duplicate source revision")
                     sources.add(key)
                     safe(path, file)
-                    require(sha(blob(path, revision, file)) == fields.get("x-awp-source-sha256"),
-                            "source digest mismatch")
+                    require(
+                        sha(blob(path, revision, file)) == fields.get("x-awp-source-sha256"),
+                        "source digest mismatch",
+                    )
                     if snapshots.get(repo, {}).get("commit") != revision:
                         findings.append(f"{name}: historical source, review against current commit")
         except (Problem, ValueError, UnicodeError) as exc:
             findings.append(f"{name}: {exc if isinstance(exc, Problem) else 'invalid reference'}")
-    return {"version": "0.3", "index": str(bundle.relative_to(ws.root) / "index.md"),
-            "concepts": concepts, "review": findings, "digest": digest(pages)}
+    return {
+        "version": "0.3",
+        "index": str(bundle.relative_to(ws.root) / "index.md"),
+        "concepts": concepts,
+        "review": findings,
+        "digest": digest(pages),
+    }
 
 
 def cite(ws, args):
@@ -117,12 +143,19 @@ def cite(ws, args):
     key = digest([args.repo, args.file])[:20]
     name = f"sources/{key}-{commit}.md"
     bundle = ws.module("wiki", "wiki")
-    data = {"type": "Reference", "title": args.title, "status": "draft",
-            "sources": [{"id": "code", "resource": f"awp:{args.repo}:{quote(args.file)}"}],
-            "x-awp-project": ws.project["id"], "x-awp-source-revision": commit,
-            "x-awp-source-sha256": sha(raw)}
+    data = {
+        "type": "Reference",
+        "title": args.title,
+        "status": "draft",
+        "sources": [{"id": "code", "resource": f"awp:{args.repo}:{quote(args.file)}"}],
+        "x-awp-project": ws.project["id"],
+        "x-awp-source-revision": commit,
+        "x-awp-source-sha256": sha(raw),
+    }
     header = "\n".join(f"{k}: {json.dumps(v, ensure_ascii=False)}" for k, v in data.items())
-    page = f"---\n{header}\n---\n# 来源登记\n\n当前仅定位来源，业务语义待核验。[^code]\n\n[^code]: {commit}。\n"
+    page = (
+        f"---\n{header}\n---\n# 来源登记\n\n当前仅定位来源，业务语义待核验。[^code]\n\n[^code]: {commit}。\n"
+    )
     created = write(safe(bundle, name), page.encode(), reuse=True)
     log = safe(bundle, "log.md")
     before = read_bytes(log)

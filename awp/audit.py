@@ -1,23 +1,35 @@
 """Projection of evidence integrity, applicability and scope. No approval or status writes."""
+
 from __future__ import annotations
 
 import hmac
 
-from .evidence import ids, proof, read, summary, verdict
+from .evidence import filename, ids, proof, read, summary, verdict
 from .records import by_task, task_candidate
-from .storage import Problem, digest, require
+from .storage import Problem, digest, read_bytes, require, safe, sha
 
 
-def applicable(state, key, run, artifact):
+def applicable(ws, state, key, run, artifact):
     if key not in state["records"]["task"] or task_candidate(state, key) != artifact["candidate"]:
         return False
     if any(row["dirty"] for row in state["repositories"].values()):
         return False
     goal, story, task = by_task(state["records"], key)
-    require(run["story"] == story["id"] and run["goal"] == goal["id"]
-            and run["ac"] == task["ac"] and run["actor"]["role"] == task["role"]
-            and artifact["repo"] == task["repo"] and set(artifact["tests"]) == set(task["tests"])
-            and set(artifact["inputs"]) == set(task["inputs"]), "verification scope mismatch")
+    require(
+        run["story"] == story["id"]
+        and run["goal"] == goal["id"]
+        and run["ac"] == task["ac"]
+        and run["actor"]["role"] == task["role"]
+        and artifact["repo"] == task["repo"]
+        and set(artifact["tests"]) == set(task["tests"])
+        and set(artifact["inputs"]) == set(task["inputs"]),
+        "verification scope mismatch",
+    )
+    root = ws.location(ws.repos[task["repo"]])
+    for name, expected in {**artifact["inputs"], **artifact["tests"]}.items():
+        path = safe(root, name)
+        if not path.is_file() or sha(read_bytes(path)) != expected:
+            return False
     return True
 
 
@@ -34,20 +46,23 @@ def history(ws, state):
         require(run["artifact"] in artifacts, "missing Artifact")
         artifact = artifacts[run["artifact"]]
         row = summary(key, item, run, artifact)
-        raw = read(ws, "raw", run["raw"])
-        result, reason = verdict(artifact, run, raw)
-        require(item["result"] == result and item["reason"] == reason, "verdict does not match evidence")
+        available = filename(ws, "raw", run["raw"]).is_file()
+        if available:
+            raw = read(ws, "raw", run["raw"])
+            result, reason = verdict(artifact, run, raw)
+            require(item["result"] == result and item["reason"] == reason, "verdict does not match evidence")
         seal = proof(ws, ref)
-        if not seal or not hmac.compare_digest(seal, item["proof"]):
+        if not available or not seal or not hmac.compare_digest(seal, item["proof"]):
             row["currency"] = "UNVERIFIED"
-        elif not applicable(state, run["task"], run, artifact):
+            row["reason"] = (
+                "raw receipt unavailable" if not available else "local proof unavailable"
+            ) + ", repeat verify"
+        elif not applicable(ws, state, run["task"], run, artifact):
             row["currency"] = "STALE"
         else:
             row["currency"] = "CURRENT"
         entries.append(row)
-    if set(runs) != linked:
-        state["gaps"].append("unlinked run: interrupted publication, inspect before retry")
-    entries.sort(key=lambda item: (item["at"], item["id"]))
+    entries.sort(key=lambda item: (item["published_at"], item["id"]))
     previous = {}
     outcomes = {key: "NOT_RUN" for key in state["records"]["task"]}
     for row in entries:
@@ -58,6 +73,15 @@ def history(ws, state):
             outcomes[key] = row["result"]
         elif row["currency"] == "UNVERIFIED" and key in outcomes:
             outcomes[key] = "BLOCKED"
+    for ref in set(runs) - linked:
+        run = runs[ref]
+        key = run["task"]
+        if key in outcomes and run["previous"] == previous.get(key):
+            outcomes[key] = "BLOCKED"
+            state["gaps"].append(f"{key}: unlinked run {ref}, inspect and repeat verification")
+    for row in entries:
+        if row["currency"] == "UNVERIFIED" and previous.get(row["task"]) == row["id"]:
+            state["gaps"].append(f"{row['task']}: {row['reason']}")
     return entries, outcomes
 
 
@@ -69,19 +93,38 @@ def external(ws, state):
             item = read(ws, kind, key)
             decision = state["records"]["decision"].get(item["decision"])
             goal = state["records"]["goal"].get(item["goal"])
-            require(goal and decision and decision["authority"] and decision["goal"] == item["goal"],
-                    f"{kind}: missing Control authority reference")
+            require(
+                goal and decision and decision["authority"] and decision["goal"] == item["goal"],
+                f"{kind}: missing Control authority reference",
+            )
             require(set(item["gsc"]) <= {c["id"] for c in goal["criteria"]}, f"{kind}: GSC mismatch")
             env = item["candidate"]["environment"]
             for ref in ["raw", "readback"] if kind == "release" else ["raw"]:
                 raw = read(ws, "raw", item[ref])
-                require(isinstance(raw, dict) and raw.get("candidate") == digest(item["candidate"])
-                        and raw.get("project") == ws.project["id"] and raw.get("issuer")
-                        and raw.get("receipt"), f"{kind}: unbound {ref}")
-            current = item["candidate"] == {**state["candidate"], "environment": state["environments"].get(env["id"])}
-            receipts.append({"kind": kind, "id": key, "goal": item["goal"], "gsc": item["gsc"],
-                             "reported": item["outcome"], "decision": item["decision"],
-                             "currency": "UNVERIFIED" if current else "STALE"})
+                require(
+                    isinstance(raw, dict)
+                    and raw.get("candidate") == digest(item["candidate"])
+                    and raw.get("kind") == ("readback" if ref == "readback" else kind)
+                    and all(raw.get(k) == item[k] for k in ("project", "goal", "gsc", "outcome", "actor"))
+                    and raw.get("issuer")
+                    and raw.get("receipt"),
+                    f"{kind}: unbound {ref}",
+                )
+            current = item["candidate"] == {
+                **state["candidate"],
+                "environment": state["environments"].get(env["id"]),
+            }
+            receipts.append(
+                {
+                    "kind": kind,
+                    "id": key,
+                    "goal": item["goal"],
+                    "gsc": item["gsc"],
+                    "reported": item["outcome"],
+                    "decision": item["decision"],
+                    "currency": "UNVERIFIED" if current else "STALE",
+                }
+            )
     return receipts
 
 

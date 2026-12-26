@@ -1,6 +1,7 @@
 import json
 from concurrent.futures import ThreadPoolExecutor
-from base import Sandbox, read, write, tree
+
+from base import Sandbox, read, tree, write
 
 
 class ProjectTest(Sandbox):
@@ -9,10 +10,18 @@ class ProjectTest(Sandbox):
         original = read(self.ws / "project.yaml")
         self.assertEqual(original["project"]["id"], "orbit")
         self.assertEqual(set(original["modules"]), {"control", "scrum", "ans", "wiki", "evidence"})
-        for path in [".git", "AGENTS.md", ".gitignore", "PROJECT.md",
-                     "Project-Wiki/wiki/index.md", "Project-Wiki/wiki/log.md",
-                     "Project-ANS/skills", "Project-Control/templates/goal.json",
-                     "Project-Scrum/templates/task.json", "Project-Evidence/runs"]:
+        for path in [
+            ".git",
+            "AGENTS.md",
+            ".gitignore",
+            "PROJECT.md",
+            "Project-Wiki/wiki/index.md",
+            "Project-Wiki/wiki/log.md",
+            "Project-ANS/skills",
+            "Project-Control/templates/goal.json",
+            "Project-Scrum/templates/task.json",
+            "Project-Evidence/runs",
+        ]:
             self.assertTrue((self.ws / path).exists(), path)
         (self.ws / "PROJECT.md").write_text("Hand written")
         before = tree(self.ws)
@@ -38,9 +47,15 @@ class ProjectTest(Sandbox):
         self.assertFalse(read(self.tmp / "other/project.yaml")["repositories"])
 
     def test_external_scan_attach_and_repetition(self):
-        existing = self.repo(self.tmp / "service", {
-            "package.json": "{}", "wiki/workitems/TASK-46.md": "in progress",
-            ".ai/framework-version": "legacy", "schema/local.txt": "retained"})
+        existing = self.repo(
+            self.tmp / "service",
+            {
+                "package.json": "{}",
+                "wiki/workitems/TASK-46.md": "in progress",
+                ".ai/framework-version": "legacy",
+                "schema/local.txt": "retained",
+            },
+        )
         (existing / "local.txt").write_text("dirty")
         before = tree(existing)
         scan = self.call("adopt", "--dry-run", existing)
@@ -93,4 +108,17 @@ class ProjectTest(Sandbox):
         for name in ("upgrade", "adopt"):
             self.call(name, code=2)
         self.assertTrue(self.call("adopt", "--dry-run", code=1)["conflicts"])
+        self.assertEqual(before, tree(self.ws))
+
+    def test_legacy_inspection_precedes_publication(self):
+        self.init()
+        outside = self.repo(self.tmp / "existing")
+        (outside / ".ai").symlink_to(self.home)
+        before = tree(self.ws)
+        self.call("attach", outside, "--external", code=1)
+        self.assertEqual(before, tree(self.ws))
+        (outside / ".ai").unlink()
+        (outside / "raw/evidence").mkdir(parents=True)
+        (outside / "raw/evidence/claimed.json").write_text('{"result":"PASS"}')
+        self.assertEqual(self.call("adopt", outside, "--dry-run")["review"]["evidence"], "UNVERIFIED")
         self.assertEqual(before, tree(self.ws))

@@ -1,4 +1,5 @@
 """Inert templates. Only files in the registered record directories are live."""
+
 from . import DESIGN, OKF
 from .storage import digest, encode
 
@@ -13,27 +14,71 @@ FOLDERS = {
 
 def records(project, at):
     def base(key, title, **values):
-        return dict(id=key, project=project, revision=1, author="replace-me",
-                    updated_at=at, title=title, **values)
+        return dict(
+            id=key, project=project, revision=1, author="replace-me", updated_at=at, title=title, **values
+        )
 
     return {
-        "Control/templates/goal": base("GOAL-1", "待确认目标", value="预期价值", status="draft",
-            authorization=None, constraints=["仅限隔离验证"], non_goals=["生产操作"],
-            criteria=[dict(id="GSC-1", expected="可观察结果")]),
-        "Control/templates/decision": base("DEC-1", "待决策", goal="GOAL-1", scope="适用范围",
-            rationale="依据与备选", authority=None, supersedes=None),
-        "Control/templates/risk": base("RISK-1", "风险", goal="GOAL-1", impact="影响",
-            mitigation="触发条件与缓解措施", owner="replace-me"),
-        "Scrum/templates/story": base("STORY-1", "用户场景", goal="GOAL-1", scope="交付边界",
-            criteria=[dict(id="AC-1", gsc="GSC-1", expected="可重复断言")]),
-        "Scrum/templates/task": base("TASK-1", "工程验证", story="STORY-1", ac=["AC-1"],
-            status="planned", role="choose-role", repo="code", env="lab", scope="本地测试",
-            inputs=["implementation.py"], tests=["test_behavior.py"], blockers=[],
-            next_step="核实授权、测试输入与候选版本"),
-        "Scrum/templates/sprint": base("SPRINT-1", "时间盒目标", stories=["STORY-1"],
-            timebox="起止时间", review=None),
-        "ANS/templates/environment": dict(id="lab", kind="fixture", scope="隔离合成数据",
-            data_version="v1", authorization=None, credential_ref=None),
+        "Control/templates/goal": base(
+            "GOAL-1",
+            "待确认目标",
+            value="预期价值",
+            status="draft",
+            authorization=None,
+            constraints=["仅限隔离验证"],
+            non_goals=["生产操作"],
+            criteria=[{"id": "GSC-1", "expected": "可观察结果"}],
+        ),
+        "Control/templates/decision": base(
+            "DEC-1",
+            "待决策",
+            goal="GOAL-1",
+            scope="适用范围",
+            rationale="依据与备选",
+            authority=None,
+            supersedes=None,
+        ),
+        "Control/templates/risk": base(
+            "RISK-1",
+            "风险",
+            goal="GOAL-1",
+            impact="影响",
+            mitigation="触发条件与缓解措施",
+            owner="replace-me",
+        ),
+        "Scrum/templates/story": base(
+            "STORY-1",
+            "用户场景",
+            goal="GOAL-1",
+            scope="交付边界",
+            criteria=[{"id": "AC-1", "gsc": "GSC-1", "expected": "可重复断言"}],
+        ),
+        "Scrum/templates/task": base(
+            "TASK-1",
+            "工程验证",
+            story="STORY-1",
+            ac=["AC-1"],
+            status="planned",
+            role="choose-role",
+            repo="code",
+            env="lab",
+            scope="本地测试",
+            inputs=["implementation.py"],
+            tests=["test_behavior.py"],
+            blockers=[],
+            next_step="核实授权、测试输入与候选版本",
+        ),
+        "Scrum/templates/sprint": base(
+            "SPRINT-1", "时间盒目标", stories=["STORY-1"], timebox="起止时间", review=None
+        ),
+        "ANS/templates/environment": {
+            "id": "lab",
+            "kind": "fixture",
+            "scope": "隔离合成数据",
+            "data_version": "v1",
+            "authorization": None,
+            "credential_ref": None,
+        },
     }
 
 
@@ -97,8 +142,13 @@ wiki/ 为 OKF bundle 根。原始资料留在 raw/ 或授权位置。源命令�
 先查索引，再按需引用版本和条款。不复制代码、工程模型、治理或工作项正本。
 修改前比较原版本，按日期追加 log，保留被替代页。知识 verified 不代表业务验收。
 """,
-        "Project-Wiki/schema/okf.json": encode({"okf_version": "0.3", "commit": OKF,
-            "extensions": ["x-awp-project", "x-awp-source-revision", "x-awp-source-sha256"]}),
+        "Project-Wiki/schema/okf.json": encode(
+            {
+                "okf_version": "0.3",
+                "commit": OKF,
+                "extensions": ["x-awp-project", "x-awp-source-revision", "x-awp-source-sha256"],
+            }
+        ),
         "Project-Wiki/wiki/index.md": f"""---
 okf_version: "0.3"
 title: "项目知识"

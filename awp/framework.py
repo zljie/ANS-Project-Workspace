@@ -1,4 +1,5 @@
 """ANS adapter. Execute only an operator-selected Git object in a disposable directory."""
+
 from __future__ import annotations
 
 import re
@@ -9,8 +10,19 @@ from pathlib import Path
 
 from .contracts import validate
 from .git import blob, commit_id, environment, git, repository
-from .storage import (clean_path, decode, digest, explicit, inventory, load,
-                      read_bytes, require, safe, sha, write)
+from .storage import (
+    clean_path,
+    decode,
+    digest,
+    explicit,
+    inventory,
+    load,
+    read_bytes,
+    require,
+    safe,
+    sha,
+    write,
+)
 
 BOOTSTRAP = ("initdir.sh", "00_AI_WARMUP.md")
 MANIFEST = ".ai/framework-version"
@@ -43,8 +55,7 @@ def source(path, commit):
 
 
 def native(argv, cwd, temp):
-    env = dict(environment(), HOME=str(temp), TMPDIR=str(temp), PYTHONUTF8="1",
-               PYTHONNOUSERSITE="1")
+    env = dict(environment(), HOME=str(temp), TMPDIR=str(temp), PYTHONUTF8="1", PYTHONNOUSERSITE="1")
     return subprocess.run(argv, cwd=cwd, env=env, capture_output=True, timeout=90, check=False)
 
 
@@ -64,13 +75,19 @@ def version_file(raw):
             headers[field] = value
         else:
             value, sep, name = line.partition("  ")
-            require(sep and re.fullmatch("[a-f0-9]{64}", value) and name not in files,
-                    "invalid framework file digest")
+            require(
+                sep and re.fullmatch("[a-f0-9]{64}", value) and name not in files,
+                "invalid framework file digest",
+            )
             files[clean_path(name)] = value
-    require(headers.get("framework_version") and all(k in files for k in (*BOOTSTRAP, REGISTRY, *TOOLS)),
-            "incomplete ANS framework-version or missing required native tool")
-    require(headers.get("initialized_by") == headers.get("last_run_by") == files["initdir.sh"],
-            "framework initializer identity mismatch")
+    require(
+        headers.get("framework_version") and all(k in files for k in (*BOOTSTRAP, REGISTRY, *TOOLS)),
+        "incomplete ANS framework-version or missing required native tool",
+    )
+    require(
+        headers.get("initialized_by") == headers.get("last_run_by") == files["initdir.sh"],
+        "framework initializer identity mismatch",
+    )
     return headers["framework_version"], files
 
 
@@ -93,19 +110,37 @@ def build(temp, files, origin, args):
     check = native([sys.executable, "-B", TOOLS[0], "--json"], stage, temp)
     require(check.returncode == 0, f"ANS check_framework.py exit {check.returncode}")
     report = decode(check.stdout, "ANS check_framework")
-    require(isinstance(report, dict) and isinstance(report.get("summary"), dict)
-            and report["summary"].get("errors") == 0, "invalid ANS framework report")
-    lock = validate("lock", dict(schema="awp-ans-lock/1", version=version,
-        source=origin, commit=args.ans_commit, bootstrap=bootstrap, framework_manifest=assets[MANIFEST],
-        assets=assets, executable=executable(stage, assets), compatibility="initdir/framework-version-v1"))
+    require(
+        isinstance(report, dict)
+        and isinstance(report.get("summary"), dict)
+        and report["summary"].get("errors") == 0,
+        "invalid ANS framework report",
+    )
+    lock = validate(
+        "lock",
+        {
+            "schema": "awp-ans-lock/1",
+            "version": version,
+            "source": origin,
+            "commit": args.ans_commit,
+            "bootstrap": bootstrap,
+            "framework_manifest": assets[MANIFEST],
+            "assets": assets,
+            "executable": executable(stage, assets),
+            "compatibility": "initdir/framework-version-v1",
+        },
+    )
     return lock, stage, report["summary"]
 
 
 def get_lock(ws):
     lock = validate("lock", load(ws.module("ans", LOCK)))
-    require(set(lock["bootstrap"]) == set(BOOTSTRAP) and
-            all(lock["assets"].get(n) == h for n, h in lock["bootstrap"].items()) and
-            lock["assets"].get(MANIFEST) == lock["framework_manifest"], "lock inconsistent")
+    require(
+        set(lock["bootstrap"]) == set(BOOTSTRAP)
+        and all(lock["assets"].get(n) == h for n, h in lock["bootstrap"].items())
+        and lock["assets"].get(MANIFEST) == lock["framework_manifest"],
+        "lock inconsistent",
+    )
     for name in lock["assets"]:
         clean_path(name)
     return lock
@@ -119,12 +154,20 @@ def provenance(ws, lock):
     """A local binding anchors a portable lock to the source used on this host."""
     path = ws.local("framework-source.json")
     binding = load(path)
-    require(isinstance(binding, dict) and binding.get("lock") == digest(lock)
-            and isinstance(binding.get("path"), str) and Path(binding["path"]).is_absolute(),
-            "ANS source binding or lock changed")
+    require(
+        isinstance(binding, dict)
+        and binding.get("lock") == digest(lock)
+        and isinstance(binding.get("path"), str)
+        and Path(binding["path"]).is_absolute(),
+        "ANS source binding or lock changed",
+    )
     root, name, files = source(binding["path"], lock["commit"])
-    require(str(root) == binding["path"] and name == lock["source"] and
-            {n: sha(raw) for n, raw in files.items()} == lock["bootstrap"], "ANS Git source mismatch")
+    require(
+        str(root) == binding["path"]
+        and name == lock["source"]
+        and {n: sha(raw) for n, raw in files.items()} == lock["bootstrap"],
+        "ANS Git source mismatch",
+    )
 
 
 def drift(ws, lock):
@@ -135,8 +178,10 @@ def drift(ws, lock):
     changes.update(set(executable(root, files)) ^ set(lock["executable"]))
     if MANIFEST not in changes:
         version, recorded = version_file(read_bytes(safe(root, MANIFEST)))
-        require(lock["version"] == version and all(original.get(n) == h for n, h in recorded.items()),
-                "framework-version disagrees with the lock")
+        require(
+            lock["version"] == version and all(original.get(n) == h for n, h in recorded.items()),
+            "framework-version disagrees with the lock",
+        )
     return sorted(changes)
 
 
@@ -152,8 +197,10 @@ def native_preview(ws, lock, args):
     """Run ANS's own three-way classification against an isolated snapshot, never --apply."""
     _, origin, files = source(args.ans_source, args.ans_commit)
     base = installation(ws, lock)
-    require(sha(read_bytes(safe(base, MANIFEST))) == lock["framework_manifest"],
-            "framework-version changed, restore before preview")
+    require(
+        sha(read_bytes(safe(base, MANIFEST))) == lock["framework_manifest"],
+        "framework-version changed, restore before preview",
+    )
     with tempfile.TemporaryDirectory(prefix="awp-upgrade-") as temp:
         temp = Path(temp).resolve()
         mirror = temp / "current"
@@ -171,8 +218,12 @@ def native_preview(ws, lock, args):
         version, _ = version_file_without_bootstrap(ref, files)
         require(not args.ans_version or version == args.ans_version, "upgrade target version mismatch")
         changes = parse_report(read_bytes(reports[0]).decode("utf-8"), result.stdout.decode("utf-8"))
-        return {"source": origin, "commit": args.ans_commit, "version": version,
-                "bootstrap": {k: sha(v) for k, v in files.items()}}, changes
+        return {
+            "source": origin,
+            "commit": args.ans_commit,
+            "version": version,
+            "bootstrap": {k: sha(v) for k, v in files.items()},
+        }, changes
 
 
 def version_file_without_bootstrap(ref, files):
@@ -185,7 +236,7 @@ def version_file_without_bootstrap(ref, files):
 
 
 def parse_report(text, output):
-    counts = re.search(r"^UPGRADE_ANALYSIS (.+)$", output, re.M)
+    counts = re.search(r"^UPGRADE_ANALYSIS (.+)$", output, re.MULTILINE)
     require(counts, "missing ANS upgrade counts")
     expected = {k.upper(): int(v) for k, v in re.findall(r"(\w+)=(\d+)", counts[1])}
     result = {key: [] for key in ("NEW", "UPDATE", "MERGE", "REVIEW", "LOCAL", "OBSOLETE", "CURRENT")}

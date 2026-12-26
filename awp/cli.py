@@ -1,4 +1,5 @@
 """Public command entry point. Diagnostics and projections do not write project state."""
+
 from __future__ import annotations
 
 import argparse
@@ -16,8 +17,12 @@ def parser():
     shared = argparse.ArgumentParser(add_help=False, argument_default=argparse.SUPPRESS)
     shared.add_argument("-C", "--root", help="workspace directory (default: current directory)")
     shared.add_argument("--json", action="store_true", help="emit one JSON document")
-    cli = argparse.ArgumentParser(prog="ans-workspace", parents=[shared], allow_abbrev=False,
-                                  description="Document-based, single-project workspace")
+    cli = argparse.ArgumentParser(
+        prog="ans-workspace",
+        parents=[shared],
+        allow_abbrev=False,
+        description="Document-based, single-project workspace",
+    )
     cli.add_argument("--version", action="version", version=f"AWP {VERSION} (local candidate)")
     commands = cli.add_subparsers(dest="command", required=True)
 
@@ -45,6 +50,11 @@ def parser():
         action.add_argument("--ans-commit", help="exact trusted Git object ID, never HEAD")
         action.add_argument("--ans-version", help="additionally require this framework version")
     install.add_argument("--role", action="append", help="select a role from the ANS registry")
+    install.add_argument(
+        "--extend",
+        action="store_true",
+        help="add bindings for new repositories, roles, standards or requirements",
+    )
     install.add_argument("--require", action="append", help="necessary host capability")
     install.add_argument("--standard", action="append", help="relative path inside the OKF bundle")
     cite = command("cite", "register a committed source as a draft OKF reference")
@@ -75,20 +85,24 @@ def dispatch(args):
         return report, int(bool(report["conflicts"]))
     if cmd == "verify":
         from .verify import verify
+
         result = verify(root, args)
         return result, int(result["result"] != "PASS")
     with locked(root, shared=cmd not in ("instantiate", "cite")):
         ws = Workspace(root)
         if cmd == "cite":
             from .wiki import cite
+
             return cite(ws, args), 0
         if cmd in ("instantiate", "upgrade"):
             from .ans import instantiate, upgrade
+
             if cmd == "instantiate":
                 return instantiate(ws, args), 0
             report = upgrade(ws, args)
             return report, int(bool(report["conflicts"]))
         from .view import project_view
+
         report = project_view(ws)
         return report, int(bool(report["errors"]) or (cmd == "doctor" and not report["ready"]))
 
@@ -100,6 +114,7 @@ def main(argv=None):
         data, code = dispatch(args)
         if not as_json and args.command in ("doctor", "status"):
             from .view import render
+
             print(render(data))
         else:
             print(json.dumps(data, ensure_ascii=False, indent=None if as_json else 2, sort_keys=True))

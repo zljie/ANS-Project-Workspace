@@ -1,3 +1,4 @@
+import subprocess
 import unittest
 
 from base import ANS, ANS_COMMIT, read, tree, write
@@ -73,7 +74,17 @@ class VerificationTest(Scenario):
         self.commit(self.code)
         report = self.verify(code=1)
         self.assertEqual(report["result"], "BLOCKED")
-        self.assertEqual(report["exit_code"], 0)
+        # Older unittest exits 0 here, newer versions signal NO TESTS RAN with 5.
+        direct = subprocess.run(
+            ["python3", "-B", "-m", "unittest", "-v", "test_calc.py"],
+            cwd=self.code,
+            env=self.env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertIn("Ran 0 tests", direct.stderr)
+        self.assertEqual(report["exit_code"], direct.returncode)
         self.assertEqual(self.call("status")["facts"]["tested"], "BLOCKED")
         raw = next(self.evidence.glob("raw/*.json"))
         original = raw.read_bytes()
@@ -97,3 +108,26 @@ class VerificationTest(Scenario):
         write(self.ws / "project.yaml", manifest)
         self.assertEqual(self.verify(code=1)["result"], "BLOCKED")
         self.assertFalse(list(self.evidence.glob("runs/*.json")))
+
+    def test_clean_management_clone_keeps_handoff_and_requires_local_recheck(self):
+        self.configure("node")
+        self.install()
+        prior = self.verify("node")
+        self.commit(self.ws, "handoff without raw material or host state")
+        clone = self.tmp / "fresh-host"
+        self.git(self.tmp, "clone", "--quiet", "--no-hardlinks", str(self.ws), str(clone))
+        self.ws = clone
+        self.assertFalse((clone / ".awp-local").exists())
+        report = self.call("status", code=1)
+        self.assertEqual(report["records"]["task"]["TASK-1"]["next_step"], "Run signed-operand regression")
+        self.assertEqual(report["ans"]["integrity"], "UNVERIFIED")
+        self.assertEqual(report["evidence"][0]["id"], prior["id"])
+        self.assertEqual(report["evidence"][0]["currency"], "UNVERIFIED")
+        self.call("attach", self.code, "--external", "--id", "code")
+        self.install()
+        self.assertNotEqual(self.call("status")["facts"]["tested"], "PASS")
+        current = self.verify("node")
+        self.assertEqual(prior["id"], current["previous"])
+        report = self.call("status")
+        self.assertEqual([x["currency"] for x in report["evidence"]], ["UNVERIFIED", "CURRENT"])
+        self.assertEqual(report["facts"]["tested"], "PASS")

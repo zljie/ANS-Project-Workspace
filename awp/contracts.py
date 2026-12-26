@@ -3,6 +3,7 @@
 Only the keywords used below are interpreted. Cross-document invariants live with
 their owners. The CLI never evaluates third-party schemas or resolves remote refs.
 """
+
 from __future__ import annotations
 
 import re
@@ -11,8 +12,10 @@ from datetime import datetime
 from . import VERSION
 from .storage import Problem, require
 
-MODULES = {key: "Project-" + ("ANS" if key == "ans" else key.title())
-           for key in ("control", "scrum", "ans", "wiki", "evidence")}
+MODULES = {
+    key: "Project-" + ("ANS" if key == "ans" else key.title())
+    for key in ("control", "scrum", "ans", "wiki", "evidence")
+}
 TEXT = {"type": "string", "minLength": 1, "pattern": r"\S"}
 ID = {"type": "string", "pattern": r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$"}
 SHA = {"type": "string", "pattern": "^[a-f0-9]{64}$"}
@@ -24,8 +27,7 @@ REF = {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/#@-]{0,199}$"}
 
 
 def obj(**fields):
-    return {"type": "object", "properties": fields, "required": list(fields),
-            "additionalProperties": False}
+    return {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
 
 
 def array(item, minimum=0):
@@ -49,74 +51,177 @@ def identifier(prefix):
 
 
 def record(prefix, **fields):
-    return obj(id=identifier(prefix), project=ID, revision={"type": "integer", "minimum": 1},
-               author=ID, updated_at=TIME, title=TEXT, **fields)
+    return obj(
+        id=identifier(prefix),
+        project=ID,
+        revision={"type": "integer", "minimum": 1},
+        author=ID,
+        updated_at=TIME,
+        title=TEXT,
+        **fields,
+    )
 
 
-ENV = obj(id=ID, kind=one("fixture", "local", "test", "staging", "production"),
-          scope=TEXT, data_version=ID, authorization=maybe(REF), credential_ref=maybe(REF))
-REPO = obj(id=ID, location=TEXT, purpose=TEXT, authorization=REF,
-           branch=maybe(TEXT), commit=COMMIT)
+ENV = obj(
+    id=ID,
+    kind=one("fixture", "local", "test", "staging", "production"),
+    scope=TEXT,
+    data_version=ID,
+    authorization=maybe(REF),
+    credential_ref=maybe(REF),
+)
+REPO = obj(id=ID, location=TEXT, purpose=TEXT, authorization=REF, branch=maybe(TEXT), commit=COMMIT)
 SCHEMAS = {
-    "project": obj(awp_version=one(VERSION), project=obj(id=ID, name=TEXT, owner=maybe(ID)),
-                   modules=obj(**{key: TEXT for key in MODULES}),
-                   repositories=array(REPO), environments=array(ENV)),
+    "project": obj(
+        awp_version=one(VERSION),
+        project=obj(id=ID, name=TEXT, owner=maybe(ID)),
+        modules=obj(**{key: TEXT for key in MODULES}),
+        repositories=array(REPO),
+        environments=array(ENV),
+    ),
     "environment": ENV,
-    "goal": record("GOAL", value=TEXT, status=one("draft", "confirmed", "closed", "paused"),
-                   authorization=maybe(REF), constraints=array(TEXT), non_goals=array(TEXT),
-                   criteria=array(obj(id=identifier("GSC"), expected=TEXT), 1)),
-    "decision": record("DEC", goal=identifier("GOAL"), scope=TEXT, rationale=TEXT,
-                       authority=maybe(REF), supersedes=maybe(identifier("DEC"))),
+    "goal": record(
+        "GOAL",
+        value=TEXT,
+        status=one("draft", "confirmed", "closed", "paused"),
+        authorization=maybe(REF),
+        constraints=array(TEXT),
+        non_goals=array(TEXT),
+        criteria=array(obj(id=identifier("GSC"), expected=TEXT), 1),
+    ),
+    "decision": record(
+        "DEC",
+        goal=identifier("GOAL"),
+        scope=TEXT,
+        rationale=TEXT,
+        authority=maybe(REF),
+        supersedes=maybe(identifier("DEC")),
+    ),
     "risk": record("RISK", goal=identifier("GOAL"), impact=TEXT, mitigation=TEXT, owner=ID),
-    "story": record("STORY", goal=identifier("GOAL"), scope=TEXT,
-                    criteria=array(obj(id=identifier("AC"), gsc=identifier("GSC"), expected=TEXT), 1)),
+    "story": record(
+        "STORY",
+        goal=identifier("GOAL"),
+        scope=TEXT,
+        criteria=array(obj(id=identifier("AC"), gsc=identifier("GSC"), expected=TEXT), 1),
+    ),
     "sprint": record("SPRINT", stories=array(identifier("STORY"), 1), timebox=TEXT, review=maybe(REF)),
-    "task": record("TASK", story=identifier("STORY"), ac=array(identifier("AC"), 1),
-                   status=TEXT, role=ID, repo=ID, env=ID, scope=TEXT, inputs=array(TEXT, 1),
-                   tests=array(TEXT, 1), blockers=array(TEXT), next_step=TEXT),
-    "lock": obj(schema=one("awp-ans-lock/1"), source=TEXT, commit=COMMIT, version=TEXT,
-                bootstrap=mapping(SHA), framework_manifest=SHA, assets=mapping(SHA),
-                executable=array(TEXT), compatibility=one("initdir/framework-version-v1")),
-    "instance": obj(schema=one("awp-instance/1"), project=ID, mode=TEXT,
-                    repos=array(ID), roles=array(ID), standards=array(TEXT),
-                    required_capabilities=array(ID)),
-    "profile": obj(role=ID, contract=TEXT, profile=TEXT, skills=array(TEXT),
-                   extensions=array(TEXT), boundary=TEXT),
+    "task": record(
+        "TASK",
+        story=identifier("STORY"),
+        ac=array(identifier("AC"), 1),
+        status=TEXT,
+        role=ID,
+        repo=ID,
+        env=ID,
+        scope=TEXT,
+        inputs=array(TEXT, 1),
+        tests=array(TEXT, 1),
+        blockers=array(TEXT),
+        next_step=TEXT,
+    ),
+    "lock": obj(
+        schema=one("awp-ans-lock/1"),
+        source=TEXT,
+        commit=COMMIT,
+        version=TEXT,
+        bootstrap=mapping(SHA),
+        framework_manifest=SHA,
+        assets=mapping(SHA),
+        executable=array(TEXT),
+        compatibility=one("initdir/framework-version-v1"),
+    ),
+    "instance": obj(
+        schema=one("awp-instance/1"),
+        project=ID,
+        mode=TEXT,
+        repos=array(ID),
+        roles=array(ID),
+        standards=array(TEXT),
+        required_capabilities=array(ID),
+    ),
+    "profile": obj(
+        role=ID, contract=TEXT, profile=TEXT, skills=array(TEXT), extensions=array(TEXT), boundary=TEXT
+    ),
     "binding": obj(repo=ID, markers=array(TEXT), test_hint=maybe(TEXT)),
 }
 
 
 # Content-addressed records. The filename is the stable ID of the complete payload.
 CANDIDATE = obj(commits=mapping(COMMIT), context=SHA, framework=COMMIT, environment=ENV)
-ACTOR = obj(kind=one("local_process"), account=TEXT, host=SHA, session=SHA,
-            role=ID, tool=one("node", "unittest"), version=TEXT, adapter_sha256=SHA)
+ACTOR = obj(
+    kind=one("local_process"),
+    account=TEXT,
+    host=SHA,
+    session=SHA,
+    role=ID,
+    tool=one("node", "unittest"),
+    version=TEXT,
+    adapter_sha256=SHA,
+)
 RESULT = one("PASS", "FAIL", "BLOCKED", "NOT_RUN")
-RECEIPT = dict(project=ID, goal=identifier("GOAL"), gsc=array(identifier("GSC"), 1),
-               candidate=CANDIDATE, actor=ID, at=TIME, decision=identifier("DEC"),
-               scope=TEXT, raw=SHA)
-SCHEMAS.update({
-    "artifact": obj(schema=one("awp-artifact/1"), project=ID, candidate=CANDIDATE,
-                    repo=ID, inputs=mapping(SHA), tests=mapping(SHA)),
-    "run": obj(schema=one("awp-run/1"), project=ID, artifact=SHA, task=identifier("TASK"),
-               story=identifier("STORY"), goal=identifier("GOAL"), ac=array(identifier("AC"), 1),
-               actor=ACTOR, at=TIME, command=array(TEXT, 1), exit_code=maybe(INT),
-               adapter_exit=INT, raw=SHA, stable=BOOL, previous=maybe(SHA)),
-    "verification": obj(schema=one("awp-verification/1"), project=ID, run=SHA, result=RESULT,
-                        reason=TEXT, proof=SHA),
-    "release": obj(schema=one("awp-release/1"), **RECEIPT, outcome=one("DEPLOYED", "FAILED"),
-                   readback=SHA),
-    "acceptance": obj(schema=one("awp-acceptance/1"), **RECEIPT,
-                      outcome=one("ACCEPTED", "CONDITIONAL", "REJECTED", "REVOKED")),
-})
+RECEIPT = {
+    "project": ID,
+    "goal": identifier("GOAL"),
+    "gsc": array(identifier("GSC"), 1),
+    "candidate": CANDIDATE,
+    "actor": ID,
+    "at": TIME,
+    "decision": identifier("DEC"),
+    "scope": TEXT,
+    "raw": SHA,
+}
+SCHEMAS.update(
+    {
+        "artifact": obj(
+            schema=one("awp-artifact/1"),
+            project=ID,
+            candidate=CANDIDATE,
+            repo=ID,
+            inputs=mapping(SHA),
+            tests=mapping(SHA),
+        ),
+        "run": obj(
+            schema=one("awp-run/1"),
+            project=ID,
+            artifact=SHA,
+            task=identifier("TASK"),
+            story=identifier("STORY"),
+            goal=identifier("GOAL"),
+            ac=array(identifier("AC"), 1),
+            actor=ACTOR,
+            at=TIME,
+            published_at=TIME,
+            command=array(TEXT, 1),
+            exit_code=maybe(INT),
+            adapter_exit=INT,
+            raw=SHA,
+            stable=BOOL,
+            previous=maybe(SHA),
+        ),
+        "verification": obj(
+            schema=one("awp-verification/1"), project=ID, run=SHA, result=RESULT, reason=TEXT, proof=SHA
+        ),
+        "release": obj(
+            schema=one("awp-release/1"), **RECEIPT, outcome=one("DEPLOYED", "FAILED"), readback=SHA
+        ),
+        "acceptance": obj(
+            schema=one("awp-acceptance/1"),
+            **RECEIPT,
+            outcome=one("ACCEPTED", "CONDITIONAL", "REJECTED", "REVOKED"),
+        ),
+    }
+)
 
 
 def export(name):
-    return {"$schema": "https://json-schema.org/draft/2020-12/schema",
-            "title": "AWP 1.0 " + name, **SCHEMAS[name]}
+    return {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "AWP 1.0 " + name,
+        **SCHEMAS[name],
+    }
 
 
-TYPES = {"object": dict, "string": str, "boolean": bool, "array": list,
-         "integer": int, "null": type(None)}
+TYPES = {"object": dict, "string": str, "boolean": bool, "array": list, "integer": int, "null": type(None)}
 
 
 def validate(name, value):
@@ -150,8 +255,7 @@ def check(spec, value, path):
     elif isinstance(value, str):
         require(len(value) >= spec.get("minLength", 0) and "\0" not in value, f"{path}: invalid text")
         if "pattern" in spec:
-            require(re.search(spec["pattern"], value) and not value.endswith("\n"),
-                    f"{path}: invalid format")
+            require(re.search(spec["pattern"], value) and not value.endswith("\n"), f"{path}: invalid format")
         if spec.get("format") == "date-time":
             try:
                 parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
