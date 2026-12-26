@@ -86,6 +86,30 @@ SCHEMAS = {
 }
 
 
+# Content-addressed records. The filename is the stable ID of the complete payload.
+CANDIDATE = obj(commits=mapping(COMMIT), context=SHA, framework=COMMIT, environment=ENV)
+ACTOR = obj(kind=one("local_process"), account=TEXT, host=SHA, session=SHA,
+            role=ID, tool=one("node", "unittest"), version=TEXT, adapter_sha256=SHA)
+RESULT = one("PASS", "FAIL", "BLOCKED", "NOT_RUN")
+RECEIPT = dict(project=ID, goal=identifier("GOAL"), gsc=array(identifier("GSC"), 1),
+               candidate=CANDIDATE, actor=ID, at=TIME, decision=identifier("DEC"),
+               scope=TEXT, raw=SHA)
+SCHEMAS.update({
+    "artifact": obj(schema=one("awp-artifact/1"), project=ID, candidate=CANDIDATE,
+                    repo=ID, inputs=mapping(SHA), tests=mapping(SHA)),
+    "run": obj(schema=one("awp-run/1"), project=ID, artifact=SHA, task=identifier("TASK"),
+               story=identifier("STORY"), goal=identifier("GOAL"), ac=array(identifier("AC"), 1),
+               actor=ACTOR, at=TIME, command=array(TEXT, 1), exit_code=maybe(INT),
+               adapter_exit=INT, raw=SHA, stable=BOOL, previous=maybe(SHA)),
+    "verification": obj(schema=one("awp-verification/1"), project=ID, run=SHA, result=RESULT,
+                        reason=TEXT, proof=SHA),
+    "release": obj(schema=one("awp-release/1"), **RECEIPT, outcome=one("DEPLOYED", "FAILED"),
+                   readback=SHA),
+    "acceptance": obj(schema=one("awp-acceptance/1"), **RECEIPT,
+                      outcome=one("ACCEPTED", "CONDITIONAL", "REJECTED", "REVOKED")),
+})
+
+
 def export(name):
     return {"$schema": "https://json-schema.org/draft/2020-12/schema",
             "title": "AWP 1.0 " + name, **SCHEMAS[name]}

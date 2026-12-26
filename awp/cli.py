@@ -51,6 +51,9 @@ def parser():
     cite.add_argument("repo")
     cite.add_argument("file")
     cite.add_argument("--title", required=True)
+    verify = command("verify", "run native ANS verification on a trusted, isolated fixture")
+    verify.add_argument("task")
+    verify.add_argument("--runner", required=True, choices=["unittest", "node"])
     command("doctor", "check integrity and development prerequisites")
     command("status", "project, candidate, handoff, coverage and evidence")
     schema = command("schema", "print a machine-readable JSON Schema")
@@ -70,6 +73,10 @@ def dispatch(args):
     if cmd == "adopt":
         report = adopt(root)
         return report, int(bool(report["conflicts"]))
+    if cmd == "verify":
+        from .verify import verify
+        result = verify(root, args)
+        return result, int(result["result"] != "PASS")
     with locked(root, shared=cmd not in ("instantiate", "cite")):
         ws = Workspace(root)
         if cmd == "cite":

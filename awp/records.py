@@ -104,3 +104,8 @@ def combined(results):
         if failure in results:
             return failure
     return "PASS" if all(r == "PASS" for r in results) else "BLOCKED"
+
+
+def task_candidate(state, key):
+    _, _, task = by_task(state["records"], key)
+    return {**state["candidate"], "environment": state["environments"][task["env"]]}

@@ -17,10 +17,13 @@ def environment():
             "GIT_ALLOW_PROTOCOL": "", "PYTHONDONTWRITEBYTECODE": "1"}
 
 
-def git(root, *args, optional=False, binary=False):
+def git(root, *args, optional=False, binary=False, local=False):
     cmd = ["git", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false",
            "-c", "core.untrackedCache=false", "-c", "submodule.recurse=false", *args]
-    proc = subprocess.run(cmd, cwd=root, env=environment(), capture_output=True, timeout=30)
+    env = environment()
+    if local:
+        env["GIT_ALLOW_PROTOCOL"] = "file"
+    proc = subprocess.run(cmd, cwd=root, env=env, capture_output=True, timeout=30, check=False)
     if proc.returncode:
         if optional:
             return None

@@ -7,6 +7,7 @@ import json
 import os
 import re
 import stat
+import sys
 import tempfile
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -72,9 +73,15 @@ def safe(root: Path, name: str):
 
 
 def explicit(path):
-    """The operator supplies a root. Allow OS aliases such as /tmp, never a linked leaf."""
-    path = Path(path).expanduser()
+    """Reject linked ancestors before creation, except macOS's own temporary aliases."""
+    path = Path(path).expanduser().absolute()
     require(".." not in path.parts and not path.is_symlink(), "unsafe root or symbolic link")
+    for parent in path.parents:
+        if not parent.is_symlink():
+            continue
+        require(sys.platform == "darwin" and str(parent) in ("/tmp", "/var")
+                and parent.resolve() == Path("/private") / parent.name,
+                "symbolic link in root path")
     return path.resolve()
 
 

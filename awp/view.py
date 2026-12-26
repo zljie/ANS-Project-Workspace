@@ -7,10 +7,11 @@ import shutil
 
 from . import wiki
 from .ans import check_instance, overlays, standard
+from .audit import audit
 from .framework import LOCK, verify_installation
 from .git import blob, git, repository, snapshot
 from .project import legacy
-from .records import LOCATIONS, by_task, combined, coverage, read_records
+from .records import LOCATIONS, combined, coverage, read_records
 from .storage import Problem, digest, now, read_bytes, require, safe, sha
 
 
@@ -108,11 +109,6 @@ def inspect(ws):
             "candidate": baseline, "errors": errors, "gaps": gaps}
 
 
-def task_candidate(state, key):
-    _, _, task = by_task(state["records"], key)
-    return {**state["candidate"], "environment": state["environments"][task["env"]]}
-
-
 def source_facts(ws, state):
     result = {}
     for key, task in state["records"]["task"].items():
@@ -139,13 +135,24 @@ def source_facts(ws, state):
 def project_view(ws):
     state = inspect(ws)
     tasks = source_facts(ws, state)
-    outcomes = {key: "NOT_RUN" for key in tasks}
+    entries, receipts, outcomes = audit(ws, state)
     matrix = coverage(state["records"], outcomes)
+    environments = {t["env"] for t in state["records"]["task"].values()}
+    result = combined([row["result"] for row in matrix])
+    if result == "PASS" and len(environments) != 1:
+        state["gaps"].append("mixed environment results cannot prove one delivery")
+        result = "BLOCKED"
+    if state["errors"]:
+        result = "BLOCKED"
     facts = {"coded": {key: row["coded"] for key, row in tasks.items()},
              "committed": {key: row["committed"] for key, row in tasks.items()},
-             "tested": combined([row["result"] for row in matrix]),
+             "tested": result,
              "deployed": "NOT_RUN", "business_acceptance": "NOT_RUN"}
+    for receipt in receipts:
+        if receipt["currency"] != "STALE":
+            facts["deployed" if receipt["kind"] == "release" else "business_acceptance"] = "UNVERIFIED"
     state.update(generated_at=now(), baseline=digest(state["candidate"]), facts=facts,
+                 evidence=entries, receipts=receipts,
                  coverage=matrix, results=outcomes, ready=not state["gaps"] and not state["errors"],
                  authority="local prerequisites only, no authorization or acceptance granted")
     return state
@@ -174,6 +181,11 @@ def render(data):
                 lines.extend("  Blocker: " + x for x in row["blockers"])
     for row in data["coverage"]:
         lines.append(f"{row['goal']} / {row['gsc']}  {row['result']}")
+    for row in data["evidence"]:
+        lines.append(f"{row['at']}  {row['task']}  {row['result']}  {row['currency']}  "
+                     f"exit={row['exit_code']}  {' '.join(row['command'])}  [{row['id']}]")
+    for row in data["receipts"]:
+        lines.append(f"{row['kind']}  {row['reported']}  {row['currency']}  [{row['id']}]")
     lines.extend(["", "  ".join(f"{key}={facts[key]}" for key in ("tested", "deployed", "business_acceptance"))])
     for label, items in [("ERROR", data["errors"]), ("GAP", data["gaps"]), ("REVIEW", data["wiki"]["review"])]:
         lines.extend(f"{label}  {item}" for item in items)
