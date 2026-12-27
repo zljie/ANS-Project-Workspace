@@ -1,7 +1,11 @@
 from scenario import Scenario
 from base import tree, read, write
 from concurrent.futures import ThreadPoolExecutor
-import os, subprocess, time, json
+import hashlib
+import json
+import os
+import subprocess
+import time
 from base import CLI
 
 
@@ -57,6 +61,7 @@ class Collaboration(Scenario):
         # A real wall-clock expiry is part of the public cross-process contract.
         time.sleep(1.05)
         self.event("claim", 0, task="TASK-2", code=1)
+        self.event("pause", 1, "--reason", "late", "--next", "continue", code=1)
         packet = self.call("resume", "TASK-1")
         self.assertTrue(packet["coordination"]["expired"])
         self.event("recover", 1, "--reason", "reviewed", "--accept", "wrong", code=1)
@@ -97,3 +102,22 @@ class Collaboration(Scenario):
             if c.returncode:
                 self.assertIn("conflict", json.loads(c.stdout)["error"])
         self.assertEqual(len(self.call("status")["coordination"]), 1)
+
+    def test_readable_board_and_released_holder(self):
+        self.event("claim", 0)
+        self.event("pause", 1, "--reason", "interruption", "--next", "restore context")
+        self.assertEqual(self.call("board")["pending"], ["TASK-1"])
+        self.assertIn("restore context", self.call("board", as_json=False))
+        self.event("release", 2)
+        self.assertIsNone(self.call("resume", "TASK-1")["owner"])
+        self.assertEqual(self.call("board")["pending"], [])
+
+    def test_rehashed_invalid_event_does_not_create_a_holder(self):
+        self.event("claim", 0)
+        path = next((self.ws / "Project-Scrum/handoffs/TASK-1").glob("*.json"))
+        item = read(path)
+        item["action"] = "take"
+        raw = (json.dumps(item, sort_keys=True, ensure_ascii=False, indent=2) + "\n").encode()
+        path.unlink()
+        path.with_name("000001-" + hashlib.sha256(raw).hexdigest() + ".json").write_bytes(raw)
+        self.assertIn("transition", " ".join(self.call("status", code=1)["errors"]))

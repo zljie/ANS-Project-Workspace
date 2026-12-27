@@ -8,7 +8,7 @@ from .contracts import validate
 from .evidence import SECRET
 from .records import by_task
 from .storage import (
-    Problem, clean_path, digest, load, now, overlaps, require, safe, sensitive, token, write,
+    Problem, clean_path, digest, load, overlaps, require, sensitive, token, write,
 )
 from .transactions import writable
 
@@ -58,6 +58,34 @@ def blockers(events, task, requested):
     ]
 
 
+def check_transition(prior, item):
+    """Protect against structurally invalid rehashed handoffs, not against a malicious writer."""
+    action, old = item["action"], prior.get("action")
+    same = (prior.get("actor"), prior.get("session")) == (item["actor"], item["session"])
+    if action in ("claim", "wait"):
+        allowed = old in (None, "release") or (old == "wait" and same)
+    elif action == "take":
+        allowed = old == "handoff" and item["actor"] == prior["to"] and item["session"] != prior["session"]
+    elif action == "resume":
+        allowed = old == "pause" and item["actor"] == prior["actor"]
+    elif action == "recover":
+        allowed = old in HOLDS | {"wait"} and instant(item["at"]) >= instant(prior["until"])
+    else:
+        allowed = same and (old in START or (action == "release" and old in HOLDS | {"wait"}))
+    require(allowed, "invalid handoff transition")
+    require((action == "handoff") == bool(item["to"]), "wrong handoff recipient")
+    if action not in ("claim", "wait"):
+        require(item["resources"] == prior["resources"] and item["repo"] == prior["repo"],
+                "assigned resources changed outside acquisition")
+    seconds = (instant(item["until"]) - instant(item["at"])).total_seconds()
+    require(1 <= seconds <= 604800 and not SECRET.search(item["reason"] + "\n" + item["next_step"]),
+            "unsafe handoff or invalid lease")
+
+
+def instant(value):
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
 def events(ws, tasks):
     root = ws.module("scrum", "handoffs")
     if not root.exists():
@@ -76,13 +104,14 @@ def events(ws, tasks):
                     and item["previous"] == previous and item["task"] == task
                     and item["project"] == ws.project["id"], f"broken handoff chain: {task}")
             require(resources(item["resources"], item["repo"]) == item["resources"], "invalid resources")
+            check_transition(result.get(task, {}), item)
             previous = key
             result[task] = {**item, "id": key}
     return result
 
 
 def expired(row):
-    return datetime.fromisoformat(row["until"].replace("Z", "+00:00")) <= datetime.now(timezone.utc)
+    return instant(row["until"]) <= datetime.now(timezone.utc)
 
 
 def current(state, task):
@@ -124,7 +153,10 @@ def resume(ws, state, key):
     event = item.get("event", {})
     ctx = current(state, task)
     return dict(project=state["project"], task=task, story=story, goal=goal, context=ctx,
-                candidate=state["candidate"], owner=event.get("actor"), session=event.get("session"),
+                candidate=state["candidate"], owner=event.get("actor") if item.get("holds") else None,
+                session=event.get("session"), quality=[row for row in state.get("quality", {}).get("criteria", [])
+                    if row["goal"] == goal["id"] and row["gsc"] in
+                    {ac["gsc"] for ac in story["criteria"] if ac["id"] in task["ac"]}],
                 previous_revision=event.get("revision", 0), coordination=item,
                 next_step=event.get("next_step", task["next_step"]), recovery=fingerprint(event, ctx),
                 evidence=[{"id": row["id"], "currency": row["currency"], "result": row["result"]}
@@ -151,6 +183,10 @@ def work(ws, args):
     require(not args.to or action == "handoff", "--to only applies to handoff")
     ctx = current(state, task)
     same = actor == last.get("actor") and session == last.get("session")
+    if prev in HOLDS | {"wait"} and action not in ("release", "recover"):
+        require(not expired(last), "lease expired; release or use explicit recover")
+        require(last["repo"] == task["repo"] and last["role"] == task["role"],
+                "task binding changed; release and reassess resources")
     if action in ("claim", "wait"):
         require(prev in (None, "release") or (prev == "wait" and same), "already assigned; inspect resume")
     elif action == "recover":
@@ -187,10 +223,11 @@ def work(ws, args):
         "revision": args.expect + 1, "previous": last.get("id"), "action": action,
         "actor": actor, "session": session, "to": args.to, "role": task["role"],
         "at": at.isoformat(), "until": (at + timedelta(seconds=args.ttl)).isoformat(),
-        "repo": task["repo"], "commits": state["candidate"]["commits"], **ctx,
+        "repo": last["repo"] if action == "release" else task["repo"], "commits": state["candidate"]["commits"], **ctx,
         "resources": requested, "reason": reason, "next_step": next_step,
         "evidence": [r["id"] for r in state["evidence"] if r["task"] == key and r["currency"] == "CURRENT"],
     })
+    check_transition(last, item)
     ref = digest(item)
     name = f"handoffs/{key}/{item['revision']:06d}-{ref}.json"
     write(ws.module("scrum", name), item)
