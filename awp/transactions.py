@@ -186,7 +186,9 @@ def transact(ws, args):
     intent = _envelope(ws, kind, changes, detail)
     ref = digest(intent)
     public = dict(transaction=ref, kind=kind, detail=detail, writes=list(changes),
-                  policy="project documents only; no ANS switch or source edits")
+                  changes=[{"path": e["path"], "before": _previous(e), "after": e["after"]}
+                           for e in intent["entries"]],
+                  policy="project documents only, no ANS switch or source edits")
     if args.dry_run:
         return {**public, "action": "preview"}
     require(args.confirm == ref, "stale or wrong confirmation, repeat --dry-run")
@@ -232,7 +234,9 @@ def rollback(ws, args):
     for current, entry in zip(active, entries):
         require(current in (entry["after"], _previous(entry)), f"changed after publication: {entry['path']}")
     confirm = digest({"rollback": key, "current": active, "witness": intent["witness"]})
-    result = dict(transaction=key, writes=names, confirmation=confirm)
+    result = dict(transaction=key, writes=names, confirmation=confirm,
+                  changes=[{"path": e["path"], "before": state, "after": _previous(e)}
+                           for e, state in zip(entries, active)])
     if args.dry_run:
         return {**result, "action": "rollback-preview"}
     require(args.confirm == confirm, "rollback needs the current preview confirmation")

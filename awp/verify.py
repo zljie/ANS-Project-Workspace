@@ -166,7 +166,10 @@ def run(ws, state, key, runner, temp, assurance=False):
     candidate = task_candidate(state, key)
     lock = get_lock(ws)
     framework = installation(ws, lock)
-    methods = skills.bind(ws, task, lock, framework) if assurance else None
+    methods = None
+    if assurance:
+        web_planned = any(item["repo"] == task["repo"] for item in state["quality_contract"]["web"])
+        methods = skills.bind(ws, task, lock, framework, web_planned)
     repo = task["repo"]
     root = ws.location(ws.repos[repo])
     code = temp / "code"

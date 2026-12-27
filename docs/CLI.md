@@ -28,7 +28,7 @@ git -C "$CODE" -c core.hooksPath=/dev/null -c user.name="AWP fixture" \
 cat "$LAB/preview.json"
 ~~~
 
-核对项目、作者、写入清单和批次原文。符合授权后用本轮的 `transaction` 确认。参数是本地操作指纹，不赋予业务权限。任何候选变动都应重新检查预览。
+核对项目、作者、写入清单和批次原文。每项 changes 均列出原状和新状态的 SHA-256 与权限，空值表示文件不存在。符合授权后用本轮的 `transaction` 确认。参数是本地操作指纹，不赋予业务权限。任何候选变动都应重新检查预览。
 
 ~~~sh
 TX="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["transaction"])' "$LAB/preview.json")"
@@ -74,13 +74,13 @@ TX="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["transactio
 
 ## 质量契约与证据
 
-[示例映射](../examples/plan.json) 中的 `quality` 存为 Control 的 `quality.json`。每条 `probe` 绑定 Task 和 AC，填精确、互异的正例名和反例名。反例验证错误路径被正确拒绝，测试本身应当通过。每个绑定仓库至少有一个具名安全检查。浏览器步骤存放在同一代码仓并提交。旧版项目也可经 `plan --file` 单独新增 `quality`。无映射、无原件或无受支持的执行步骤都不能获得完整进度。
+[示例映射](../examples/plan.json) 中的 `quality` 存为 Control 的 `quality.json`。每条 `probe` 绑定 Task 和 AC，填精确、互异的正例名和反例名。反例验证错误路径被正确拒绝，测试本身应当通过。同一仓库内测试文件有重叠时，一对用例不能换序或重复绑定至不同 AC。每个绑定仓库至少有一个具名安全检查。浏览器步骤存放在同一代码仓并提交。旧版项目也可经 `plan --file` 单独新增 `quality`。无映射、无原件或无受支持的执行步骤都不能获得完整进度。
 
 `assure` 仅用于明确授权、无凭据的受信 fixture。同一候选的各 Task 使用同一个环境。命令依次运行任务和浏览器，不执行文档提供的任意外壳命令。临时目录、净化环境和离线浏览器无法替代操作系统沙箱，禁止运行不可信测试、代码、库、框架或安装器。
 
 | 维度 | 实际检查 | 不能外推的内容 |
 |---|---|---|
-| Skill | 读取绑定角色、已审阅的模板摘要和锁定工具，真实生成 Context Pack、运行 ANS post-dev verify、再次执行 `evidence.py verify --task` 并核对 CURRENT 与同一日志。独立复跑观测断言，网页另执行浏览器步骤。 | 只覆盖 test_agent 的 quality-engineering、review-director，及 developer_agent 的 delivery-loop、按适用性执行的前端流程中的可自动部分。没有完整人审、独立角色或宿主调度证明。未知版本必须复核适配。 |
+| Skill | 读取绑定角色、已审阅的模板摘要和锁定工具，真实生成 Context Pack、运行 ANS post-dev verify、再次执行 `evidence.py verify --task` 并核对 CURRENT 与同一日志。独立复跑观测断言，网页另执行浏览器步骤。 | 只覆盖 test_agent 的 quality-engineering、review-director，及 developer_agent 的 delivery-loop、按适用性执行的前端流程中的可自动部分。没有完整人审、独立角色或宿主调度证明。未知版本必须复核适配。前端方法只有在网页计划、真实动作、断言和两档截图有效时才计为执行。 |
 | 业务 | 逐项追溯 Goal → GSC → Story / AC → Task。原生测试和断言复跑均须通过，名称唯一、观察到真实断言，Web 项目还要关联成功的路径。 | 名称与业务预期的语义、断言能否区分错误实现，仍需读测试和人工评审。 |
 | 安全 | 检查受控源码常见凭据特征、HTML 外部脚本和部分内联事件，核验具名安全用例及浏览器异常访问。 | 有误报漏报，不能替代安全审计。 |
 | 界面 | 自动识别 HTML、CSS、Vue、JSX 等入口，也可显式绑定。真实操作、前后截图、文字、移动点击目标、横向溢出和错误等共同决定。 | 文字可读性、美观、键盘全路径、动效和未声明分支另行评审。 |

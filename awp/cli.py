@@ -97,7 +97,7 @@ def parser():
     work.add_argument("--reason")
     work.add_argument("--next", dest="next_step")
     work.add_argument("--to")
-    work.add_argument("--accept", help="current baseline or recovery fingerprint from resume")
+    work.add_argument("--accept", help="current recovery fingerprint from resume")
     command("resume", "rebuild a read-only continuation packet").add_argument("task")
     board = command("board", "derive Goal evidence and handoff readiness")
     board.add_argument("--check", action="store_true", help="exit 1 unless all engineering gates pass")

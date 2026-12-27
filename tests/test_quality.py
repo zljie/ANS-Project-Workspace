@@ -38,6 +38,7 @@ class Engineering(Scenario):
         dest.mkdir(exist_ok=True)
         row = {"test": self.id(), "result": report["status"], "receipt": report["receipt"],
                "verified": report["verified"], "total": report["total"], "checks": report["checks"],
+               "methods": report.get("methods", {}),
                "browser": report.get("browser", {}), "reasons": report["reasons"]}
         with (dest / "observations.jsonl").open("a", encoding="utf-8") as stream:
             stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
@@ -124,7 +125,9 @@ class Engineering(Scenario):
         state = self.call("status")
         raw = read(self.evidence / "raw" / (state["evidence"][-1]["raw"] + ".json"))
         skill = raw["skill_execution"]
-        self.assertIn("delivery-loop", skill["methods"])
+        self.assertEqual(list(skill["methods"]), ["delivery-loop"])
+        self.assertIsNone(skill["browser_binding"])
+        self.assertNotIn("frontend-engineering", q["methods"]["TASK-1"]["assets"])
         self.assertIn("CURRENT VERIFY matches inputs", skill["output"])
         self.assertGreater(skill["replay"]["assertions"]["test_positive"], 0)
         (self.evidence / "raw" / (q["receipt"]["raw"] + ".json")).unlink()
@@ -133,15 +136,21 @@ class Engineering(Scenario):
 
     @unittest.skipUnless(PW and CACHE, "provide explicit browser paths")
     def test_actual_web_touch_desktop_and_image_recheck(self):
-        self.setup_fixture(web=True)
+        self.setup_fixture(web=True, role="developer_agent")
         q = self.assure(browser=True)
         self.assertEqual(q["checks"]["ui"], "PASS")
+        proof = q["methods"]["TASK-1"]
+        self.assertIn("frontend-engineering", proof["assets"])
+        self.assertEqual(proof["browser_evidence"], q["receipt"]["raw"])
         flows = q["browser"]["code"]["observations"]
         self.assertEqual([(r["width"],r["height"]) for r in flows], [(1440,900),(390,844)])
         shot = self.evidence / "raw" / (flows[-1]["after"]["hash"] + ".png")
         self.assertTrue(shot.read_bytes().startswith(b"\x89PNG"))
         shot.unlink()
-        self.assertEqual(self.call("board", "--check", code=1)["quality"]["verified"], 0)
+        partial = self.call("board", "--check", code=1)["quality"]
+        self.assertEqual(partial["verified"], 0)
+        self.assertEqual(partial["checks"]["skill"], "BLOCKED")
+        self.assertNotIn("frontend-engineering", partial["methods"]["TASK-1"]["assets"])
         q = self.assure(browser=True)
         self.assertTrue(q["qualified"])
         shot = self.evidence / "raw" / (q["browser"]["code"]["observations"][0]["before"]["hash"] + ".png")
@@ -236,13 +245,16 @@ class Engineering(Scenario):
 
     @unittest.skipUnless(PW and CACHE, "provide explicit browser paths")
     def test_touch_failure_then_no_op_and_browser_error_block(self):
-        self.setup_fixture(web=True)
+        self.setup_fixture(web=True, role="developer_agent")
         self.page.write_text(self.page.read_text().replace("height:50px", "height:25px"))
         self.commit(self.code)
         q = self.assure(code=1, browser=True)
         flows = q["browser"]["code"]["observations"]
         self.assertEqual([row["complete"] for row in flows], [True,False])
         self.assertIn("touch target", str(q["browser"]["code"]["errors"]))
+        self.assertEqual(q["checks"]["skill"], "BLOCKED")
+        self.assertIn("browser_binding", q["methods"]["TASK-1"])
+        self.assertNotIn("frontend-engineering", q["methods"]["TASK-1"]["assets"])
         self.page.write_text(self.page.read_text().replace("height:25px", "height:50px"))
         (self.code / "increment.js").write_text("console.error('synthetic');\n")
         self.commit(self.code)
@@ -311,3 +323,23 @@ class Engineering(Scenario):
         self.assertEqual(cold["quality"]["verified"], 0)
         self.assertTrue(self.assure(browser=True)["qualified"])
         self.assertEqual(tree(self.code), before)
+
+    def test_identical_pair_cannot_inflate_different_criteria(self):
+        self.setup_fixture()
+        goal_path = self.ws / "Project-Control/goals/GOAL-1.json"
+        story_path = self.ws / "Project-Scrum/stories/STORY-1.json"
+        goal, story, task = read(goal_path), read(story_path), read(self.task)
+        goal["criteria"].append({"id": "GSC-2", "expected": "one more promise"})
+        story["criteria"].append({"id": "AC-2", "gsc": "GSC-2", "expected": "another observable behavior"})
+        task["ac"].append("AC-2")
+        write(goal_path, goal)
+        write(story_path, story)
+        write(self.task, task)
+        # Different labels, same assertions, including a reversal of the pair.
+        self.spec["probes"].append({"task": "TASK-1", "ac": "AC-2", "journeys": [],
+                                    "positive": "negative operand", "negative": "positive operand"})
+        write(self.contract, self.spec)
+        result = self.call("board", "--check", code=1)
+        self.assertIn("same test pair", str(result["errors"]))
+        self.assertEqual(result["quality"]["verified"], 0)
+        self.assertIn("same test pair", self.assure(code=1)["error"])

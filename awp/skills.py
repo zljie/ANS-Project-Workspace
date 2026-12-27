@@ -24,19 +24,24 @@ METHODS = {
 TOOL = "c5fd05ef16ba9eb8e180767987d5e034a0d66a0ae0c7bd2675365f3a13cf49da"
 
 
-def bind(ws, task, lock, framework):
+def native_methods(role):
+    return {name: ref for name, ref in METHODS[role].items() if name != "frontend-engineering"}
+
+
+def bind(ws, task, lock, framework, web_planned):
     role = task["role"]
     require(role in METHODS, "no executable quality method mapped for this role")
     selected = load(ws.module("ans", "profiles/" + role + ".json"))["skills"]
     assets = {TOOLS[1]: TOOL}
-    for skill, expected in METHODS[role].items():
+    selected_methods = METHODS[role] if web_planned else native_methods(role)
+    for skill, expected in selected_methods.items():
         name = ".ai/skills/" + skill + "/SKILL.md"
         require(name in selected, "required skill absent from selected role")
         assets[name] = expected
     for name, expected in assets.items():
         require(lock["assets"].get(name) == expected == sha(read_bytes(safe(framework, name))),
                 "no reviewed execution mapping for this ANS asset revision")
-    return METHODS[role]
+    return selected_methods
 
 
 def observer(runner):
@@ -57,7 +62,9 @@ def run(task, framework, actor, code, temp, command, methods, original):
     proc = native(check, code, temp)
     name, script = observer(runner)
     report = {
-        "methods": methods, "actor": actor["session"], "tool": TOOL,
+        "methods": native_methods(actor["role"]),
+        "browser_binding": methods.get("frontend-engineering"),
+        "actor": actor["session"], "tool": TOOL,
         "command": [TOOLS[1], "verify", "--task", key], "exit": proc.returncode,
         "output": (proc.stdout + proc.stderr).decode("utf-8", errors="replace").replace(str(temp), "<fixture>"),
         "observer": sha(script),
@@ -97,7 +104,7 @@ def audit(row, raw):
     name, script = observer(runner)
     expected = (["node", "--require", "<fixture>/" + name, *row["command"][1:]]
                 if runner == "node" else ["python3", "-B", "<fixture>/" + name, "-v", *tests])
-    if not (proof and actor["role"] in METHODS and proof["methods"] == METHODS[actor["role"]]
+    if not (proof and actor["role"] in METHODS and proof["methods"] == native_methods(actor["role"])
             and proof["actor"] == actor["session"] and actor["adapter_sha256"] == proof["tool"] == TOOL
             and proof["command"] == [TOOLS[1], "verify", "--task", row["task"]] and proof["exit"] == 0
             and f"{row['task']} CURRENT VERIFY matches inputs ({log})" in proof["output"].splitlines()

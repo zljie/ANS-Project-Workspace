@@ -84,7 +84,8 @@ def eligible(ws, state, payload, out):
             continue
         step = raw["skill_execution"]
         out["methods"][key] = {
-            "assets": step["methods"], "verification": row["id"], "raw": row["raw"],
+            "assets": dict(step["methods"]), "verification": row["id"], "raw": row["raw"],
+            "browser_binding": step.get("browser_binding"),
             "execution": ["bound native verify", "current input recheck", "assertion replay"],
             "observed_case_count": len(cases),
         }
@@ -113,6 +114,28 @@ def browser_checks(ws, state, policy, payload, out):
             ] if report else [],
         }
     return flows
+
+
+def credit_methods(out, tasks, tests, flows, policy):
+    """A frontend binding never grants credit without the same run's audited images and actions."""
+    complete = bool(tasks and tests.keys() == tasks.keys())
+    for key, method in out["methods"].items():
+        task = tasks[key]
+        if task["role"] != "developer_agent" or task["repo"] not in flows:
+            continue
+        expected = skills.METHODS[task["role"]]["frontend-engineering"]
+        requested = {p["ac"]: set(p["journeys"]) for p in policy["probes"] if p["task"] == key}
+        observed = flows[task["repo"]]
+        if (not all(requested.get(ac) and requested[ac] <= observed for ac in task["ac"])
+                or method["browser_binding"] != expected):
+            out["reasons"].append(key + ": frontend method lacks complete browser evidence")
+            complete = False
+            continue
+        method["assets"]["frontend-engineering"] = expected
+        method["execution"].append("audited browser actions, assertions and screenshots at both sizes")
+        method["browser_evidence"] = out["receipt"]["raw"]
+        method["journeys"] = sorted(set.union(*requested.values()))
+    return complete
 
 
 def measures(state, out, policy, tests, flows):
@@ -170,6 +193,7 @@ def evaluate(ws, state):
     tasks = state["records"]["task"]
     tests = eligible(ws, state, data, out)
     flows = browser_checks(ws, state, policy, data, out)
+    skill_ok = credit_methods(out, tasks, tests, flows, policy)
     business_ok, web_ok = measures(state, out, policy, tests, flows)
     secured = set()
     missing = []
@@ -189,7 +213,7 @@ def evaluate(ws, state):
                       and {r["task"]: r["id"] for r in state["evidence"] if r["task"] in tasks}
                           == data["verifications"])
     out["checks"] = {
-        "skill": "PASS" if tasks and tests.keys() == tasks.keys() else "BLOCKED",
+        "skill": "PASS" if skill_ok else "BLOCKED",
         "business": "PASS" if business_ok and out["total"] else "BLOCKED",
         "ui": ("PASS" if web_ok else "BLOCKED") if flows or not web_ok else "NOT_APPLICABLE",
         "security": "PASS" if secure else "BLOCKED",

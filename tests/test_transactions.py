@@ -22,7 +22,8 @@ class TransactionTests(Sandbox):
         before = tree(self.ws)
         preview = self.call(*argv, '--dry-run')
         self.assertEqual(before, tree(self.ws))
-        key = preview['transaction']
+        self.assertEqual(preview["writes"], [e["path"] for e in preview["changes"]])
+        key = preview["transaction"]
         self.assertEqual(self.call(*argv, '--confirm', key)['action'], 'applied')
         return key
 
@@ -43,6 +44,10 @@ class TransactionTests(Sandbox):
         self.assertEqual(before, tree(self.ws))
         key = self.apply('migrate')
         self.assertEqual(read(self.manifest)['awp_version'], '1.5')
+        import hashlib
+        change = self.call("rollback", key, "--dry-run")["changes"][0]
+        self.assertEqual(change["before"]["hash"], hashlib.sha256(self.manifest.read_bytes()).hexdigest())
+        self.assertEqual(change["after"], {"hash": hashlib.sha256(original).hexdigest(), "mode": 0o640})
         self.assertEqual(custom.read_text(), 'extension\n')
         self.undo(key)
         self.assertEqual(original, self.manifest.read_bytes())

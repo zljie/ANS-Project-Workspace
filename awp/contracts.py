@@ -281,13 +281,18 @@ def check_quality(ws, rows, data):
     validate("quality", data)
     require(data["project"] == ws.project["id"], "foreign quality contract")
     tasks = rows["task"]
-    seen = set()
+    seen, pairs = set(), {}
     for probe in data["probes"]:
         ref = (probe["task"], probe["ac"])
         task = tasks.get(probe["task"])
         require(task and probe["ac"] in task["ac"], "quality probe: unknown task or AC")
         require(ref not in seen, "duplicate quality mapping")
         require(probe["positive"] != probe["negative"], "two distinct positive and negative cases required")
+        for file in task["tests"]:
+            signature = (task["repo"], file, *sorted((probe["positive"], probe["negative"])))
+            target = (task["story"], probe["ac"])
+            require(pairs.setdefault(signature, target) == target,
+                    "same test pair cannot independently establish distinct ACs in overlapping files")
         seen.add(ref)
     for guard in data["security"]:
         require(guard["task"] in tasks, "security: unknown task")
