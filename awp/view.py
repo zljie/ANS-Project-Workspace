@@ -237,6 +237,14 @@ def project_view(ws):
         ready=not state["gaps"] and not state["errors"],
         authority="local prerequisites only, no authorization or acceptance granted",
     )
+    from .coordination import project
+    state["coordination"] = {}
+    try:
+        if ws.data["awp_version"] == "1.5":
+            state["coordination"] = project(ws, state)
+    except Problem as exc:
+        state["errors"].append(f"handoff: {exc}")
+        state["ready"] = False
     return state
 
 

@@ -299,3 +299,13 @@ def check_quality(ws, rows, data):
         require(name.endswith(".json"), "a web plan must be a JSON document")
         web[repo] = name
     return data
+
+
+SCHEMAS["handoff"] = obj(
+    schema=one("awp-handoff/1"), project=ID, task=identifier("TASK"),
+    revision={"type": "integer", "minimum": 1}, previous=maybe(SHA),
+    action=one("claim", "wait", "pause", "resume", "handoff", "take", "release", "recover"),
+    actor=ID, session=ID, to=maybe(ID), role=ID, at=TIME, until=TIME,
+    repo=ID, commits=mapping(COMMIT), baseline=SHA, branch=maybe(TEXT), dirty=BOOL,
+    resources=array(TEXT, 1), reason=TEXT, next_step=TEXT, evidence=array(SHA),
+)
