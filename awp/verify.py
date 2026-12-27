@@ -243,6 +243,8 @@ def verify(root, args):
     # No workspace lock while running tests. Freeze, run, then re-read before publication.
     with locked(root, shared=True):
         ws = Workspace(root)
+        from .transactions import writable
+        writable(ws)
         state = inspect(ws)
         check_ready(state, args.task)
         # Missing local material or an interrupted run may be recovered by retesting.
@@ -253,6 +255,7 @@ def verify(root, args):
     with locked(root):
         current = Workspace(root)
         require(current.project["id"] == ws.project["id"], "workspace identity changed during verification")
+        writable(current)
         after = inspect(current)
         history(current, {**after, "gaps": []})
         try:

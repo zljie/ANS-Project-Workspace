@@ -68,6 +68,42 @@ def parser():
     command("status", "project, candidate, handoff, coverage and evidence")
     schema = command("schema", "print a machine-readable JSON Schema")
     schema.add_argument("kind", choices=sorted(SCHEMAS))
+    for name, help_text in (
+        ("plan", "validate and add a batch of Control/Scrum records"),
+        ("migrate", "onboard an external Git root or upgrade a 1.0 manager"),
+        ("rollback", "restore an unchanged local transaction"),
+    ):
+        edit = command(name, help_text)
+        mode = edit.add_mutually_exclusive_group(required=True)
+        mode.add_argument("--dry-run", action="store_true")
+        mode.add_argument("--confirm", metavar="SHA256")
+        if name == "plan":
+            edit.add_argument("--file", required=True, help="strict JSON batch file")
+        elif name == "migrate":
+            edit.add_argument("--source", help="absolute Git root for onboarding")
+            edit.add_argument("--id")
+            edit.add_argument("--authorization")
+        else:
+            edit.add_argument("transaction")
+    work = command("work", "record cooperation in Scrum, without dispatching agents")
+    work.add_argument("action", choices=["claim", "wait", "pause", "resume", "handoff", "take",
+                                         "release", "recover"])
+    work.add_argument("task")
+    work.add_argument("--actor", required=True)
+    work.add_argument("--session", required=True)
+    work.add_argument("--expect", type=int, required=True, help="previous revision, or zero")
+    work.add_argument("--resource", action="append", default=[])
+    work.add_argument("--ttl", type=int, default=3600)
+    work.add_argument("--reason")
+    work.add_argument("--next", dest="next_step")
+    work.add_argument("--to")
+    work.add_argument("--accept", help="current baseline or recovery fingerprint from resume")
+    command("resume", "rebuild a read-only continuation packet").add_argument("task")
+    board = command("board", "derive Goal evidence and handoff readiness")
+    board.add_argument("--check", action="store_true", help="exit 1 unless all engineering gates pass")
+    assure = command("assure", "run all bound fixture tests and quality adapters")
+    assure.add_argument("--playwright", help="explicit trusted playwright-core directory for web tests")
+    assure.add_argument("--runner", choices=["node", "unittest"], help="otherwise infer per task")
     return cli
 
 
@@ -83,6 +119,26 @@ def dispatch(args):
     if cmd == "adopt":
         report = adopt(root)
         return report, int(bool(report["conflicts"]))
+    if cmd == "assure":
+        from .quality import assure
+        report = assure(root, args)
+        return report, int(not report["qualified"])
+    if cmd in ("plan", "migrate", "rollback", "work", "resume", "board"):
+        with locked(root, shared=cmd in ("resume", "board") or getattr(args, "dry_run", False)):
+            ws = Workspace(root)
+            if cmd in ("plan", "migrate", "rollback"):
+                from .transactions import transact, rollback
+                return (rollback(ws, args) if cmd == "rollback" else transact(ws, args)), 0
+            from .coordination import work, resume
+            from .view import project_view
+            if cmd == "work":
+                return work(ws, args), 0
+            state = project_view(ws)
+            if cmd == "resume":
+                return resume(ws, state, args.task), int(bool(state["errors"]))
+            from .dashboard import board
+            data = board(state)
+            return data, int(bool(state["errors"]) or (args.check and not data["qualified"]))
     if cmd == "verify":
         from .verify import verify
 
@@ -90,6 +146,9 @@ def dispatch(args):
         return result, int(result["result"] != "PASS")
     with locked(root, shared=cmd not in ("instantiate", "cite")):
         ws = Workspace(root)
+        if cmd in ("instantiate", "cite"):
+            from .transactions import writable
+            writable(ws)
         if cmd == "cite":
             from .wiki import cite
 

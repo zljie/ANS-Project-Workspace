@@ -142,7 +142,7 @@ def locked(root, shared=False):
         os.close(fd)
 
 
-def write(path, data, *, previous=None, reuse=False):
+def write(path, data, *, previous=None, reuse=False, mode=0o600):
     """Publish new files exclusively. Replacement requires an exact preimage and a directory lock."""
     raw = data if isinstance(data, bytes) else encode(data)
     if reuse and path.exists():
@@ -152,6 +152,7 @@ def write(path, data, *, previous=None, reuse=False):
     fd, temp = tempfile.mkstemp(prefix=".awp-write-", dir=path.parent)
     try:
         with os.fdopen(fd, "wb") as stream:
+            os.fchmod(stream.fileno(), mode)
             stream.write(raw)
             stream.flush()
             os.fsync(stream.fileno())

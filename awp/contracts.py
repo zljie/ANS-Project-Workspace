@@ -73,7 +73,7 @@ ENV = obj(
 REPO = obj(id=ID, location=TEXT, purpose=TEXT, authorization=REF, branch=maybe(TEXT), commit=COMMIT)
 SCHEMAS = {
     "project": obj(
-        awp_version=one(VERSION),
+        awp_version=one("1.0", VERSION),
         project=obj(id=ID, name=TEXT, owner=maybe(ID)),
         modules=obj(**{key: TEXT for key in MODULES}),
         repositories=array(REPO),
@@ -216,7 +216,7 @@ SCHEMAS.update(
 def export(name):
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "title": "AWP 1.0 " + name,
+        "title": f"AWP {VERSION} " + name,
         **SCHEMAS[name],
     }
 
@@ -264,3 +264,38 @@ def check(spec, value, path):
             require("T" in value and parsed.tzinfo is not None, f"{path}: timezone required")
     elif "minimum" in spec:
         require(value >= spec["minimum"], f"{path}: below minimum")
+
+
+# The quality contract is Control's interpretation of an AC, not a report of outcomes.
+SCHEMAS["quality"] = obj(
+    schema=one("awp-quality/1"),
+    project=ID,
+    probes=array(obj(task=identifier("TASK"), ac=identifier("AC"), positive=TEXT, negative=TEXT,
+                     journeys=array(ID)), 1),
+    security=array(obj(task=identifier("TASK"), test=TEXT), 1),
+    web=array(obj(repo=ID, plan=TEXT)),
+)
+
+
+def check_quality(ws, rows, data):
+    validate("quality", data)
+    require(data["project"] == ws.project["id"], "foreign quality contract")
+    tasks = rows["task"]
+    seen = set()
+    for probe in data["probes"]:
+        ref = (probe["task"], probe["ac"])
+        task = tasks.get(probe["task"])
+        require(task and probe["ac"] in task["ac"], "quality probe: unknown task or AC")
+        require(ref not in seen, "duplicate quality mapping")
+        require(probe["positive"] != probe["negative"], "two distinct positive and negative cases required")
+        seen.add(ref)
+    for guard in data["security"]:
+        require(guard["task"] in tasks, "security: unknown task")
+    web = {}
+    from .storage import clean_path, sensitive
+    for entry in data["web"]:
+        repo, name = entry["repo"], clean_path(entry["plan"])
+        require(repo in ws.repos and repo not in web and not sensitive(name), "invalid web binding")
+        require(name.endswith(".json"), "a web plan must be a JSON document")
+        web[repo] = name
+    return data

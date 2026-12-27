@@ -32,6 +32,10 @@ def inspect(ws):
     gaps, errors, repos, mappings = [], [], {}, {}
     rows = {kind: {} for kind in LOCATIONS}
     paths, common = {}, set()
+    from .transactions import pending
+    interrupted = pending(ws)
+    if interrupted:
+        errors.append(f"incomplete transaction: inspect rollback {interrupted} --dry-run")
     if not ws.project["owner"]:
         gaps.append("project owner unconfigured")
     for ref in ["PROJECT.md", "AGENTS.md", ".gitignore"]:

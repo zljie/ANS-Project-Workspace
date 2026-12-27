@@ -205,6 +205,8 @@ def external_root(root, target):
 def attach(root, args):
     with locked(root):
         ws = Workspace(root)
+        from .transactions import writable
+        writable(ws)
         if args.external:
             require(Path(args.path).is_absolute(), "use an explicit absolute path with --external")
             target = explicit(args.path)
