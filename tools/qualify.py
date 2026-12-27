@@ -32,7 +32,7 @@ def sha(path):
 
 def checkout(commit, root):
     # No worktree registration, checkout hooks, mutable untracked inputs or changes to the source repository.
-    snapshot = git("archive", "--format=tar", commit, "ans-workspace", "awp", "tests", "tools")
+    snapshot = git("archive", "--format=tar", commit, "ans-workspace", "awp", "tests", "tools", "examples")
     with tarfile.open(fileobj=io.BytesIO(snapshot)) as archive:
         for member in archive:
             if member.isdir():

@@ -251,3 +251,63 @@ class Engineering(Scenario):
         self.assertIn("assertion mismatch", errors)
         self.assertIn("console error", errors)
         self.assertEqual(q["verified"], 0)
+
+
+    @unittest.skipUnless(PW and CACHE, "provide explicit browser paths")
+    def test_documented_counter_lifecycle_and_rebind_after_clone(self):
+        from base import ROOT, ANS_COMMIT
+        from jsonschema import Draft202012Validator, FormatChecker
+        source = ROOT / "examples/counter"
+        files = {path.name: path.read_text() for path in source.iterdir() if path.is_file()}
+        self.code = self.repo(self.tmp / "counter", files)
+        before = tree(self.code)
+        self.init(project="counter")
+        self.evidence = self.ws / "Project-Evidence"
+        self.call("doctor", code=1)
+        self.call("adopt", self.code, "--dry-run")
+        self.call("attach", self.code, "--id", "code", "--external")
+        install = ("instantiate", "--ans-source", ANS, "--ans-commit", ANS_COMMIT, "--role", "test_agent")
+        self.call(*install)
+        args = ("plan", "--file", ROOT / "examples/plan.json")
+        key = self.call(*args, "--dry-run")["transaction"]
+        self.call(*args, "--confirm", key)
+        self.call("cite", "code", "counter.js", "--title", "Counter")
+        self.call("doctor")
+        self.call("upgrade", "--dry-run")
+        actor = ("--actor", "qa", "--session", "run1")
+        self.call("work", "claim", "TASK-1", *actor, "--expect", 0)
+        self.call("verify", "TASK-1", "--runner", "node")
+        self.call("work", "pause", "TASK-1", *actor, "--expect", 1, "--reason", "switch",
+                  "--next", "replay")
+        packet = self.call("resume", "TASK-1", cwd=self.home)
+        self.assertEqual(packet["quality"][0]["verified"], False)
+        self.assertEqual(packet["next_step"], "replay")
+        actor = ("--actor", "qa", "--session", "run2")
+        self.call("work", "resume", "TASK-1", *actor, "--expect", 2)
+        self.assure(browser=True)
+        self.call("work", "release", "TASK-1", *actor, "--expect", 3)
+        completed = self.call("board", "--check")
+        self.assertEqual(completed["quality"]["verified"], 1)
+        self.assertEqual(completed["quality"]["methods"]["TASK-1"]["observed_case_count"], 3)
+        self.assertEqual(tree(self.code), before)
+        for name, path in (
+            ("quality", self.ws / "Project-Control/quality.json"),
+            ("quality-run", next((self.evidence / "checks").glob("*.json"))),
+            ("handoff", next((self.ws / "Project-Scrum/handoffs/TASK-1").glob("*.json"))),
+        ):
+            schema = self.call("schema", name)
+            Draft202012Validator.check_schema(schema)
+            Draft202012Validator(schema, format_checker=FormatChecker()).validate(read(path))
+        self.commit(self.ws)
+        clone = self.tmp / "reconstructed"
+        self.git(self.tmp, "clone", "--no-local", str(self.ws), str(clone))
+        self.ws = clone
+        self.evidence = clone / "Project-Evidence"
+        self.assertFalse((clone / ".awp-local/receipt.key").exists())
+        self.call("attach", self.code, "--id", "code", "--external")
+        self.call(*install)
+        cold = self.call("board", "--check", code=1)
+        self.assertEqual(cold["quality"]["status"], "UNVERIFIED")
+        self.assertEqual(cold["quality"]["verified"], 0)
+        self.assertTrue(self.assure(browser=True)["qualified"])
+        self.assertEqual(tree(self.code), before)

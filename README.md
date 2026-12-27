@@ -1,66 +1,39 @@
-# ANS Project Workspace 1.0
+# ANS Project Workspace 1.5
 
-AWP 是一个项目的管理工作空间。项目身份、仓库和环境只登记在 `project.yaml`。人和 Agent 通过工作空间文件交接，随时可以重新生成项目状态和证据视图。
+在一份管理工作空间里维护一个项目。代码放在独立 Git 仓库，管理根保留身份、目标、迭代、知识、绑定和证据。`status`、`resume` 与 `board` 每次都从文件重建，无服务进程和独立状态数据库。
 
-这是 `release/v1.0` 的**本地开发候选**，设计基线为 `main@aabceac65f4ce2abb8c614974599cacb29ab532d`。[本轮目标和边界](docs/release-v1.0/GOAL-AWP-1.md) · [迭代计划](docs/release-v1.0/SPRINT-AWP-1.md) · [分支规则](docs/Branch-Policy.md)。尚未发布，未作真实业务验收。
+这是 `release/v1.5` 上的本地候选。设计基线 `main@aabceac65f4ce2abb8c614974599cacb29ab532d`，工程起点 `release/v1.0@5143c120b42a0cb6f894deebce26e7ddf5751841`。尚未发布或获得业务验收。[本轮边界](docs/release-v1.5/SCOPE.md) · [分支约定](docs/Branch-Policy.md) · [验证与反例](docs/release-v1.5/VERIFICATION.md)
 
-## 先看一个空项目
-
-在仓库根执行。需要 POSIX 环境、Python 3.9+ 和 Git。CLI 只用 Python 标准库，支持直接执行和单文件构建。
+## 从这里开始
 
 ~~~sh
 ./ans-workspace --help
 python3 -B tools/build.py
-AWP="$PWD/dist/ans-workspace"
-"$AWP" --version
-
-LAB="$(mktemp -d)"
-WS="$LAB/manager"
-"$AWP" init "$WS" --id orbit --name "加法验证" --owner fixture-owner
-"$AWP" -C "$WS" status
-"$AWP" -C "$WS" doctor
+./dist/ans-workspace --version
 ~~~
 
-最后一条**预期退出 1**。控制台列出未确认目标、未接入仓库、未配置环境和实例。此时已经可以维护项目文档。初始化仅在空目录创建独立管理 Git 仓库，无自动提交、服务启动、远端写入或部署。`dist/ans-workspace` 可以单独放到 PATH，需要目标机器有 Python 和 Git。
+基础命令需要 POSIX、Python 3.9+ 与 Git。网页实测额外使用本地 Node 22、Playwright Core 与 Chromium。按 [操作指南](docs/CLI.md) 在临时目录复现一个完整的[计数器示例](examples/counter/index.html)，或用 `ans-workspace -C 目录 status` 读取已有项目。
 
-[从这里继续完成一个隔离示例](docs/CLI.md#一次可重复的隔离验证)，包括接入、实例化、执行测试、证据复核和升级预览。[机器契约与恢复说明](docs/Records.md) 解释如何在新进程或另一台机器上接手。
+| 要做的事 | 命令 | 产生的事实 |
+|---|---|---|
+| 建立身份、核对旧项目 | `init`、`adopt --dry-run`、`attach` | 唯一管理根和仓库登记 |
+| 固定方法、登记知识 | `instantiate`、`cite`、`upgrade --dry-run` | ANS 锁、项目级绑定、知识草稿或原生框架升级预览 |
+| 规划、接入、撤回 | `plan`、`migrate`、`rollback` | 前置检查，核对预览指纹后可恢复地写入 |
+| 协作与接手 | `work`、`resume` | 有修订的占用、等待、交接及继续工作所需上下文 |
+| 检查与实测 | `schema`、`doctor`、`verify`、`assure` | 机器契约、本地前提、单任务回执、可复验工程检查 |
+| 查看当前事实 | `status`、`board --check` | 候选、实际受支持的 Goal 条件、尚未消除的风险及交接阻断 |
 
-## 日常入口
+`verify` 仍提供原有单任务 fixture 口径。`assure` 要求映射正反例、观测实际断言、锁定技能步骤、检查安全与回归，在适用时重放真实网页。自动检查不决定可用性、是否部署或是否接受。Owner 保留业务决定权。
 
-`-C <目录>` 或 `--root <目录>` 指定工作空间，省略时使用当前目录。`--json` 输出可机读视图。`--help` 查看每条命令的参数。
+## 文件职责
 
-| 命令 | 效果与写入边界 |
-| --- | --- |
-| `init [目录]` | 生成根入口、五域骨架和非活动模板。重试沿用原身份，遇到非空冲突即停。 |
-| `adopt [目录] --dry-run` | 只读识别根和一级 Git 仓库、在途记录、既有 ANS、Wiki 与权威路径冲突。 |
-| `attach ./code` 或 `attach --external /绝对路径 --id code` | 只登记代码仓库。外部路径留在本机忽略区，根清单保存稳定绑定名。 |
-| `instantiate --ans-source 路径 --ans-commit 完整提交` | 隔离执行明确选择的可信 ANS 初始化器。按需指定 `--role`、`--standard` 和 `--require`。 |
-| `upgrade --dry-run` | 核查锁和定制。有明确目标时在临时副本运行 ANS 原生升级分析，始终保留旧锁。 |
-| `doctor` | 只读核对身份、引用、工作树、实例资产、能力和研发前提。就绪仅指本地前提。 |
-| `status` | 只读投影职责、风险、交接、候选、条件覆盖和证据时效。无独立状态数据库。 |
-| `schema 名称` | 输出 JSON Schema Draft 2020-12。机器文档使用严格 JSON，包含扩展名为 `.yaml` 的文件。 |
-| `cite 仓库ID 文件 --title 标题` | 为已提交来源新增 OKF 草稿引用，记录修订和摘要，同版重复登记不增殖。 |
-| `verify TASK-1 --runner unittest` 或 `--runner node` | 显式执行可信合成项目，复用 ANS Context Pack 和 post-dev verify，追加回执。 |
+| 权威入口 | 内容 |
+|---|---|
+| [Workspace](docs/Project-Workspace.md) | `project.yaml` 中的单项目身份、仓库、环境与五域路径 |
+| [Control](docs/Project-Control.md) | 目标、条件、质量契约、授权引用、决定和风险 |
+| [Scrum](docs/Project-Scrum.md) | Story、Sprint、Task、交接与下一步 |
+| [Wiki](docs/Project-Wiki.md) | OKF 0.3 知识及其来源、适用版本 |
+| [ANS](docs/Project-ANS.md) | 框架精确版本锁、项目覆盖、角色和执行绑定 |
+| [Evidence](docs/Project-Evidence.md) | 工件、命令、运行、条件核验与发生过的外部回执 |
 
-正常操作退出 0。阻断、冲突、损坏、研发前提不足的 `doctor` 和未通过的 `verify` 退出 1。命令行参数错误退出 2。`status` 可成功展示未就绪项目、历史失败和未运行条件，需读取结果字段。测试工具自己的退出码保存在回执中。
-
-## 范围与职责
-
-| 正本 | 负责内容 |
-| --- | --- |
-| [Workspace](docs/Project-Workspace.md) | 单项目身份、多仓库、环境与职责域定位 |
-| [Control](docs/Project-Control.md) | 目标、条件、授权引用、决策、风险和承诺 |
-| [Scrum](docs/Project-Scrum.md) | Story、Sprint、Task、阻塞与下一步 |
-| [Wiki](docs/Project-Wiki.md) | OKF 0.3 知识、来源及适用版本 |
-| [ANS](docs/Project-ANS.md) | 独立框架的精确版本锁、项目覆盖、角色与执行绑定 |
-| [Evidence](docs/Project-Evidence.md) | 工件、运行、条件核验、发布和接受回执 |
-
-[原始设计](docs/AWP-1.0-Design.md) 保留锁定时的历史措辞。这里的 CLI 文档对应当前实现。范围、重大权限调整和业务接受由有权责任人决定。AWP 不代签、调度 Agent、应用升级或迁移已有项目。
-
-## 验证
-
-~~~sh
-python3 -B -m unittest discover -s tests -v
-~~~
-
-未指定本地 ANS 与 OKF 源时，依赖它们的用例会明确跳过。完整候选检查使用 [锁定来源和隔离验证环境](docs/CLI.md#从提交复验)，包含两种技术栈、干净克隆交接、原生升级分析、外部 OKF 校验器和直接重测。[本地核验记录](docs/release-v1.0/VERIFICATION.md) 提供测试提交、命令、退出码、复测链和未验证项。合成结果只支持本地工程结论。
+[文件与恢复契约](docs/Records.md) · [原始设计](docs/AWP-1.0-Design.md) · [旧版操作记录](docs/CLI-1.0.md) · [1.0 冻结验证](docs/release-v1.0/VERIFICATION.md)。工程回归须在对应候选的独立归档中执行。[从提交复验](docs/CLI.md#从提交复验) 说明双入口验证和证据目录。

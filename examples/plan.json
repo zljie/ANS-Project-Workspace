@@ -1,0 +1,137 @@
+{
+  "project": "counter",
+  "author": "fixture-author",
+  "at": "2026-12-01T12:00:00Z",
+  "environments": [
+    {
+      "id": "lab",
+      "kind": "fixture",
+      "scope": "isolated local counter",
+      "data_version": "v1",
+      "authorization": "fixture:local-only",
+      "credential_ref": null
+    }
+  ],
+  "records": {
+    "goal": [
+      {
+        "id": "GOAL-1",
+        "title": "计数器",
+        "value": "点击后能读出新值",
+        "status": "confirmed",
+        "authorization": "fixture:local-only",
+        "constraints": [
+          "离线"
+        ],
+        "non_goals": [
+          "部署"
+        ],
+        "criteria": [
+          {
+            "id": "GSC-1",
+            "expected": "首次点击从 0 到 1，达到上限后不增加"
+          }
+        ]
+      }
+    ],
+    "decision": [
+      {
+        "id": "DEC-1",
+        "title": "采用本地合成数据",
+        "goal": "GOAL-1",
+        "scope": "验证夹具",
+        "rationale": "无外部依赖",
+        "authority": "fixture:local-only",
+        "supersedes": null
+      }
+    ],
+    "risk": [
+      {
+        "id": "RISK-1",
+        "title": "触控误操作",
+        "goal": "GOAL-1",
+        "impact": "用户无法按下按钮",
+        "mitigation": "双视口真实点击",
+        "owner": "fixture-author"
+      }
+    ],
+    "story": [
+      {
+        "id": "STORY-1",
+        "title": "按一次增加一",
+        "goal": "GOAL-1",
+        "scope": "计数器",
+        "criteria": [
+          {
+            "id": "AC-1",
+            "gsc": "GSC-1",
+            "expected": "正常递增且上限为 9"
+          }
+        ]
+      }
+    ],
+    "sprint": [
+      {
+        "id": "SPRINT-1",
+        "title": "校验计数",
+        "stories": [
+          "STORY-1"
+        ],
+        "timebox": "单轮本机演示",
+        "review": null
+      }
+    ],
+    "task": [
+      {
+        "id": "TASK-1",
+        "title": "验证计数器",
+        "story": "STORY-1",
+        "ac": [
+          "AC-1"
+        ],
+        "status": "planned",
+        "role": "test_agent",
+        "repo": "code",
+        "env": "lab",
+        "scope": "本地测试",
+        "inputs": [
+          "counter.js",
+          "index.html",
+          "browser.json"
+        ],
+        "tests": [
+          "counter.test.cjs"
+        ],
+        "blockers": [],
+        "next_step": "复核增量、边界和非法输入"
+      }
+    ]
+  },
+  "quality": {
+    "schema": "awp-quality/1",
+    "project": "counter",
+    "probes": [
+      {
+        "task": "TASK-1",
+        "ac": "AC-1",
+        "positive": "increment once",
+        "negative": "cap at nine",
+        "journeys": [
+          "increment"
+        ]
+      }
+    ],
+    "security": [
+      {
+        "task": "TASK-1",
+        "test": "reject non-integer"
+      }
+    ],
+    "web": [
+      {
+        "repo": "code",
+        "plan": "browser.json"
+      }
+    ]
+  }
+}

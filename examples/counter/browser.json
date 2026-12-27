@@ -1,0 +1,23 @@
+{
+  "schema": "awp-browser/1",
+  "entry": "index.html",
+  "journeys": [
+    {
+      "id": "increment",
+      "query": {},
+      "steps": [
+        {
+          "expect": "#value",
+          "equals": "0"
+        },
+        {
+          "click": "#inc"
+        },
+        {
+          "expect": "#value",
+          "equals": "1"
+        }
+      ]
+    }
+  ]
+}
