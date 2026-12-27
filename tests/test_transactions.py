@@ -1,5 +1,4 @@
 """Run both 1.5 distribution entry points via the public argv contract."""
-from pathlib import Path
 from base import Sandbox, tree, read, write
 import json
 import stat
@@ -141,3 +140,38 @@ class TransactionTests(Sandbox):
         write(backup, record)
         self.call('rollback', key, '--dry-run', code=1)
         self.assertEqual(read(self.manifest)['awp_version'], '1.5')
+
+    def test_custom_reserved_names_are_not_reinterpreted(self):
+        self.old()
+        for name in ("Project-Control/quality.json", "Project-Scrum/handoffs", "Project-Evidence/checks"):
+            doc = self.ws / name
+            doc.write_text("custom\n")
+            before = tree(self.ws)
+            result = self.call("migrate", "--dry-run", code=1)
+            self.assertIn("reserved", result["error"])
+            self.assertEqual(before, tree(self.ws))
+            doc.unlink()
+
+    def test_mode_change_and_new_dependent_records_refuse_rollback(self):
+        self.old()
+        doc = self.ws / "Project-ANS/policies/extension.md"
+        doc.write_text("local rule")
+        doc.chmod(0o640)
+        key = self.call("migrate", "--dry-run")["transaction"]
+        doc.chmod(0o600)
+        self.call("migrate", "--confirm", key, code=1)
+        key = self.apply("migrate")
+        added = self.ws / "Project-Scrum/retrospectives/follow-up.md"
+        added.write_text("keep me")
+        self.call("rollback", key, "--dry-run", code=1)
+        self.assertEqual(added.read_text(), "keep me")
+        self.assertEqual(read(self.manifest)["awp_version"], "1.5")
+
+    def test_interrupted_at_rollback_completion_can_finish_once(self):
+        self.old()
+        key = self.apply("migrate")
+        self.undo(key)
+        pending = self.ws / ".awp-local/transactions/pending.json"
+        pending.write_text(json.dumps({"id":key}, sort_keys=True, indent=2) + "\n")
+        self.undo(key)
+        self.assertFalse(pending.exists())

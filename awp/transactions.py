@@ -9,12 +9,12 @@ from pathlib import Path
 from . import VERSION
 from .contracts import check_quality, validate
 from .evidence import SECRET, proof
-from .git import git, repository, snapshot
+from .git import repository, snapshot
 from .project import MANIFEST, check_manifest, external_root, legacy
 from .records import LOCATIONS, check_links, read_records
 from .storage import (
-    clean_path, decode, digest, encode, explicit, inventory, load, read_bytes, require,
-    safe, sensitive, sha, token, unique_ids, write,
+    digest, encode, explicit, inventory, load, read_bytes, require,
+    safe, sha, token, unique_ids, write,
 )
 
 PENDING = "transactions/pending.json"
@@ -96,6 +96,10 @@ def _migration(ws, args):
             require(not repo["dirty"] and not repo["unchecked_paths"], "source must be clean")
         require(not any(x["in_flight"] or x["conflicts"] for x in state["legacy_review"].values()),
                 "resolve legacy ownership first")
+        # Older projects may already use these names for unrelated custom documents.
+        for domain, name in (("control", "quality.json"), ("scrum", "handoffs"), ("evidence", "checks")):
+            target = ws.module(domain, name)
+            require(not target.exists(), f"reserved 1.5 path already in use: {domain}/{name}, review explicitly")
         data["awp_version"] = VERSION
         return "upgrade", {MANIFEST: check_manifest(data)}, {
             "from": "1.0", "to": VERSION, "ans_commit": state["ans"]["commit"],
@@ -130,10 +134,11 @@ def _witness(ws, ignore):
         for name, value in inventory(ws.module(key)).items():
             path = f"{prefix}/{name}"
             if path not in ignore:
-                pins[path] = value
+                pins[path] = [value, stat.S_IMODE(safe(ws.root, path).stat().st_mode)]
     for name in [MANIFEST, "AGENTS.md", "PROJECT.md", ".gitignore"]:
         if name not in ignore:
-            pins[name] = sha(read_bytes(safe(ws.root, name)))
+            path = safe(ws.root, name)
+            pins[name] = [sha(read_bytes(path)), stat.S_IMODE(path.stat().st_mode)]
     return digest(pins)
 
 
@@ -218,7 +223,8 @@ def rollback(ws, args):
     require(intent["root"] == digest(str(ws.root)) and intent["project"] == ws.project["id"],
             "backup belongs to another project or root")
     completed = _marker(ws, key, "restored")
-    require(not completed.exists(), "already restored")
+    if completed.exists():
+        require(pending(ws) == key and load(completed) == {"id": key}, "already restored")
     entries = intent["entries"]
     names = [e["path"] for e in entries]
     require(_witness(ws, names) == intent["witness"], "dependent documents changed; review before rollback")
@@ -241,8 +247,11 @@ def rollback(ws, args):
         if entry["before"] is None:
             path.unlink()
         else:
-            write(path, entry["before"].encode(), previous=read_bytes(path), mode=entry["mode"])
+            expected_bytes = read_bytes(path)
+            require(sha(expected_bytes) == entry["after"]["hash"], "concurrent edit; original retained")
+            write(path, entry["before"].encode(), previous=expected_bytes, mode=entry["mode"])
     require(all(_active(ws, e) == _previous(e) for e in entries), "rollback readback failed")
+    require(_witness(ws, names) == intent["witness"], "unrelated changes during rollback")
+    write(completed, {"id": key}, reuse=True)
     pointer.unlink()
-    write(completed, {"id": key})
     return {**result, "action": "restored"}
