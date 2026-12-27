@@ -16,7 +16,7 @@ def build():
     output.write(b"#!/usr/bin/env python3\n")
     with ZipFile(output, "w") as archive:
         archive.writestr(ZipInfo("__main__.py"), (ROOT / "ans-workspace").read_bytes())
-        for path in sorted((ROOT / "awp").glob("*.py")):
+        for path in sorted([*(ROOT / "awp").glob("*.py"), *(ROOT / "awp").glob("*.cjs")]):
             if path.is_symlink():
                 raise ValueError("unexpected link in source")
             archive.writestr(ZipInfo("awp/" + path.name), path.read_bytes())

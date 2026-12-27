@@ -103,6 +103,7 @@ def parser():
     board.add_argument("--check", action="store_true", help="exit 1 unless all engineering gates pass")
     assure = command("assure", "run all bound fixture tests and quality adapters")
     assure.add_argument("--playwright", help="explicit trusted playwright-core directory for web tests")
+    assure.add_argument("--browser-cache", help="local directory of trusted Playwright browsers")
     assure.add_argument("--runner", choices=["node", "unittest"], help="otherwise infer per task")
     return cli
 
@@ -171,7 +172,10 @@ def main(argv=None):
     as_json = getattr(args, "json", False)
     try:
         data, code = dispatch(args)
-        if not as_json and args.command in ("doctor", "status"):
+        if not as_json and args.command == "board":
+            from .dashboard import render
+            print(render(data))
+        elif not as_json and args.command in ("doctor", "status"):
             from .view import render
 
             print(render(data))

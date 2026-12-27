@@ -8,7 +8,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from . import evidence
+from . import evidence, skills
 from .ans import standard
 from .audit import history
 from .contracts import validate
@@ -20,6 +20,7 @@ from .storage import (
     Problem,
     clean_path,
     decode,
+    digest,
     inventory,
     load,
     locked,
@@ -159,12 +160,13 @@ def check_ready(state, key):
     return goal, story, task
 
 
-def run(ws, state, key, runner, temp):
+def run(ws, state, key, runner, temp, assurance=False):
     goal, story, task = check_ready(state, key)
     command = evidence.command_for(runner, task["tests"])
     candidate = task_candidate(state, key)
     lock = get_lock(ws)
     framework = installation(ws, lock)
+    methods = skills.bind(ws, task, lock, framework) if assurance else None
     repo = task["repo"]
     root = ws.location(ws.repos[repo])
     code = temp / "code"
@@ -219,6 +221,9 @@ def run(ws, state, key, runner, temp):
         )
         output = read_bytes(log)
         exit_code = record.get("exit_code")
+    raw = evidence.sanitize(record, output, proc.stdout + proc.stderr, pack, temp)
+    if methods:
+        raw["skill_execution"] = skills.run(task, framework, actor, code, temp, command, methods, raw)
     current = snapshot(code)
     stable = not current["dirty"] and not current["unchecked_paths"] and current["commit"] == commit
     record_data = {
@@ -235,7 +240,6 @@ def run(ws, state, key, runner, temp):
         "adapter_exit": proc.returncode,
         "stable": stable,
     }
-    raw = evidence.sanitize(record, output, proc.stdout + proc.stderr, pack, temp)
     return artifact, record_data, raw
 
 
@@ -247,11 +251,14 @@ def verify(root, args):
         writable(ws)
         state = inspect(ws)
         check_ready(state, args.task)
+        if getattr(args, "assurance", False):
+            require(digest(state["candidate"]) == args.baseline, "candidate changed before task verification")
         # Missing local material or an interrupted run may be recovered by retesting.
         # Corrupt historical records must be investigated before extending the chain.
         history(ws, {**state, "gaps": []})
     with tempfile.TemporaryDirectory(prefix="awp-test-run-") as directory:
-        artifact, record, raw = run(ws, state, args.task, args.runner, Path(directory).resolve())
+        artifact, record, raw = run(ws, state, args.task, args.runner, Path(directory).resolve(),
+                                    getattr(args, "assurance", False))
     with locked(root):
         current = Workspace(root)
         require(current.project["id"] == ws.project["id"], "workspace identity changed during verification")

@@ -8,7 +8,7 @@ import shutil
 from . import wiki
 from .ans import INSTANCE, check_instance, overlays, standard
 from .audit import audit
-from .contracts import validate
+from .contracts import check_quality, validate
 from .framework import LOCK, get_lock, verify_installation
 from .git import blob, git, repository, snapshot
 from .project import legacy
@@ -146,6 +146,15 @@ def inspect(ws):
             for task in rows["task"].values()
         ],
     }
+    quality = None
+    if ws.data["awp_version"] == "1.5":
+        try:
+            policy = ws.module("control", "quality.json")
+            if policy.exists():
+                quality = check_quality(ws, rows, load(policy))
+                context["quality"] = quality
+        except Problem as exc:
+            errors.append(f"quality: {exc}")
     baseline = {
         "commits": {key: repo["commit"] for key, repo in repos.items()},
         "context": digest(context),
@@ -153,6 +162,7 @@ def inspect(ws):
     }
     return {
         "project": ws.project,
+        "quality_contract": quality,
         "repositories": repos,
         "environments": ws.envs,
         "modules": ws.data["modules"],
@@ -245,6 +255,14 @@ def project_view(ws):
     except Problem as exc:
         state["errors"].append(f"handoff: {exc}")
         state["ready"] = False
+    if ws.data["awp_version"] == "1.5":
+        from .quality import evaluate, projection
+        try:
+            state["quality"] = evaluate(ws, state)
+        except Problem as exc:
+            state["errors"].append(f"quality: {exc}")
+            state["ready"] = False
+            state["quality"] = projection(state, "BLOCKED", str(exc))
     return state
 
 
@@ -314,4 +332,7 @@ def render(data):
         ("REVIEW", data["wiki"]["review"]),
     ]:
         lines.extend(f"{label}  {item}" for item in items)
+    if "quality" in data:
+        q = data["quality"]
+        lines.append(f"Engineering conditions {q['verified']}/{q['total']}  {q['status']}  (see board)")
     return "\n".join(lines)

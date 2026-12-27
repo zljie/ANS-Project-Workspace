@@ -67,7 +67,12 @@ def main():
     parser.add_argument("--ans-source", required=True, type=Path)
     parser.add_argument("--okf-source", required=True, type=Path)
     parser.add_argument("--entry", choices=("source", "zip"), required=True)
+    parser.add_argument("--playwright-source", required=True, type=Path)
+    parser.add_argument("--browser-cache", required=True, type=Path)
     args = parser.parse_args()
+    package = json.loads((args.playwright_source / "package.json").read_text())
+    if package["name"] != "playwright-core" or not args.browser_cache.is_dir():
+        parser.error("explicit local playwright-core package and browser cache required")
     commit = git("rev-parse", "HEAD").decode().strip()
     target = ROOT / "dist" / "evidence" / commit
     if target.resolve() != target:
@@ -79,7 +84,11 @@ def main():
         "tree": git("rev-parse", commit + "^{tree}").decode().strip(),
         "started": utc(),
         "entry": args.entry,
-        "scope": "isolated synthetic fixtures",
+        "scope": "isolated synthetic fixtures with offline browser replay",
+        "playwright": package["version"],
+        "node": subprocess.check_output(["node", "--version"], text=True).strip(),
+        "git": git("--version").decode().strip(),
+        "cli_python": subprocess.check_output(["python3", "-V"], text=True).strip(),
         "platform": platform.platform(),
         "validation_python": platform.python_version(),
         "commands": [],
@@ -99,6 +108,8 @@ def main():
             "GIT_CONFIG_GLOBAL": os.devnull,
             "AWP_TEST_ANS": str(args.ans_source.resolve()),
             "AWP_TEST_OKF": str(args.okf_source.resolve()),
+            "AWP_TEST_PLAYWRIGHT": str(args.playwright_source.resolve()),
+            "AWP_TEST_BROWSER_CACHE": str(args.browser_cache.resolve()),
             "AWP_CLI": str(cli),
             "AWP_TEST_TRACE": str(trace),
         }
@@ -118,9 +129,18 @@ def main():
             rows = [json.loads(line) for line in trace.read_text().splitlines()] if trace.exists() else []
             report["invocations"] = len(rows)
             report["unexpected_exits"] = sum(row["exit"] != row["expected"] for row in rows)
+            audit = out / "quality/observations.jsonl"
+            checks = [json.loads(line) for line in audit.read_text().splitlines()] if audit.exists() else []
+            report["quality_runs"] = len(checks)
+            report["quality_passes"] = sum(row["result"] == "PASS" for row in checks)
+            report["browser_versions"] = sorted({entry["version"] for row in checks
+                                                  for entry in row["browser"].values()
+                                                  if entry.get("version")})
+            report["screenshots"] = len(list((out / "quality/raw").glob("*.png")))
             if code:
                 report["result"] = "FAIL"
-            elif not rows or not report["tests"] or report["skipped"] or report["unexpected_exits"]:
+            elif (not rows or not report["tests"] or report["skipped"] or report["unexpected_exits"]
+                  or not report["browser_versions"] or not report["quality_passes"] or not report["screenshots"]):
                 report["result"] = "BLOCKED"
             else:
                 report["result"] = "PASS"

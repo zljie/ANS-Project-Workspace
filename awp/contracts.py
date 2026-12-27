@@ -309,3 +309,8 @@ SCHEMAS["handoff"] = obj(
     repo=ID, commits=mapping(COMMIT), baseline=SHA, branch=maybe(TEXT), dirty=BOOL,
     resources=array(TEXT, 1), reason=TEXT, next_step=TEXT, evidence=array(SHA),
 )
+
+SCHEMAS["quality-run"] = obj(
+    schema=one("awp-quality-run/1"), project=ID, at=TIME, previous=maybe(SHA),
+    baseline=SHA, raw=SHA, proof=SHA,
+)
