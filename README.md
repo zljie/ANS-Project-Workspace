@@ -2,7 +2,7 @@
 
 A repository-agnostic project workspace specification for human–AI collaboration, project governance, and ANS instantiation.
 
-**ANS Project Workspace 1.0 — 设计草案。**
+**ANS Project Workspace 1.5 — 已固化工程候选；main 保留设计规范。**
 
 ## 为什么建设
 
@@ -20,6 +20,7 @@ A repository-agnostic project workspace specification for human–AI collaborati
 - [Project Workspace 根规范与初始化原则](docs/Project-Workspace.md)
 
 - [AWP 1.0 设计理念与初始结构](docs/AWP-1.0-Design.md)
+- [AWP 1.5 版本记录、工程入口与验收摘要](docs/AWP-1.5-Version.md)
 - [Project-Control：项目治理与交付承诺](docs/Project-Control.md)
 - [Project-Scrum：迭代执行与交付管理](docs/Project-Scrum.md)
 - [Project-ANS：框架与项目实例化契约](docs/Project-ANS.md)
@@ -32,4 +33,8 @@ A repository-agnostic project workspace specification for human–AI collaborati
 
 ## 当前状态
 
-本仓库记录规范和设计，尚未实现 CLI、自动初始化、迁移或真实项目验收。先确认契约，再逐步实现。
+main 继续维护规范和设计；工程实现不合并到 main。AWP 1.5 CLI、初始化、迁移、计划、接手及证据核验已在独立发布分支完成工程验证，并开始项目级试用。
+
+- 1.5 工程分支：[release/v1.5](https://github.com/zljie/ANS-Project-Workspace/tree/release/v1.5)
+- 已验证的固定提交：[26543b0](https://github.com/zljie/ANS-Project-Workspace/tree/26543b0e5f84bf906feae4bf92312464b101c4cc)
+- 当前状态：工程候选已提交；不等同于正式发行标签、全部项目迁移完成或 Owner 业务验收。
