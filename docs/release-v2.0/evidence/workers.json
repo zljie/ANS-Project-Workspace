@@ -1,0 +1,225 @@
+{
+  "effort_requested": "persistent",
+  "model_requested": "gpt-6.3-astra",
+  "trials": [
+    {
+      "arms": [
+        {
+          "actual_sessions": 0,
+          "candidate": true,
+          "cli_invocations": 37,
+          "commit": "724215b1436a2893486b58dd5eea5002c5a326cc",
+          "entry_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+          "evidence": "7a37e0f475ebb9ee84bb5e40d689fa083a4cb01d7e0605eb948abcf693ae3dc7",
+          "finished": "2026-12-29T11:48:43.182+00:00",
+          "host_file_sha256": "a637a2d5149fc7e74c498ba0429a65edb5d80813722d10067682b19da23bc608",
+          "independent_passed": 4,
+          "independent_total": 4,
+          "initial": "4e193620a8e0514cbe2d5062bf374d1e9622e4cc",
+          "log_sha256": "214f9a5ef26addfb08a6a0faa67190f9fb43c219c1f75ba72900a65b009b45ca",
+          "manual_interventions": 0,
+          "peak_host_calls": null,
+          "repair_submissions": 0,
+          "requirement_sha256": "1e422d886ad4610a1c29556354de68147df46fe516ff0273f2bb8c9a8daead14",
+          "runtime_zip_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+          "started": "2026-12-29T11:48:19.582+00:00",
+          "usage": null,
+          "version": "3f305193c5a803f839f9ff1fd51618392b0503917a641fea754857034482c75c",
+          "wall_ms": 23590,
+          "worker_batches_ms": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "workers": 1
+        },
+        {
+          "actual_sessions": 0,
+          "candidate": true,
+          "cli_invocations": 37,
+          "commit": "724215b1436a2893486b58dd5eea5002c5a326cc",
+          "entry_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+          "evidence": "e68beb55e8c293710930d179c340235dd0cae76d2961b9162bcc8c0867c4a638",
+          "finished": "2026-12-29T11:49:12.473+00:00",
+          "host_file_sha256": "52dd85759caedc494e8934e0ef55f276730e4323e6f735f3bbd7a81231d1aab6",
+          "independent_passed": 4,
+          "independent_total": 4,
+          "initial": "4e193620a8e0514cbe2d5062bf374d1e9622e4cc",
+          "log_sha256": "9a9444bf0faaf72675513880d4f0cfabc48729955b9e2c9853391b8c17652314",
+          "manual_interventions": 0,
+          "peak_host_calls": null,
+          "repair_submissions": 0,
+          "requirement_sha256": "1e422d886ad4610a1c29556354de68147df46fe516ff0273f2bb8c9a8daead14",
+          "runtime_zip_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+          "started": "2026-12-29T11:48:48.897+00:00",
+          "usage": null,
+          "version": "5c4834752bf2cde640e93e51dc8c48405e40c156157a368df97267d8fa29cd4e",
+          "wall_ms": 23570,
+          "worker_batches_ms": [
+            0,
+            0
+          ],
+          "workers": 2
+        },
+        {
+          "actual_sessions": 0,
+          "candidate": true,
+          "cli_invocations": 37,
+          "commit": "724215b1436a2893486b58dd5eea5002c5a326cc",
+          "entry_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+          "evidence": "1c3ea7788906596406d647e74fd0221be52f177622ea8dc90d80d40f1e5807ad",
+          "finished": "2026-12-29T11:49:41.986+00:00",
+          "host_file_sha256": "2674e0ec41efd5756e014e3cb2cf9c2c868a3041ba2d35417c8bdbb2c8cd0477",
+          "independent_passed": 4,
+          "independent_total": 4,
+          "initial": "4e193620a8e0514cbe2d5062bf374d1e9622e4cc",
+          "log_sha256": "f9d3c5d97b98de1be4dbc42c267c4bb7d62ec05d98d6c227c15a0104cc17d0c8",
+          "manual_interventions": 0,
+          "peak_host_calls": null,
+          "repair_submissions": 0,
+          "requirement_sha256": "1e422d886ad4610a1c29556354de68147df46fe516ff0273f2bb8c9a8daead14",
+          "runtime_zip_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+          "started": "2026-12-29T11:49:18.234+00:00",
+          "usage": null,
+          "version": "a52f50d7ac5fd360dfaced18c564d9c732916b62ca58bac5e40a2c1a71164227",
+          "wall_ms": 23744,
+          "worker_batches_ms": [
+            0
+          ],
+          "workers": 4
+        }
+      ],
+      "file_sha256": "13115b596b39656ba714a33e4fa8b59dbb8b55fdd44ea3c6d8d7b777e2e2736e",
+      "mode": "offline",
+      "path": "dist/experiment/run-asau2v2f/result.json",
+      "scope": "one synthetic configuration task, one observation per arm"
+    },
+    {
+      "arms": [
+        {
+          "actual_sessions": 5,
+          "candidate": true,
+          "cli_invocations": 37,
+          "commit": "724215b1436a2893486b58dd5eea5002c5a326cc",
+          "entry_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+          "evidence": "ced435103b1c659c5b2f9742af54bc1b1bbea8f128056e30d1f141eaa77d5ee6",
+          "finished": "2026-12-29T11:50:54.705+00:00",
+          "host_file_sha256": "01b67b2c965776d5a7bd35fb71d35895e7a439906d0f9d85b9995a0e7d22ffe5",
+          "independent_passed": 4,
+          "independent_total": 4,
+          "initial": "4e193620a8e0514cbe2d5062bf374d1e9622e4cc",
+          "log_sha256": "ffd00e3655b53f0ba21739a5cde3c9e89339b7d3dc8fbbfce4cd31872466701a",
+          "manual_interventions": 0,
+          "peak_host_calls": 1,
+          "repair_submissions": 0,
+          "requirement_sha256": "1e422d886ad4610a1c29556354de68147df46fe516ff0273f2bb8c9a8daead14",
+          "runtime_zip_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+          "session_sha256": [
+            "f99b227f68379ca9626ccc92771ae1411a98a687b26b18e7c7bc847e2d00544e",
+            "d27966994f68b214d70208fd0c30a64ab79f1827906dd1fde474d263226c3ca4",
+            "599e3ab367e9d0ce4767cac6538e90f6cc1e041255571336b221a72664bafe06",
+            "93f846ac7783a001375c20c00ca58e4beada8506859f43db287fae234b3c48d2",
+            "b1de55ea4377e09ff93f0cf7788a38ba6708cd6a5867f0d28cd077e10f73cc06"
+          ],
+          "started": "2026-12-29T11:49:47.777+00:00",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 64100,
+            "output_tokens": 327
+          },
+          "version": "24ad125bf8af96d29372fdf1871d0b37eafe89937c70e247b78f16a89d91b87d",
+          "wall_ms": 66914,
+          "worker_batches_ms": [
+            8332,
+            7581,
+            8389,
+            8427
+          ],
+          "workers": 1
+        },
+        {
+          "actual_sessions": 5,
+          "candidate": true,
+          "cli_invocations": 37,
+          "commit": "724215b1436a2893486b58dd5eea5002c5a326cc",
+          "entry_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+          "evidence": "6bafdad378599cbcc98c86e4a3d412386259de0b5215d3da1a85d75405221fd8",
+          "finished": "2026-12-29T11:51:53.195+00:00",
+          "host_file_sha256": "f0aa59625c90fec0638dc742d81b1c7887b7135ec5043ba9bff51dc05cb2ea1d",
+          "independent_passed": 4,
+          "independent_total": 4,
+          "initial": "4e193620a8e0514cbe2d5062bf374d1e9622e4cc",
+          "log_sha256": "4596f7d6d377845b6205deac28f790618c0e8330aee67d65df534582390c057f",
+          "manual_interventions": 0,
+          "peak_host_calls": 2,
+          "repair_submissions": 0,
+          "requirement_sha256": "1e422d886ad4610a1c29556354de68147df46fe516ff0273f2bb8c9a8daead14",
+          "runtime_zip_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+          "session_sha256": [
+            "a66781d03dd3c687d11956185ce1d5dd6704aac571cc34f462108d7e90abebab",
+            "83813866e65eb278c07f168a8ce175ad5e782e7643a8443a01763aa2818f2e49",
+            "185dccad23199449f852b4657057de4764ab266c72d71c15b5d0c665632de3ac",
+            "40ab4fe23934ef144fde762cf37722a5316c90101eb7125a2283c64dccad76bf",
+            "c33f4790603f5e2a67051d73d8c8522aa9bee4caaead9e6ec9f2a241cafa62b1"
+          ],
+          "started": "2026-12-29T11:51:00.539+00:00",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 67202,
+            "output_tokens": 354
+          },
+          "version": "1246b01df3de5bfb1b74d5addbd5f404df3a88bb1a72dab204bc3a4e6c2a1274",
+          "wall_ms": 52646,
+          "worker_batches_ms": [
+            7707,
+            9282
+          ],
+          "workers": 2
+        },
+        {
+          "actual_sessions": 5,
+          "candidate": true,
+          "cli_invocations": 37,
+          "commit": "724215b1436a2893486b58dd5eea5002c5a326cc",
+          "entry_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+          "evidence": "16433e9ca531e1ddc3674d3a703d643b8a514adf5add6be538895e19f2810e40",
+          "finished": "2026-12-29T11:52:52.102+00:00",
+          "host_file_sha256": "44cf3864937c76ee9e268a8d0d3ed1e03a00a8da9b204850c7041e7b58c2a5ac",
+          "independent_passed": 4,
+          "independent_total": 4,
+          "initial": "4e193620a8e0514cbe2d5062bf374d1e9622e4cc",
+          "log_sha256": "ddec3c593f4c8962d5a834183cd97b77ee35ee964c9acb292b331d2fd4a9660b",
+          "manual_interventions": 0,
+          "peak_host_calls": 4,
+          "repair_submissions": 0,
+          "requirement_sha256": "1e422d886ad4610a1c29556354de68147df46fe516ff0273f2bb8c9a8daead14",
+          "runtime_zip_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+          "session_sha256": [
+            "c06ff4894abb796752ca85726a30ae8e302f906e36c32e21ac6a0fc6771bb104",
+            "561fb042979640258f1944ee980a676b4cf2fd14209eecb0ffcfdc035db548cc",
+            "8cef9727bf04d9e86f959c8f21b14933bab1944bb028ff10d7f050848350d925",
+            "e8f38245d016327774be48e876c51ab547bad96521a115b177a9c75926fdcbff",
+            "30b63a08d1003ce1976225d7334962f47736c411e24acbed8c800d24b5e374de"
+          ],
+          "started": "2026-12-29T11:51:59.582+00:00",
+          "usage": {
+            "cached_input_tokens": 0,
+            "input_tokens": 66158,
+            "output_tokens": 338
+          },
+          "version": "a1b7db412c01fcaa3fd7dee911bac57bd20d5f700752f483fbf36fcf3b85f5db",
+          "wall_ms": 52511,
+          "worker_batches_ms": [
+            9651
+          ],
+          "workers": 4
+        }
+      ],
+      "file_sha256": "d026ab04071578b339113233594fc433765cca0ce8f8c453eba73c3d39905d87",
+      "mode": "native",
+      "path": "dist/experiment/run-s7ekz1e7/result.json",
+      "scope": "one synthetic configuration task, one observation per arm"
+    }
+  ]
+}

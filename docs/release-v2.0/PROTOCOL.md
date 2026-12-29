@@ -65,6 +65,30 @@ COMMIT="$(git -C "$CODE" rev-parse HEAD)"
 "$AWP" -C "$WS" board --check
 ~~~
 
+### 既有目标的一次单文件小改
+
+假设上面的画布刚获得了合格候选。现在只把保存动作抽成同一文件内的具名函数，用户行为、产品选择和资源都不变。用下面的示例生成更窄的预览，先核对 `basis` 指向原来批准的版本、`impact.evidence` 包含原观察且 `approval` 为 `goal`。若预览要求新的产品确认，应按实际变化重新对齐。
+
+~~~sh
+python3 - "$INTENT" "$LAB/followup.json" <<'PY'
+import json, sys
+from pathlib import Path
+intent = json.loads(Path(sys.argv[1]).read_text())
+intent.update(track="fast", brief="把保存动作抽为同文件的具名函数，保持本地草稿契约和所有用户结果。",
+              terms=[], questions=[], frames=[])
+intent["slices"][0]["paths"] = ["app.js"]
+with Path(sys.argv[2]).open("x") as f:
+    json.dump(intent, f, ensure_ascii=False, indent=2)
+PY
+"$AWP" -C "$WS" align preview --file "$LAB/followup.json" --json
+# 核实本次预览后将新 version 填入 NEXT_VERSION，引用只用于这个合成项目
+"$AWP" -C "$WS" align draft --file "$LAB/followup.json" --confirm "$NEXT_VERSION"
+"$AWP" -C "$WS" align freeze --actor lead --confirm "$NEXT_VERSION" --authority fixture:local-only
+"$AWP" -C "$WS" delivery --check
+~~~
+
+此时最后一条必须退出 1，独立验收为 `NOT_RUN`。按本节的交接命令为新版本生成新事件、领取新的工作副本。只改 `app.js`，将保存按钮的匿名监听函数命名为 `saveDraft`。提交隔离副本，由获准的集成方选取对应改动。重读所选提交 SHA，提交任务，交给新检查会话复测两个视口。原决定仍适用，技术和独立回执都应更新。见[两种入口的实测摘要](evidence/fast.json)。
+
 ### 四种启动方式
 
 | `start --mode` | 持久化状态 | 开始条件 |

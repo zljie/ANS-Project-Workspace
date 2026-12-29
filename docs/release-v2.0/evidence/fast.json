@@ -1,0 +1,115 @@
+{
+  "runs": [
+    {
+      "after_freeze": "NOT_RUN",
+      "approval": "goal",
+      "basis": {
+        "approval": "af8fe075fd650d24a628aa4036b5f5d5c31612f12bb460d66f97c4e29c7ecc7c",
+        "version": "2ba47c9492b5a5500c053f44a16c5d17a0aa47567ae6b05d5e2ef3fbbe1661fa"
+      },
+      "cli_invocations": 36,
+      "commit": "eefb6833fda4064a2bccaf67be7ce2aba21dfeb2",
+      "delivery_sha256": "e587cec724f451a4bc6768f4c9b055d2ab34b169f47f2c6429def9208f8e4e1c",
+      "draft": "DRAFT",
+      "entry": "source",
+      "entry_sha256": "c800be6bab71394f325b1cfb639aefde463b7dcd7d69b5aa6f09114834495033",
+      "file_sha256": "24b1e902e6d6c178b5e6b93eb2a2d0748a70a93e837962a256a6e33724ec1ab2",
+      "impact": {
+        "decisions": [],
+        "evidence": [
+          "294daa8f6041cb5dc2d237c87e975ab6939740d89de6b1bf71cba69f8f43ea14",
+          "9a4bc757406cb2ba4eb6e8804ae929f75519ea9a7b2ba8ba7fb6279315a46a93",
+          "e32efa9a3e6d975d0e6dfde43c787fb8bdaf9bd4ef4ae43bbb9ee294b41a7af7"
+        ],
+        "tasks": [
+          "TASK-1"
+        ]
+      },
+      "log_sha256": "eb83bd03c8bc6b73e24db67f73a0ed1bd1010b2e77ac26529c05b7dab7e93893",
+      "path": "dist/fast/run-xdechl5r/result.json",
+      "previous": {
+        "commit": "6f72da598290d9a77faa995681d07b2484fdea0a",
+        "evidence": "e32efa9a3e6d975d0e6dfde43c787fb8bdaf9bd4ef4ae43bbb9ee294b41a7af7",
+        "independent": "PASS",
+        "observations": [
+          "d23bc407f0f4febb8c85ffaf8f48cc4a596e9bb814d754cdd2898fcfcdb6cbae",
+          "9c20354f06911396d2c15f9057f9812862a71df6d656c4e309b083618ad05cb4"
+        ],
+        "technical": "9a4bc757406cb2ba4eb6e8804ae929f75519ea9a7b2ba8ba7fb6279315a46a93",
+        "version": "2ba47c9492b5a5500c053f44a16c5d17a0aa47567ae6b05d5e2ef3fbbe1661fa"
+      },
+      "previous_delivery_sha256": "72e292c1af4ef0fd2b7239b653aa8c2d8b9c3a335d18349288aace87cc0f491a",
+      "proposal_sha256": "2f9a1b55ed742247467fa947c67a4efe4e19cdeaab2fecb482cb9c69b1d841de",
+      "result": {
+        "commit": "eefb6833fda4064a2bccaf67be7ce2aba21dfeb2",
+        "evidence": "92ddbaa49810c177a1dc8070bd2e16ba3a0055ae3512e50c42d80fb561d3e953",
+        "independent": "PASS",
+        "observations": [
+          "786e94a98c84be094b1b69735170682e62ab821f5be065deb4ddfb7d8194fbcc",
+          "0f6b970e7426cbdc02b27d65a3dd422721ddf3b123114c571eee762190475fc2"
+        ],
+        "technical": "1491b877b366d59f97fa19b00de9d93f60d4e7f4679781e710fadebdbafc8a8a",
+        "version": "c6659a34dee360cb908c059c2150e30c6d132fdd53e0723bd7f85da573cf78b5"
+      },
+      "runtime_zip_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+      "scope": "synthetic local one-file refactor, simulated roles with real browser replay",
+      "version": "c6659a34dee360cb908c059c2150e30c6d132fdd53e0723bd7f85da573cf78b5"
+    },
+    {
+      "after_freeze": "NOT_RUN",
+      "approval": "goal",
+      "basis": {
+        "approval": "9979b941b3b0f2c898d91b434a297374713b8ea39d7e2588c29f5b583ce57f6c",
+        "version": "441ace4d24b59e6d415177035aa3bf5c2ca8c476bb3c4ee1a1efdc5df215ae5c"
+      },
+      "cli_invocations": 36,
+      "commit": "eefb6833fda4064a2bccaf67be7ce2aba21dfeb2",
+      "delivery_sha256": "0863e32b64d413015eed79402977ace542fd383701a3d3aac47f71dcf9c7a736",
+      "draft": "DRAFT",
+      "entry": "zip",
+      "entry_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+      "file_sha256": "d006c8e22f56220daf4fd5b715a8f6b9a9ac99732bb1339d7bae7e32c0fe52b6",
+      "impact": {
+        "decisions": [],
+        "evidence": [
+          "4ad994e8baa1f52e6700a14fe19f0f13a09861af4386745b4955488ae184dcbc",
+          "7fe588cb6cc64732cb6bc36b23a709183ce9f9719206f5653a4f9d9bf44e8399",
+          "85fad17470c92011c983772c9c826c0146396c37f59c79583d38a05ebde573aa"
+        ],
+        "tasks": [
+          "TASK-1"
+        ]
+      },
+      "log_sha256": "93d4bb00ca41688900bb8f618ba42555305d69c8ee85201bcc1b58d08a5ac72f",
+      "path": "dist/fast/run-oomvuqa4/result.json",
+      "previous": {
+        "commit": "6f72da598290d9a77faa995681d07b2484fdea0a",
+        "evidence": "4ad994e8baa1f52e6700a14fe19f0f13a09861af4386745b4955488ae184dcbc",
+        "independent": "PASS",
+        "observations": [
+          "84a90bdb977ad7d7766fb00628a0e0f7b33be177656b72b8b526f64d3c7b244f",
+          "c3951dca4751384be82c87d45c3e594cbdb2f280a6828c278c996b36abc2239a"
+        ],
+        "technical": "85fad17470c92011c983772c9c826c0146396c37f59c79583d38a05ebde573aa",
+        "version": "441ace4d24b59e6d415177035aa3bf5c2ca8c476bb3c4ee1a1efdc5df215ae5c"
+      },
+      "previous_delivery_sha256": "2a41a25716d48ba3374365884981b6f18b316195934abbca944bbdd190823196",
+      "proposal_sha256": "2f9a1b55ed742247467fa947c67a4efe4e19cdeaab2fecb482cb9c69b1d841de",
+      "result": {
+        "commit": "eefb6833fda4064a2bccaf67be7ce2aba21dfeb2",
+        "evidence": "bde14d12a3835288ac68afd0dc9b1f4696cad6855332941b150781e34841c75f",
+        "independent": "PASS",
+        "observations": [
+          "ee47f97b861df8b5a697e00c6cf689770987bf9eb6829979adfab47584a5c71b",
+          "73608fb3e5a9e883363c3b3fc88e07fdcf412aae735d5121b0377c2c9a756d0d"
+        ],
+        "technical": "5ac173fb04ca69b879b1c915f04c132352efdedeeab76535cf53531931e9e4d6",
+        "version": "5d87d38ee37426cb358e1dfd4b3c5b261e7b4601f9f66907d62ebb3364c95d2e"
+      },
+      "runtime_zip_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+      "scope": "synthetic local one-file refactor, simulated roles with real browser replay",
+      "version": "5d87d38ee37426cb358e1dfd4b3c5b261e7b4601f9f66907d62ebb3364c95d2e"
+    }
+  ],
+  "scope": "two separate local projects, real browser and independent receipt after scoped one-file change"
+}

@@ -1,0 +1,71 @@
+{
+  "candidate": "03aa0b31df676792bf22c4101321020d62e1e3c7",
+  "definitions": {
+    "acceptance": "963cf4b4b3f26c3a8449c84df955e87780522d354e14310b5c868d458633b281",
+    "ack": "2d3b2158b7db4aad02cb7de3734e0f2a81280dc320571f25d0d0a2879a287b3c",
+    "artifact": "0c8b3f02faa4c7d7e93dd2ba8448b1d8ca752c5a5b2543deaf77b4a586565ff0",
+    "binding": "994accf1b57afec8ae2a252bf2aa20ee7a95ffd2ae6638c19ae943c66a0eb6b0",
+    "contract": "ee77c23ecde0e22cfac23f16d48902b04ed39144e4299cc62df416e0471c5b5b",
+    "decision": "9f491e5481adfafa2984d4224c770381e732c1e46bcc830967547155d151a035",
+    "environment": "27b50bbdc58c0f8d53dffa3019a17d574560a408867dc574b05cf6b9231e3261",
+    "event": "6705bec708f28cdfec2ae99df4a7bdee19520b8cf8b34be7c336d42f7435bd06",
+    "freeze": "2e65572769a91adc44f8ccdceb7f249c682204fe1f57235ae11efb90e4c60dd9",
+    "goal": "8a184de5375a5c2d5cc6f827a573ae592a21eb02aaa845cba1421f47107834f6",
+    "handoff": "cf0cd41d70ff6b8c4679a10a0f5881f085460234d6d97048aa2a10e779a2911f",
+    "independent": "3d7fbd3d41a1862cc6813bd7ab4ce660b1b835fc278e7383f52de27bb469f2d6",
+    "instance": "b81d90175b72217f6fe421ae0d0d1a54acf5ccb4054254ba5064714d2555a030",
+    "intent": "8c843f9ab801508d8dbed001851f7024bda470c29820b91197d7c2495afe0549",
+    "lock": "2510511ad51850ad9b164b4421fa9e6264982659ca3cfef55b747d83c266e5f6",
+    "packet": "6c8d706186e1f07257451504d53df74b40c44f8e1b81e106ccb743466c7e3a68",
+    "profile": "bb08f0d7a3b566679c95052771cd4cc3b5a8b152f9361de22a776928debf8d03",
+    "project": "fb2f78336e40596daeda3ab46f7e6cf7f345166292cf020656ed8095826b3e42",
+    "quality": "b02868d97a65ba1ff7156842736af153da67c5155a8d1b388f45db867afe09a0",
+    "quality-run": "aaae664104eb35701c2ace929dc2b19fb7739de47f14cad22df79bc4359af75c",
+    "release": "729256c3c98b65742d225d058f26661519707c8916292026b540452b0d2dd0af",
+    "review-packet": "f7ea86c0c7160188cea226dad5da3d48c76f5872a0904895298117777bf0f573",
+    "risk": "61bab5bd8d0685b25cf4bd9a6e61904f91089ec6e680ef08b90c092f2a95064f",
+    "run": "f643b0076bac51eac39e6d3b74d379a90b63b0e2a53a7327dbc09ad3a298d416",
+    "sprint": "2c3dc135f7ad7cbc7767bffb31eae046059b6b29f424fd6f93f459373414ef2c",
+    "story": "728fdaff87ff3f19db30e82ea7cbb61b349186bbf5ccaddf574fba3b059e8f86",
+    "task": "8ee2fdb0c63915e92b9cd8e58402f3b237a3adb0d02fc07299e26df3d4c3bf79",
+    "verification": "787d77d25e235ec1b65c102d6beadffa17837b7a5fa33e0000bc293843d4b8bf"
+  },
+  "file_sha256": "9c1debadb58098ad3906e1208340538b773325fb76ab3557b3d881064cdb3a50",
+  "path": "dist/dev/schema-core/result.json",
+  "runtime_zip_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+  "samples": {
+    "ack": {
+      "dist/dev/guide-Kpri2c/ack.json": "99462fc46be403e3145797e793b424f72744c841ff5fcfa0e6aa2fc4a99dc277",
+      "dist/dev/guide-Kpri2c/check-ack.json": "d5f35e894dfa8061fa706d2f71f57d1dfe345e9a0db0dd4b98f92b6ee6cec6d4",
+      "dist/dev/guide-Kpri2c/check-confirmation.json": "6462c366e56763428dd1def723270391d2dcbab3d20e1efac40a71143a74ed32",
+      "dist/dev/guide-Kpri2c/claim-ack.json": "ea2003ab6cc3e7e34b744b13ad1e975df162b968243fd5fe24b3631206891f94",
+      "dist/dev/guide-Kpri2c/start-ack.json": "4834cb97c3dd513ce254da7258d8f724dcbea503c2e3d043778682021a045ae5",
+      "dist/dev/guide-Kpri2c/submit-ack.json": "6b6e077d2a9928ec60033ba0877cdb4eb9485f8d3f1cc3276d98925b551541c5"
+    },
+    "contract": {
+      "dist/dev/guide-Kpri2c/manager/Project-Control/contracts/000001-e66ae5ef259ccd174bacf4ec3306b6f3db3f55f726c239f859849cdff144497b.json": "e66ae5ef259ccd174bacf4ec3306b6f3db3f55f726c239f859849cdff144497b"
+    },
+    "event": {
+      "dist/dev/guide-Kpri2c/check.json": "5a14bf6c3f78084ca0b08aca72094b6683661ab3705c025bc767ebe63e8b9463",
+      "dist/dev/guide-Kpri2c/claim.json": "0a4ae174ceefce087eccc2e86e7d5a82ae2cb8dd8014d554e0927b0985d54d8e",
+      "dist/dev/guide-Kpri2c/start.json": "6bf3b01b7bb432dfaad83ca11a2dd525a682d7a9b5ef48abb686d2b59c2afc88",
+      "dist/dev/guide-Kpri2c/submit.json": "c3280251ce793636fb9d7bd418066a51165d888eff6952135be9fd70b14ed5f2"
+    },
+    "freeze": {
+      "dist/dev/guide-Kpri2c/manager/Project-Control/contracts/000001-e66ae5ef259ccd174bacf4ec3306b6f3db3f55f726c239f859849cdff144497b.freeze.json": "5bd95a2175d06316b5cd5635879b33b9ec8e0e2b0c4853c64b8ad8378b1d71da"
+    },
+    "independent": {
+      "dist/dev/guide-Kpri2c/manager/Project-Evidence/independent/7d46ebb845967a79635ca46c1ad8711cb3fd72302db89ad43f951b803c6051f1.json": "7d46ebb845967a79635ca46c1ad8711cb3fd72302db89ad43f951b803c6051f1"
+    },
+    "intent": {
+      "examples/canvas-intent.json": "a32ec3023d08b6be147da85f5d7fb7e7061a1675cc9e62afdd097ef7304d1b79"
+    },
+    "packet": {
+      "dist/dev/guide-Kpri2c/packet.json": "7750856fcfb526d44c50173f9f61aff8f08768bcda21bb429ba1a088b746bd1a"
+    },
+    "review-packet": {
+      "dist/dev/guide-Kpri2c/review.json": "c9e9680aa5736c99c775ce24358d914331feb5f2e79fffa18d04898bcd521034"
+    }
+  },
+  "scope": "portable Draft 2020-12 public schemas and populated synthetic fixture records"
+}

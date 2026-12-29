@@ -1,0 +1,49 @@
+{
+  "approval": "NOT_RUN",
+  "candidate": "03aa0b31df676792bf22c4101321020d62e1e3c7",
+  "checked_twice": true,
+  "context_route": "READ_DELIVERY",
+  "delivery_version": "0e000a446cdd9583cde2b76f2b8de82fb74a2e9985298e1392e4a380e70ba6da",
+  "extracted": {
+    "after": "28e2fa0dc1607d33fceaa6ee7b8196b86038f5161f875a781489522899a42836",
+    "before": "90103ef17a7cf2f7d7f661e3ed46e92c81f2c68b2a5a081b9d72e7bf8b2532c1",
+    "cli_invocations": 32,
+    "commit": "253f2a50f486ee60af355f23dc4e2ffbadca12df",
+    "entry": "zip",
+    "entry_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+    "log_sha256": "6374a829ddba58a921d1f9cc9da993c119aca867e7fe71f6833ca38c6329b6bc",
+    "phase": "CANDIDATE",
+    "runtime_zip_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+    "scope": "local fixture, no model call",
+    "version": "0e000a446cdd9583cde2b76f2b8de82fb74a2e9985298e1392e4a380e70ba6da"
+  },
+  "file_sha256": "7259471d7006c174a4f3cd33af9c4bf87b9a9536f7870dad4a815044877d18e5",
+  "independent": "PASS",
+  "manifest_entries": 107,
+  "manifest_file_sha256": "1795e77540dc215450fc1e64f07693a6e7789da02f8e18bd289852b5be0944bc",
+  "package": "dist/awp-2.0-03aa0b31df67.zip",
+  "path": "dist/dev/package-core.log",
+  "scope": "exact tested implementation commit archive before evidence-only documentation update",
+  "sha256": "70b0120fd605979a651570bfbce0c72ea6de950b6cb7298f59922c545f3f473f",
+  "size": 1052904,
+  "skill": "INSTALLED",
+  "supplemental_checks": {
+    "dist/dev/audit-core.log": "fc053ce58e2354eb070bcd22940d41cd11d37f75f0d2cac73a953d651457be95",
+    "dist/dev/zip-only-blocked.log": "5f6bebdda349bd82604b6e3f424e70558ae63fa7e5f5a0bcef9c6697607b04d9"
+  },
+  "verified": {
+    "source": {
+      "calls": 1202,
+      "sha256": "a83913a8d4e38a168adee6f7e452ff2d786e0657fad9a519773e20083ffb553f",
+      "tests": 116
+    },
+    "zip": {
+      "calls": 1202,
+      "sha256": "c9fa8c6f8cafae847d07c6b71368f0df9fc21c860986cbb1757408d8b5013e6c",
+      "tests": 116
+    }
+  },
+  "walkthrough": "dist/dev/release-core-vWpZoU/awp-2.0/dist/demo/run-w6pec6af/result.json",
+  "walkthrough_sha256": "90b8d38641b9c1d4f1f54ad3a4294c40ab2fb2114388035eb5bb45465f3afd92",
+  "zipapp_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3"
+}
