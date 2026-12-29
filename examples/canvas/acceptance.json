@@ -1,0 +1,84 @@
+{
+  "schema": "awp-browser/1",
+  "entry": "index.html",
+  "journeys": [
+    {
+      "id": "readback",
+      "query": {},
+      "steps": [
+        {
+          "expect": "#status",
+          "equals": "尚未配置"
+        },
+        {
+          "expect": "#path",
+          "equals": "空白画布"
+        },
+        {
+          "click": "#configure"
+        },
+        {
+          "expect": "#status",
+          "equals": "已配置，尚未保存"
+        },
+        {
+          "click": "#save"
+        },
+        {
+          "expect": "#status",
+          "equals": "草稿已保存"
+        },
+        {
+          "click": "#open"
+        },
+        {
+          "expect": "#status",
+          "equals": "已读取 v1 · 登记 → 复核"
+        },
+        {
+          "reload": "page"
+        },
+        {
+          "expect": "#status",
+          "equals": "已读取 v1 · 登记 → 复核"
+        },
+        {
+          "reopen": "entry"
+        },
+        {
+          "expect": "#status",
+          "equals": "已读取 v1 · 登记 → 复核"
+        },
+        {
+          "expect": "#path",
+          "contains": "→"
+        },
+        {
+          "expect": "#path span:first-child",
+          "equals": "登记"
+        },
+        {
+          "expect": "#path span:last-child",
+          "equals": "复核"
+        }
+      ]
+    },
+    {
+      "id": "blank",
+      "query": {},
+      "steps": [
+        {
+          "expect": "#status",
+          "equals": "尚未配置"
+        },
+        {
+          "click": "#save"
+        },
+        {
+          "expect": "#status",
+          "equals": "请先添加流程"
+        }
+      ]
+    }
+  ]
+}

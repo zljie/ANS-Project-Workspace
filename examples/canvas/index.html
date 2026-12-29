@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>流程画布 · 本机示例</title>
+<style>
+  * { box-sizing:border-box }
+  body { margin:0; background:#f3f5f4; color:#162f32; font:16px/1.5 system-ui,sans-serif }
+  main { width:min(740px,100%); margin:6vh auto; padding:0 20px }
+  header { display:flex; align-items:center; justify-content:space-between }
+  h1 { margin:.45em 0; font-size:1.65rem }
+  small { font-size:.8rem; color:#405e61 }
+  section { display:grid; place-items:center; min-height:236px; border:1px solid #a8bbb6;
+    border-radius:12px; background:radial-gradient(#cdd9d6 1px,transparent 1px) 0 0/20px 20px,#fff }
+  #path { display:flex; align-items:center; gap:12px }
+  #path span { padding:12px 18px; border-radius:8px; border:1px solid #2f7773; background:#e4f4ee }
+  nav { display:flex; gap:8px; margin-top:18px; flex-wrap:wrap }
+  button { color:#173f3c; background:white; border:1px solid #91ada8; min-height:46px; padding:0 15px;
+    font:inherit; font-weight:550; border-radius:8px; cursor:pointer }
+  button:hover { border-color:#0c584d }
+  #save { background:#116458; color:white; border-color:#116458 }
+  :focus-visible { outline:3px solid #884c23; outline-offset:3px }
+  footer { margin:24px 0; border-top:1px solid #c5d4d1; padding-top:12px }
+</style>
+<main>
+  <header><h1>流程画布</h1><small>本地草稿 · 离线示例</small></header>
+  <section aria-label="当前配置"><div id="path">空白画布</div></section>
+  <nav aria-label="配置操作">
+    <button id="configure">添加流程</button><button id="save">保存</button><button id="open">重新读取</button>
+  </nav>
+  <p id="status" role="status">尚未配置</p>
+  <footer><small>添加「登记 → 复核」，保存后重新读取。草稿仅保存在当前浏览器内。</small></footer>
+</main>
+<script src="flow.js"></script>
+<script src="app.js"></script>
+</html>

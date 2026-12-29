@@ -10,6 +10,8 @@ import re
 import stat
 import sys
 import tempfile
+import time
+from contextvars import ContextVar
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -26,6 +28,31 @@ def require(condition, message):
 
 def now():
     return datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
+
+
+_end = ContextVar("awp_execution_deadline", default=None)
+
+
+@contextmanager
+def timebox(until):
+    """Clamp cooperative subprocess starts to both a wall clock and elapsed time budget."""
+    wall = datetime.fromisoformat(until.replace("Z", "+00:00"))
+    duration = (wall - datetime.now(timezone.utc)).total_seconds()
+    marker = _end.set((wall, time.monotonic() + duration))
+    try:
+        yield
+    finally:
+        _end.reset(marker)
+
+
+def timeout(maximum):
+    end = _end.get()
+    if end is None:
+        return maximum
+    wall, elapsed = end
+    seconds = min(maximum, elapsed - time.monotonic(), (wall - datetime.now(timezone.utc)).total_seconds())
+    require(seconds > 0, "execution lease or time budget exhausted")
+    return seconds
 
 
 def encode(data):

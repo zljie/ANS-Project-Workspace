@@ -1,0 +1,30 @@
+{
+  "schema": "awp-browser/1",
+  "entry": "index.html",
+  "journeys": [
+    {
+      "id": "configure",
+      "query": {},
+      "steps": [
+        {
+          "expect": "#status",
+          "equals": "尚未配置"
+        },
+        {
+          "click": "#configure"
+        },
+        {
+          "expect": "#status",
+          "equals": "已配置，尚未保存"
+        },
+        {
+          "click": "#save"
+        },
+        {
+          "expect": "#status",
+          "equals": "草稿已保存"
+        }
+      ]
+    }
+  ]
+}

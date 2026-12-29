@@ -153,6 +153,7 @@ def resume(ws, state, key):
     event = item.get("event", {})
     ctx = current(state, task)
     return dict(project=state["project"], task=task, story=story, goal=goal, context=ctx,
+                alignment=state.get("alignment"), loop=state.get("loop"),
                 candidate=state["candidate"], owner=event.get("actor") if item.get("holds") else None,
                 session=event.get("session"), quality=[row for row in state.get("quality", {}).get("criteria", [])
                     if row["goal"] == goal["id"] and row["gsc"] in
@@ -173,6 +174,9 @@ def work(ws, args):
     require(not state["errors"], "repair project integrity first: " + " | ".join(state["errors"]))
     goal, story, task = by_task(state["records"], args.task)
     key, action = args.task, args.action
+    if action != "release" and state.get("loop"):
+        from .loop import inactive
+        require(inactive(state["loop"]), "active loop owns coordination, inspect loop status")
     actor, session = token(args.actor, "actor"), token(args.session, "session")
     latest = {k: v["event"] for k, v in state["coordination"].items()}
     last = latest.get(key, {})

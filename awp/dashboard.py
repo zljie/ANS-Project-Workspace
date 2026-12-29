@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 
-def board(state):
+def board(state, engineering=False):
     from .quality import projection
 
     gates = state.get("quality") or projection(state, "UNVERIFIED", "1.0 requires an explicit migration")
@@ -23,10 +23,16 @@ def board(state):
             "drift": health.get("drift", False), "source": state["sources"][key],
             "fixture": state["results"][key],
         })
+    technical = gates["qualified"] and not pending and state["ready"]
+    delivery = state.get("delivery")
+    use_delivery = delivery is not None and not engineering
     return {
+        "scope": "integration candidate" if use_delivery else "engineering only",
+        "engineering_qualified": technical,
+        "alignment": state.get("alignment"), "loop": state.get("loop"), "delivery": delivery,
         "project": state["project"], "baseline": state["baseline"], "commits": state["candidate"]["commits"],
         "generated_at": state["generated_at"], "prerequisites": state["ready"],
-        "qualified": gates["qualified"] and not pending and state["ready"], "pending": pending,
+        "qualified": technical and (not use_delivery or delivery["qualified"]), "pending": pending,
         "goals": [{"id": key, "title": item["title"], "source": state["sources"][key],
                    "verified": sum(x["verified"] for x in gates["criteria"] if x["goal"] == key),
                    "total": len(item["criteria"])} for key, item in state["records"]["goal"].items()],
@@ -40,11 +46,15 @@ def render(data):
     q, facts = data["quality"], data["facts"]
     lines = [
         f"{data['project']['name']}  {q['verified']}/{q['total']} conditions verified  "
-        + ("ENGINEERING READY" if data["qualified"] else "REVIEW REQUIRED"),
+        + (("INTEGRATION CANDIDATE" if data["scope"] == "integration candidate" else "ENGINEERING READY")
+           if data["qualified"] else "REVIEW REQUIRED"),
         "Baseline " + data["baseline"],
         "  ".join(f"{repo}@{rev}" for repo, rev in data["commits"].items()),
         "  ".join(f"{key}={result}" for key, result in q["checks"].items()),
     ]
+    if data["delivery"]:
+        lines.append("Gate " + data["scope"] + "  |  " + data["delivery"]["status"]
+                     + "  |  loop " + data["loop"]["phase"])
     if q["receipt"]:
         lines.append("Quality receipt " + q["receipt"]["id"])
     lines += [f"{row['id']}  {row['title']}  {row['verified']}/{row['total']}" for row in data["goals"]]

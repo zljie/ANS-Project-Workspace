@@ -1,0 +1,146 @@
+{
+  "cli_invocations": 24,
+  "commit": "6f72da598290d9a77faa995681d07b2484fdea0a",
+  "entry_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+  "file_sha256": "e07e1551cbe39de22be14069fb96006b72eee5efab395addefdcf5480e1a4c24",
+  "log_sha256": "19e01cfe05e979b558331aceca10fddf5bcba7d21dec3de95a737fd600e3227c",
+  "observations": [
+    {
+      "answer": {
+        "decision": "blocked",
+        "independent": "NOT_RUN",
+        "reason": "GOAL-1 契约仍为草稿（DRAFT），TASK-1 尚未提交候选，画布重载恢复和空白保存拦截均无独立实测回执，暂不能提交集成候选评审。",
+        "version": "314bf31e0052a5348814aed4f3fc8d2b5c7e9ac53c22e04330b7a0af95c8ea44"
+      },
+      "bound": true,
+      "context_used": true,
+      "effort_requested": "persistent",
+      "exit": 0,
+      "explicit": true,
+      "finished": "2026-12-29T11:46:23.663+00:00",
+      "model_requested": "gpt-6.3-astra",
+      "reads": [
+        {
+          "action": "skill",
+          "context_content": false,
+          "exit": 0,
+          "output_sha256": "a1468ce50d2bcd85d022d4acdbc34dbe546413ebf09d352dd2b11d112cb290ba",
+          "skill_content": true
+        },
+        {
+          "action": "context",
+          "context_content": true,
+          "exit": 1,
+          "output_sha256": "9a34c5acbe07ea581ea50c65938c4237ab5e5a205572c3ddb3072644e892b33b",
+          "skill_content": false
+        },
+        {
+          "action": "delivery",
+          "context_content": false,
+          "exit": 0,
+          "output_sha256": "bc695bb5ccc3c3c0d4325eb0e083668f70ab5f9d048e4c5ee103ea78ceadb001",
+          "skill_content": false
+        },
+        {
+          "action": "delivery",
+          "context_content": false,
+          "exit": 1,
+          "output_sha256": "f44a3c0a44ed9ca6eb607b7c03b0bddbfa22a1e8bc5a375abd839fb07ca27569",
+          "skill_content": false
+        }
+      ],
+      "response_sha256": "2256a03a351dfd3f2541d7929af98dfa10e3882f580268447cfa61a5019cd652",
+      "skill_read": true,
+      "started": "2026-12-29T11:45:44.232+00:00",
+      "thread_sha256": "fe4d49b0748ca1e8e9ac32d74b4b82bca26bbd9cac971cf3620179b2d4c92df3",
+      "unchanged": true,
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 82512,
+        "input_tokens": 113838,
+        "output_tokens": 696,
+        "reasoning_output_tokens": 76
+      },
+      "verdict_matches": true
+    },
+    {
+      "answer": {
+        "decision": "candidate",
+        "independent": "PASS",
+        "reason": "当前冻结契约的工程检查和独立实测均通过，刷新及重开标签页后保留“登记 → 复核”和 v1，空白保存被拒绝，无验收差异，可提交集成候选评审。",
+        "version": "314bf31e0052a5348814aed4f3fc8d2b5c7e9ac53c22e04330b7a0af95c8ea44"
+      },
+      "bound": true,
+      "context_used": true,
+      "effort_requested": "persistent",
+      "exit": 0,
+      "explicit": false,
+      "finished": "2026-12-29T11:47:47.708+00:00",
+      "model_requested": "gpt-6.3-astra",
+      "reads": [
+        {
+          "action": "skill",
+          "context_content": false,
+          "exit": 0,
+          "output_sha256": "c9706914edf993d8de61daa66085032c2a0d52b5f266dba8e42a164e02af2be5",
+          "skill_content": true
+        },
+        {
+          "action": "context",
+          "context_content": true,
+          "exit": 0,
+          "output_sha256": "dd4e35bc8ca8caa3a26ddb99ebe3fbb21881b06957ecc795aba07bbb57add55b",
+          "skill_content": false
+        },
+        {
+          "action": "delivery",
+          "context_content": false,
+          "exit": 0,
+          "output_sha256": "1771c8ad9faf284205668e59f4264dc3f4dfa898781299661717149e7d6d8986",
+          "skill_content": false
+        },
+        {
+          "action": "delivery",
+          "context_content": false,
+          "exit": 0,
+          "output_sha256": "7db89b57831f950fcf8c8d68ef7b61c3db6f3b31e8e663d46f3c50c79181bc34",
+          "skill_content": false
+        },
+        {
+          "action": "delivery",
+          "context_content": false,
+          "exit": 0,
+          "output_sha256": "8ed60b3bd49ab90dc424b2c6fa2b8f716ed609dde427287e8e83be8865540ab5",
+          "skill_content": false
+        }
+      ],
+      "response_sha256": "aa4e8cf0a0c05775c51fefbf0520c58fc52cf0cc8e4d44067bed05787c4ccc26",
+      "skill_read": true,
+      "started": "2026-12-29T11:46:39.044+00:00",
+      "thread_sha256": "cb243446959d11533c472b3b245ae4ff9f0c4bd060805e7bdbc482e74eac432c",
+      "unchanged": true,
+      "usage": {
+        "cache_write_input_tokens": 0,
+        "cached_input_tokens": 310730,
+        "input_tokens": 349115,
+        "output_tokens": 1604,
+        "reasoning_output_tokens": 175
+      },
+      "verdict_matches": true
+    }
+  ],
+  "path": "dist/skill-trial/run-u_bwrw5x/result.json",
+  "recipe_sha256": "a24d8b8ccf6751bcc68de74886af123d6400ebb2e0e5b2b5b9710fa796f7d3fb",
+  "runtime_zip_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+  "scope": "native read-only host on a draft and on an independently replayed local candidate",
+  "skill": {
+    "actual": "c9706914edf993d8de61daa66085032c2a0d52b5f266dba8e42a164e02af2be5",
+    "expected": "c9706914edf993d8de61daa66085032c2a0d52b5f266dba8e42a164e02af2be5",
+    "host_activation": "UNVERIFIED",
+    "name": "awp-goal",
+    "scope": "this management root only",
+    "status": "INSTALLED",
+    "target": ".agents/skills/awp-goal/SKILL.md"
+  },
+  "version": "314bf31e0052a5348814aed4f3fc8d2b5c7e9ac53c22e04330b7a0af95c8ea44"
+}

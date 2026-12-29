@@ -30,9 +30,12 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def checkout(commit, root):
+def checkout(commit, root, *, documentation=False):
     # No worktree registration, checkout hooks, mutable untracked inputs or changes to the source repository.
-    snapshot = git("archive", "--format=tar", commit, "ans-workspace", "awp", "tests", "tools", "examples")
+    paths = ["ans-workspace", "awp", "tests", "tools", "examples", "skills"]
+    if documentation:
+        paths.extend(["README.md", "AGENTS.md", ".gitignore", "docs"])
+    snapshot = git("archive", "--format=tar", commit, *paths)
     with tarfile.open(fileobj=io.BytesIO(snapshot)) as archive:
         for member in archive:
             if member.isdir():
@@ -60,6 +63,60 @@ def run(command, base, env, report, output):
         {"argv": ["<validation-python>", *command[1:]], "log": output.name, "exit": proc.returncode}
     )
     return proc.returncode
+
+
+def relay_summary(out):
+    """Count distinct delivery verdicts, never repeated reads or an Agent's assessment."""
+    root = out / "relay"
+    log = root / "observations.jsonl"
+    rows = [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
+    entries = [row["observed"] for row in rows]
+    receipts, images, errors = set(), set(), []
+    for item in root.glob("*/Evidence/independent/*.json"):
+        receipt = json.loads(item.read_text())
+        raw_dir = item.parent.parent / "raw"
+        original = raw_dir / (receipt["raw"] + ".json")
+        if sha(item) != item.stem or not original.exists() or sha(original) != receipt["raw"]:
+            errors.append(item.stem)
+            continue
+        data = json.loads(original.read_text())
+        if any(data[k] != receipt[k] for k in ("project", "version", "event", "process", "quality", "baseline")):
+            errors.append(item.stem)
+        for browser in data["browser"].values():
+            for obs in browser["observations"]:
+                for instant in ("before", "after"):
+                    if instant in obs:
+                        key = obs[instant]["hash"]
+                        image = raw_dir / (key + ".png")
+                        if not image.exists() or sha(image) != key:
+                            errors.append(key)
+                        images.add(key)
+        receipts.add(item.stem)
+    accepted, rejected = set(), set()
+    for row in entries:
+        ref = row.get("evidence")
+        if row.get("qualified"):
+            cases = row.get("cases", [])
+            if (ref not in receipts or not cases or row.get("independent") != "PASS"
+                    or row.get("engineering") != "PASS" or row.get("owner_acceptance") != "NOT_RUN"
+                    or any(c["result"] != "PASS" or c["evidence"] != ref for c in cases)
+                    or len({c["observation"] for c in cases}) != len(cases)):
+                errors.append(ref or "missing receipt")
+            accepted.add(ref)
+        if row.get("independent") == "FAIL" and row.get("engineering") == "PASS" and row.get("differences"):
+            if ref not in receipts:
+                errors.append(ref or "untraceable mismatch")
+            rejected.add(ref)
+    phases = sorted({row["phase"] for row in entries if row.get("phase")})
+    routes = sorted({row["route"] for row in entries if row.get("route")})
+    duplicates = {row["receipt"] for row in entries if row.get("duplicate") and row.get("receipt")}
+    complete = (accepted and rejected and not accepted.intersection(rejected) and images and duplicates
+                and {"CANDIDATE", "REPAIR", "WAITING", "STOPPED", "VERIFYING", "BLOCKED"} <= set(phases)
+                and {"READ_ONLY", "BLOCKED", "READ_DELIVERY"} <= set(routes) and not errors)
+    return dict(observations=len(entries), independent_receipts=len(receipts), screenshots=len(images),
+                candidate_receipts=sorted(accepted), technical_pass_independent_fail=sorted(rejected),
+                duplicate_receipts=len(duplicates), phases=phases, skill_routes=routes, errors=errors,
+                complete=bool(complete))
 
 
 def main():
@@ -137,9 +194,10 @@ def main():
                                                   for entry in row["browser"].values()
                                                   if entry.get("version")})
             report["screenshots"] = len(list((out / "quality/raw").glob("*.png")))
+            report["relay"] = relay_summary(out)
             if code:
                 report["result"] = "FAIL"
-            elif (not rows or not report["tests"] or report["skipped"] or report["unexpected_exits"]
+            elif (not report["relay"]["complete"] or not rows or not report["tests"] or report["skipped"] or report["unexpected_exits"]
                   or not report["browser_versions"] or not report["quality_passes"] or not report["screenshots"]):
                 report["result"] = "BLOCKED"
             else:

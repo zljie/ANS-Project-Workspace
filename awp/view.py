@@ -147,7 +147,7 @@ def inspect(ws):
         ],
     }
     quality = None
-    if ws.data["awp_version"] == "1.5":
+    if ws.data["awp_version"] in ("1.5", "2.0"):
         try:
             policy = ws.module("control", "quality.json")
             if policy.exists():
@@ -155,6 +155,23 @@ def inspect(ws):
                 context["quality"] = quality
         except Problem as exc:
             errors.append(f"quality: {exc}")
+    if ws.data["awp_version"] == "2.0":
+        context["risks"] = rows["risk"]
+        charter = ws.module("control", "charter.md")
+        for name, path in (("charter", charter), ("guide", safe(ws.root, "AGENTS.md")),
+                           ("project_guide", safe(ws.root, "PROJECT.md"))):
+            context[name] = sha(read_bytes(path)) if path.is_file() else None
+    base_context = digest(context)
+    alignment = None
+    if ws.data["awp_version"] == "2.0":
+        from .alignment import observe
+        try:
+            alignment = observe(ws, base_context, repos)
+            if alignment["version"]:
+                context["alignment"] = {k: alignment[k] for k in ("version", "status", "authority")}
+        except Problem as exc:
+            errors.append(f"alignment: {exc}")
+            alignment = {"status": "INVALID", "version": None}
     baseline = {
         "commits": {key: repo["commit"] for key, repo in repos.items()},
         "context": digest(context),
@@ -162,6 +179,8 @@ def inspect(ws):
     }
     return {
         "project": ws.project,
+        "base_context": base_context,
+        "alignment": alignment,
         "quality_contract": quality,
         "repositories": repos,
         "environments": ws.envs,
@@ -250,12 +269,12 @@ def project_view(ws):
     from .coordination import project
     state["coordination"] = {}
     try:
-        if ws.data["awp_version"] == "1.5":
+        if ws.data["awp_version"] in ("1.5", "2.0"):
             state["coordination"] = project(ws, state)
     except Problem as exc:
         state["errors"].append(f"handoff: {exc}")
         state["ready"] = False
-    if ws.data["awp_version"] == "1.5":
+    if ws.data["awp_version"] in ("1.5", "2.0"):
         from .quality import evaluate, projection
         try:
             state["quality"] = evaluate(ws, state)
@@ -263,6 +282,21 @@ def project_view(ws):
             state["errors"].append(f"quality: {exc}")
             state["ready"] = False
             state["quality"] = projection(state, "BLOCKED", str(exc))
+    if state["alignment"] is not None:
+        from .loop import project as loop_project
+        from .delivery import report
+        from .alignment import references
+        try:
+            state["loop"] = loop_project(ws, state)
+            aligned = state["alignment"]
+            if aligned.get("impact", {}).get("tasks"):
+                aligned["impact"]["evidence"] = references(state)
+            state["delivery"] = report(ws, state)
+        except Problem as exc:
+            state["errors"].append(f"relay: {exc}")
+            state["loop"] = {"phase": "INVALID"}
+            state["delivery"] = {"qualified": False, "status": "INVALID", "reason": str(exc)}
+            state["ready"] = False
     return state
 
 
@@ -335,4 +369,7 @@ def render(data):
     if "quality" in data:
         q = data["quality"]
         lines.append(f"Engineering conditions {q['verified']}/{q['total']}  {q['status']}  (see board)")
+    if data.get("alignment"):
+        lines.append("Delivery " + data["delivery"]["status"] + "  |  alignment " +
+                     data["alignment"]["status"] + "  |  loop " + data["loop"]["phase"])
     return "\n".join(lines)

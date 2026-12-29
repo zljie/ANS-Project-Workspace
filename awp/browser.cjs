@@ -32,7 +32,8 @@ async function observe(page, step) {
   const value = step.attribute ? await el.getAttribute(step.attribute) : (await el.innerText()).trim();
   if (typeof value !== 'string' ||
       (step.contains !== undefined ? !value.includes(step.contains) : value !== step.equals))
-    fail('assertion mismatch');
+    throw Object.assign(new Error('assertion mismatch'), {observed: typeof value === 'string' ?
+      value.slice(0,120) : '[missing]'});
   const visible = await el.evaluate(e=>{
     const r=e.getBoundingClientRect(), style=getComputedStyle(e);
     const x=Math.max(0,r.x)+Math.min(innerWidth-Math.max(0,r.x),r.width)/2;
@@ -42,35 +43,41 @@ async function observe(page, step) {
       e.contains(document.elementFromPoint(x,y));
   });
   if (!visible && !step.attribute) fail('asserted text hidden or occluded');
-  return {hash:hash(value), visible};
+  const text = plan.observe && !step.attribute && value.length <= 300 ? value : undefined;
+  return {hash:hash(value), visible, text};
 }
 async function replay(browser, flow, viewport, mobile) {
   const context = await browser.newContext({
     viewport, hasTouch:mobile, deviceScaleFactor:1, offline:true, serviceWorkers:'block',
     locale:'zh-CN', timezoneId:'UTC', reducedMotion:'reduce', acceptDownloads:false
   });
-  const page = await context.newPage();
+  let page;
   const prefix = String(result.observations.length);
   const row = {id:flow.id, ...viewport, actions:0, assertions:[], complete:false};
   result.observations.push(row);
-  page.setDefaultTimeout(2800);
   let index = -1;
-  const bad = reason => result.errors.push({id:flow.id,index,reason});
+  const bad = (reason,observed) => result.errors.push({id:flow.id,index,reason,...viewport,observed});
   try {
     await context.route('**/*', route=>{
       if (local(route.request().url())) return route.continue();
       bad('non-local request'); return route.abort();
     });
-    page.on('console', m=>{if(m.type()==='error')bad('console error')});
-    page.on('pageerror', ()=>bad('page error'));
-    page.on('request', r=>{if(!local(r.url()))bad('unexpected request')});
-    page.on('popup', popup=>{bad('popup'); popup.close().catch(()=>{})});
-    page.on('download', ()=>bad('download'));
-    page.on('websocket', ()=>bad('websocket'));
-    page.on('dialog', d=>{bad('unexpected dialog');d.dismiss().catch(()=>{})});
     const url = pathToFileURL(resolve('code',plan.entry));
     url.search = new URLSearchParams(flow.query).toString();
-    await page.goto(url.href,{waitUntil:'load'});
+    async function openEntry() {
+      const tab = await context.newPage();
+      tab.setDefaultTimeout(2800);
+      tab.on('console', m=>{if(m.type()==='error')bad('console error')});
+      tab.on('pageerror', ()=>bad('page error'));
+      tab.on('request', r=>{if(!local(r.url()))bad('unexpected request')});
+      tab.on('popup', popup=>{bad('popup'); popup.close().catch(()=>{})});
+      tab.on('download', ()=>bad('download'));
+      tab.on('websocket', ()=>bad('websocket'));
+      tab.on('dialog', d=>{bad('unexpected dialog');d.dismiss().catch(()=>{})});
+      await tab.goto(url.href,{waitUntil:'load'});
+      return tab;
+    }
+    page = await openEntry();
     row.before = await capture(page,prefix+'-before');
     const originals = new Map();
     for (const step of flow.steps) {
@@ -91,6 +98,12 @@ async function replay(browser, flow, viewport, mobile) {
         row.assertions.push({index, ...observation});
       } else {
         if (step.key) await page.keyboard.press(step.key);
+        if (step.reload) await page.reload({waitUntil:'load'});
+        if (step.reopen) {
+          // Same browser profile, new top-level browsing context. Tab-only storage must disappear.
+          await page.close();
+          page = await openEntry();
+        }
         if (step.click) {
           const btn = page.locator('css=' + step.click);
           if (mobile) {
@@ -109,7 +122,7 @@ async function replay(browser, flow, viewport, mobile) {
   } catch (e) {
     const safe = ['no rendered change','assertion mismatch','touch target below 40px',
       'empty or horizontally overflowing view','navigation outside checkout','asserted text hidden or occluded'];
-    bad(safe.includes(e.message) ? e.message : 'browser action failed or timed out');
+    bad(safe.includes(e.message) ? e.message : 'browser action failed or timed out',e.observed);
   } finally { await context.close(); }
 }
 (async()=>{

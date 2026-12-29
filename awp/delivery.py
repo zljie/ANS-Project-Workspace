@@ -1,0 +1,305 @@
+"""Fresh business journeys and a read-only delivery projection, separate from technical assurance."""
+from __future__ import annotations
+
+import hmac
+import json
+import os
+import subprocess
+import tempfile
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from types import SimpleNamespace
+
+from . import alignment, evidence, quality, relay, web
+from .coordination import instant
+from .git import blob, environment, snapshot
+from .storage import (Problem, decode, digest, encode, load, now, read_bytes, require, safe, sha, timeout, write)
+from .verify import checkout
+
+
+def dispatch_json(ws, state, repo, case, until):
+    """Every action starts a fresh local program. Only its isolated data directory survives."""
+    root = ws.location(ws.repos[repo])
+    commit = state["candidate"]["commits"][repo]
+    with tempfile.TemporaryDirectory(prefix="awp-journey-") as name:
+        temp = Path(name).resolve()
+        code, data = temp / "code", temp / "state"
+        checkout(root, commit, code)
+        data.mkdir()
+        entry = safe(code, case["entry"])
+        require(entry.is_file(), "JSON fixture entry missing")
+        command = ["python3", "-I", "-B"] if case["driver"] == "python-json" else ["node"]
+        env = dict(environment(), HOME=str(temp), TMPDIR=str(temp), PYTHONNOUSERSITE="1", PYTHONUTF8="1")
+        observations = []
+        for step in case["steps"]:
+            remaining = (instant(until) - datetime.now(timezone.utc)).total_seconds()
+            require(remaining > 0, "test time budget exhausted")
+            proc = subprocess.run([*command, str(entry)], cwd=data, env=env, input=encode(step["send"]),
+                                  timeout=timeout(min(10, remaining)), capture_output=True, check=False)
+            require(len(proc.stdout) <= 4096 and len(proc.stderr) <= 4096
+                    and not evidence.SECRET.search((proc.stdout + proc.stderr).decode(errors="replace")),
+                    "sensitive or oversized fixture output")
+            result = decode(proc.stdout, "JSON fixture response") if proc.returncode == 0 else None
+            observations.append(dict(send=digest(step["send"]), exit=proc.returncode, actual=result,
+                                     stderr=sha(proc.stderr)))
+            if proc.returncode or result != step["expect"]:
+                break
+        after = snapshot(code)
+        require(after["commit"] == commit and not after["dirty"] and not after["unchecked_paths"],
+                "fixture modified its checkout")
+        return dict(driver=case["driver"], entry=sha(read_bytes(entry)), observations=observations)
+
+
+def run(ws, state, body, event, flow, args):
+    """A new assurance and a *different* application replay, outside the management lock."""
+    v = flow["verification"]
+    started = time.monotonic()
+    options = SimpleNamespace(playwright=args.playwright, browser_cache=args.browser_cache,
+                              runner=None, expected_baseline=state["baseline"], until=v["until"])
+    result = quality.assure(ws.root, options)
+    options.observations = True
+    images, browser, commands = {}, {}, {}
+    for case in body["intent"]["cases"]:
+        require(instant(now()) < instant(v["until"]), "test lease expired")
+        repo = state["records"]["task"][case["task"]]["repo"]
+        if case["driver"] == "browser":
+            if repo not in browser:
+                observed, files = web.run(ws, state, repo, case["entry"], options)
+                browser[repo] = observed
+                images.update(files)
+        else:
+            commands[case["id"]] = dispatch_json(ws, state, repo, case, v["until"])
+    return dict(images=images, payload=dict(
+        schema="awp-observations/1", event=digest(event), version=event["version"], baseline=state["baseline"],
+        project=ws.project["id"], process=sha(os.urandom(32)), quality=result["receipt"]["id"],
+        review_packet=v["review"], browser=browser, commands=commands, duration_ms=round(1000 * (time.monotonic() - started)),
+    ))
+
+
+def browser_result(ws, state, repo, case, raw):
+    observed = raw["browser"][repo]
+    journey = case["journey"]
+    errors = [x for x in observed["errors"] if x.get("id") in (None, journey)]
+    if errors:
+        reason = ", ".join(f"{x.get('width', '?')}×{x.get('height', '?')} step {x.get('index', '?')} "
+                           f"{x['reason']} {x.get('observed', '')}".strip() for x in errors)
+        return "FAIL", reason, "replay " + case["entry"] + " / " + journey
+    if journey not in web.audit(ws, state, repo, case["entry"], observed, only=journey):
+        return "UNVERIFIED", "missing or stale browser observations", "repeat both viewports"
+    summaries = []
+    for item in observed["observations"]:
+        if item["id"] == journey:
+            values = [a.get("text", "sha256=" + a["hash"][:12]) for a in item["assertions"]]
+            summaries.append(f"{item['width']}×{item['height']} · " + " / ".join(values))
+    return "PASS", " | ".join(summaries), ""
+
+
+def json_result(ws, state, repo, case, raw):
+    data = raw["commands"][case["id"]]
+    source = ws.location(ws.repos[repo])
+    ref = state["candidate"]["commits"][repo]
+    require(data["driver"] == case["driver"] and data["entry"] == sha(blob(source, ref, case["entry"])),
+            "independent program changed")
+    def compact(item):
+        return json.dumps(item, ensure_ascii=False, sort_keys=True)[:360]
+    rows = data["observations"]
+    for i, (step, row) in enumerate(zip(case["steps"], rows), 1):
+        require(digest(step["send"]) == row["send"], "case inputs do not match")
+        if row["exit"] != 0 or row["actual"] != step["expect"]:
+            return "FAIL", f"step {i}, exit {row['exit']}, {compact(row['actual'])}", "expected " + compact(step["expect"])
+    require(len(rows) == len(case["steps"]), "missing independent steps")
+    return "PASS", compact([r["actual"] for r in rows]), ""
+
+
+def observations(ws, state, body, raw, ref):
+    rows = []
+    for case in body["intent"]["cases"]:
+        repo = state["records"]["task"][case["task"]]["repo"]
+        check = browser_result if case["driver"] == "browser" else json_result
+        result, actual, difference = check(ws, state, repo, case, raw)
+        if case["driver"] == "browser":
+            observation = [{k: v for k, v in r.items() if k != "id"}
+                           for r in raw["browser"][repo]["observations"] if r["id"] == case["journey"]]
+        else:
+            observation = raw["commands"][case["id"]]
+        # Distinguish separate journeys in one envelope. A new case label isn't independent evidence.
+        fingerprint = digest([raw["process"], repo, observation])
+        if result == "PASS":
+            require(not any(x["observation"] == fingerprint for x in rows), "duplicate independent observation")
+        rows.append(dict(case=case["id"], task=case["task"], ac=case["ac"], driver=case["driver"], given=case["given"],
+                         observation=fingerprint,
+                         action=case["when"], expected=case["then"], actual=actual[:1200],
+                         difference=difference, result=result, evidence=ref))
+    return rows
+
+
+def verdict(rows):
+    outcomes = {row["result"] for row in rows}
+    if outcomes == {"PASS"}:
+        return "PASS"
+    return "FAIL" if "FAIL" in outcomes else "UNVERIFIED"
+
+
+def feedback(state, rows, ref):
+    details = [{k: row[k] for k in ("case", "expected", "actual", "difference", "evidence")}
+               for row in rows if row["result"] != "PASS"]
+    q = state["quality"]
+    if not q["qualified"]:
+        reasons = q["reasons"] + [r for x in q["criteria"] for r in x["reasons"]]
+        details.append(dict(case="engineering", expected="all technical checks PASS",
+                            actual=str(q["checks"]), difference=(" | ".join(reasons) or "inspect assure")[:1200],
+                            evidence=ref))
+    return details
+
+
+def finish(ws, state, body, flow, event, outcome):
+    flow["verification"] = None
+    current = state["quality"]["receipt"]
+    if "blocked" not in outcome and (not current or outcome["payload"]["quality"] != current["id"]):
+        outcome = {"blocked": "assurance was superseded before delivery"}
+    if "blocked" in outcome:
+        flow.update(phase="BLOCKED", repair=[], reason=outcome["blocked"],
+                    next_step="review host and inputs before replanning")
+        return
+    data = outcome["payload"]
+    for key, image in outcome["images"].items():
+        require(sha(image) == key, "independent screenshot mismatch")
+        ws.protect_raw(key + ".png")
+        write(ws.module("evidence", "raw/" + key + ".png"), image, reuse=True)
+    require(len(encode(data)) <= 4_000_000, "independent observation exceeds size limit")
+    ws.protect_raw(digest(data) + ".json")
+    raw = evidence.store(ws, "raw", data)
+    record = dict(schema="awp-independent/1", project=ws.project["id"], version=flow["version"],
+                  baseline=state["baseline"], event=digest(event), attempt=flow["attempts"],
+                  actor=event["actor"], session=event["session"], process=data["process"],
+                  quality=data["quality"], raw=raw, at=now())
+    record["proof"] = evidence.proof(ws, "independent:" + digest(record), create=True)
+    ref = evidence.store(ws, "independent", record)
+    require(ref not in flow["evidence"], "duplicate independent receipt")
+    rows = observations(ws, state, body, data, ref)
+    flow["evidence"].append(ref)
+    flow["repair"] = feedback(state, rows, ref)
+    if verdict(rows) == "PASS" and state["quality"]["qualified"]:
+        flow.update(phase="CANDIDATE", reason="current independent journeys and technical checks passed",
+                    next_step="review delivery differences and obtain any required Owner acceptance")
+    elif verdict(rows) == "UNVERIFIED":
+        flow.update(phase="BLOCKED", reason="independent evidence unavailable", next_step="inspect original files")
+    else:
+        affected = {x["task"] for x in rows if x["result"] != "PASS"}
+        if not state["quality"]["qualified"]:
+            # Technical regression can span repositories. Require a full resubmission.
+            affected.update(flow["submitted"])
+        else:
+            while True:
+                consumers = {s["task"] for s in body["intent"]["slices"] if affected.intersection(s["depends"])}
+                if consumers <= affected:
+                    break
+                affected.update(consumers)
+        retained = {k: v for k, v in flow["submitted"].items() if k not in affected}
+        flow.update(phase="REPAIR", submitted=retained, reason="failed checks",
+                    next_step="repair against the recorded expected result, resubmit, then retest")
+
+
+def read_current(ws, state, body, flow, ref):
+    receipt = evidence.read(ws, "independent", ref)
+    seal = evidence.proof(ws, "independent:" + digest({k: v for k, v in receipt.items() if k != "proof"}))
+    require(seal and hmac.compare_digest(seal, receipt["proof"]), "invalid independent proof")
+    require(receipt["version"] == flow["version"] and receipt["baseline"] == state["baseline"]
+            and receipt["actor"] in body["intent"]["actors"]["reviewers"]
+            and receipt["session"].casefold() in flow["sessions"]
+            and receipt["quality"] == state["quality"]["receipt"]["id"], "independent receipt no longer current")
+    raw = evidence.read(ws, "raw", receipt["raw"])
+    rows, _, _ = relay.ledger(ws, flow["version"])
+    matching = [row for row in rows if row["stage"] == "begin" and digest(row["request"]) == receipt["event"]]
+    require(len(matching) == 1, "missing independent verification reservation")
+    reservation = matching[0]["state"]
+    lease = reservation["verification"]
+    require(reservation["attempts"] == receipt["attempt"] and lease["review"] == raw["review_packet"]
+            and all(lease[k] == receipt[k] for k in ("actor", "session", "baseline"))
+            and any(row["stage"] == "finish" and row["request"] == matching[0]["request"]
+                    and row["receipt"]["evidence"] == ref
+                    and relay.timely(matching[0], row["receipt"]["received_at"]) for row in rows),
+            "independent check not bound to its reserved review and completion")
+    require(all(raw[k] == receipt[k] for k in ("event", "version", "baseline", "project", "process", "quality")),
+            "independent observations do not match their receipt")
+    return observations(ws, state, body, raw, ref)
+
+
+def report(ws, state):
+    aligned, flow = state["alignment"], state["loop"]
+    technical = state["quality"]
+    out = dict(status=aligned["status"], version=aligned["version"], qualified=False,
+               goal=aligned.get("goal"), trace=aligned.get("trace", []), phase=flow["phase"],
+               engineering=technical["status"], independent="NOT_RUN", cases=[], differences=[],
+               candidate=None, evidence=None, owner_acceptance=state["facts"]["business_acceptance"],
+               deployment=state["facts"]["deployed"], unit=state["facts"]["tested"],
+               review="NOT_RUN", scope="authorized local fixture only, no merge, deployment or Owner sign-off")
+    if aligned["status"] != "FROZEN":
+        out["impact"] = aligned.get("impact", {})
+        return out
+    out.update(status=flow["phase"], reason=flow["reason"], attention=flow["attention"])
+    if not flow["evidence"]:
+        return out
+    body, _, _, _ = alignment.current(ws)
+    ref = flow["evidence"][-1]
+    out["evidence"] = ref
+    if flow["attention"] or not technical["receipt"]:
+        out.update(status="STALE", independent="STALE",
+                   reason="review current inputs and refresh engineering evidence before replay")
+        return out
+    if not evidence.filename(ws, "independent", ref).is_file():
+        out.update(status="UNVERIFIED", independent="UNVERIFIED", reason="missing independent receipt")
+        return out
+    record = evidence.read(ws, "independent", ref)
+    if record["baseline"] != state["baseline"] or record["quality"] != technical["receipt"]["id"]:
+        out.update(status="STALE", independent="STALE",
+                   reason="independent receipt is for a different baseline or engineering check")
+        return out
+    if not evidence.filename(ws, "raw", record["raw"]).is_file():
+        out.update(status="UNVERIFIED", independent="UNVERIFIED", reason="missing original observations")
+        return out
+    rows = read_current(ws, state, body, flow, ref)
+    independent = verdict(rows)
+    out.update(cases=rows, differences=feedback(state, rows, ref), independent=independent,
+               quality_receipt=record["quality"], observation=record["raw"], reviewer=record["actor"],
+               sources={"receipt": str(evidence.filename(ws, "independent", ref).relative_to(ws.root)),
+                        "raw": str(evidence.filename(ws, "raw", record["raw"]).relative_to(ws.root))},
+               evidence_level="local process and isolated checkout, host identity is declared")
+    if (flow["phase"] == "CANDIDATE" and technical["qualified"] and independent == "PASS"
+            and state["ready"] and record["attempt"] == flow["attempts"]):
+        out.update(qualified=True, candidate=state["candidate"])
+    elif flow["phase"] == "CANDIDATE":
+        out.update(status="UNVERIFIED", reason="one or more fresh observations unavailable")
+    return out
+
+
+def render(report):
+    lines = [f"{report.get('goal') or '—'} · {report['status']}  " +
+             ("可评审集成候选" if report["qualified"] else "未放行"),
+             "契约  " + (report.get("version") or "—")]
+    if report.get("reason"):
+        lines.append("原因  " + report["reason"])
+    if report.get("attention"):
+        lines.append("需核对  " + " / ".join(report["attention"]))
+    if report.get("engineering"):
+        lines.append(f"单任务 {report['unit']}  工程 {report['engineering']}  独立端到端 {report['independent']}  "
+                     f"人工评审 {report['review']}  Owner 签收 {report['owner_acceptance']}  部署 {report['deployment']}")
+    for case in report.get("cases", []):
+        actual = case["actual"]
+        if case["driver"] == "browser":
+            # Keep raw DOM text in JSON. Present each viewport on its own line to the Owner.
+            actual = "\n        ".join(" ".join(item.split()) for item in actual.split(" | "))
+        lines.extend([f"{case['case']}  {case['task']} / {case['ac']}  [{case['result']}]",
+                      f"  操作  {case['given']} → {case['action']}", "  预期  " + case["expected"],
+                      "  实际  " + actual, "  差异  " + (case["difference"] or "无"),
+                      "  观察  " + case["observation"]])
+    for issue in report.get("differences", []):
+        if issue["case"] == "engineering":
+            lines.append(f"工程差异  {issue['actual']} · {issue['difference']}")
+    if report.get("candidate"):
+        for repo, commit in report["candidate"]["commits"].items():
+            lines.append(f"候选  {repo} @ {commit}")
+    for name in report.get("sources", {}).values():
+        lines.append("证据  " + name)
+    return "\n".join(lines)

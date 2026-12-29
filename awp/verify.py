@@ -101,6 +101,12 @@ def context(ws, temp, framework, candidate, goal, story, task, checkout_dir, sta
         "tests": [],
         "implementation": [],
     }
+    aligned = state.get("alignment")
+    if aligned and aligned["status"] == "FROZEN" and aligned["goal"] == goal["id"]:
+        data = read_bytes(safe(ws.root, aligned["contract"]))
+        require(sha(data) == aligned["version"], "delivery contract changed while preparing context")
+        write(directory / "delivery.json", data)
+        groups["requirements"].append("delivery.json")
     for name, source in project_sources(ws, instance, task):
         write(safe(directory, name), read_bytes(source))
         groups["architecture"].append(name)

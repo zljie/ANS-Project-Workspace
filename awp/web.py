@@ -13,7 +13,7 @@ from .evidence import SECRET
 from .git import blob, environment, git, snapshot
 from .storage import (
     clean_path, decode, encode, explicit, load, read_bytes, require, safe, sensitive,
-    sha, token, write,
+    sha, timeout, token, write,
 )
 from .verify import checkout
 
@@ -77,7 +77,11 @@ def parse(raw):
         for index, step in enumerate(steps):
             require(isinstance(step, dict) and all(isinstance(x, str) and 0 < len(x) <= 300
                     and "\x00" not in x for x in step.values()), "invalid browser step")
-            if set(step) in ({"key"}, {"click"}):
+            if set(step) in ({"key"}, {"click"}, {"reload"}, {"reopen"}):
+                if "reopen" in step:
+                    require(step["reopen"] == "entry", "only reopen the approved application entry")
+                if "reload" in step:
+                    require(step["reload"] == "page", "only reload the current page")
                 require(index > 0, "observe the initial state first")
                 if "key" in step:
                     require(re.fullmatch(
@@ -119,6 +123,7 @@ def run(ws, state, repo, recipe, args):
     source, commit = ws.location(ws.repos[repo]), state["candidate"]["commits"][repo]
     raw = blob(source, commit, recipe)
     plan = parse(raw)
+    plan["observe"] = bool(getattr(args, "observations", False))
     program = runner()
     cache = explicit(args.browser_cache or Path.home() / "Library/Caches/ms-playwright")
     require(cache.is_dir(), "supply the browser installation directory with --browser-cache")
@@ -130,12 +135,20 @@ def run(ws, state, repo, recipe, args):
         env = dict(environment(), HOME=str(temp), TMPDIR=str(temp), LANG="en_US.UTF-8",
                    PLAYWRIGHT_BROWSERS_PATH=str(cache))
         proc = subprocess.run(["node", "browser.cjs", str(package)], input=encode(plan), cwd=temp,
-                              env=env, capture_output=True, timeout=90, check=False)
+                              env=env, capture_output=True, timeout=timeout(90), check=False)
         require(proc.returncode == 0 and len(proc.stdout) <= 3_000_000,
                 "browser adapter unavailable or incomplete, check package and browser cache")
         result = decode(proc.stdout, "browser result")
+        for error in result["errors"]:
+            # Only the opt-in delivery replay needs display text for actionable failures.
+            if "observed" in error and (not getattr(args, "observations", False)
+                                         or SECRET.search(error["observed"])):
+                error.pop("observed")
         images = {}
         for item in result["observations"]:
+            for assertion in item["assertions"]:
+                if "text" in assertion and SECRET.search(assertion["text"]):
+                    assertion.pop("text")
             for phase in ("before", "after"):
                 if phase in item:
                     shot = item[phase]
@@ -150,18 +163,27 @@ def run(ws, state, repo, recipe, args):
 
 
 
-def audit(ws, state, repo, recipe, report):
+def audit(ws, state, repo, recipe, report, *, only=None):
     """Recheck the current recipe, assertions and PNG bytes. No browser is started on read."""
-    if not report or report.get("errors"):
+    if not report or (report.get("errors") and only is None):
         return set()
     source, commit = ws.location(ws.repos[repo]), state["candidate"]["commits"][repo]
     raw = blob(source, commit, recipe)
-    if report["recipe"] != sha(raw) or report["adapter"] != sha(runner()):
+    adapters = {sha(runner())}
+    if ws.data["awp_version"] == "1.5":
+        adapters.add("e859fc6de9369174c3b8c31bfaa97f77ca5ed2e9786f8f08bf29ce9f70001917")
+    if report["recipe"] != sha(raw) or report["adapter"] not in adapters:
         return set()
     flows = {f["id"]: f["steps"] for f in parse(raw)["journeys"]}
+    if only is not None:
+        if only not in flows or any(x.get("id") in (None, only) for x in report.get("errors", [])):
+            return set()
+        flows = {only: flows[only]}
     expected = {(key, w, h) for key in flows for w, h in SIZES}
     seen = set()
     for item in report["observations"]:
+        if only is not None and item["id"] != only:
+            continue
         ref = (item["id"], item["width"], item["height"])
         if not item["complete"] or ref not in expected or ref in seen:
             return set()
@@ -173,6 +195,8 @@ def audit(ws, state, repo, recipe, report):
         for check in item["assertions"]:
             step = steps[check["index"]]
             if "attribute" not in step and not check["visible"]:
+                return set()
+            if "text" in check and sha(check["text"].encode()) != check["hash"]:
                 return set()
             if "equals" in step and sha(step["equals"].encode()) != check["hash"]:
                 return set()

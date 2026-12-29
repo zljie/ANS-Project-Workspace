@@ -103,7 +103,7 @@ class Engineering(Scenario):
     def test_registered_role_or_plain_green_does_not_establish_execution(self):
         self.setup_fixture()
         self.verify("node")
-        untested = self.call("board", "--check", code=1)
+        untested = self.call("board", "--engineering", "--check", code=1)
         self.assertEqual(untested["facts"]["tested"], "PASS")
         self.assertEqual(untested["quality"]["verified"], 0)
         done = self.assure()
@@ -111,13 +111,13 @@ class Engineering(Scenario):
         self.assertEqual(done["checks"]["ui"], "NOT_APPLICABLE")
         self.assertEqual(done["checks"]["skill"], "PASS")
         before = tree(self.ws)
-        report = self.call("board", "--check")
+        report = self.call("board", "--engineering", "--check")
         self.assertTrue(report["qualified"])
         self.assertEqual(report["facts"]["business_acceptance"], "NOT_RUN")
         self.assertIn("1/1 conditions verified", self.call("board", as_json=False))
         self.assertEqual(tree(self.ws), before)
         self.verify("node")
-        self.assertFalse(self.call("board", "--check", code=1)["qualified"])
+        self.assertFalse(self.call("board", "--engineering", "--check", code=1)["qualified"])
 
     def test_python_method_actual_recheck_and_local_evidence(self):
         self.setup_fixture("python", role="developer_agent")
@@ -131,7 +131,7 @@ class Engineering(Scenario):
         self.assertIn("CURRENT VERIFY matches inputs", skill["output"])
         self.assertGreater(skill["replay"]["assertions"]["test_positive"], 0)
         (self.evidence / "raw" / (q["receipt"]["raw"] + ".json")).unlink()
-        self.assertEqual(self.call("board", "--check", code=1)["quality"]["status"], "UNVERIFIED")
+        self.assertEqual(self.call("board", "--engineering", "--check", code=1)["quality"]["status"], "UNVERIFIED")
         self.assertTrue(self.assure()["qualified"])
 
     @unittest.skipUnless(PW and CACHE, "provide explicit browser paths")
@@ -147,7 +147,7 @@ class Engineering(Scenario):
         shot = self.evidence / "raw" / (flows[-1]["after"]["hash"] + ".png")
         self.assertTrue(shot.read_bytes().startswith(b"\x89PNG"))
         shot.unlink()
-        partial = self.call("board", "--check", code=1)["quality"]
+        partial = self.call("board", "--engineering", "--check", code=1)["quality"]
         self.assertEqual(partial["verified"], 0)
         self.assertEqual(partial["checks"]["skill"], "BLOCKED")
         self.assertNotIn("frontend-engineering", partial["methods"]["TASK-1"]["assets"])
@@ -182,13 +182,13 @@ class Engineering(Scenario):
         task = read(self.task)
         task["blockers"] = ["external dependency"]
         write(self.task, task)
-        self.assertEqual(self.call("board", "--check", code=1)["quality"]["verified"], 0)
+        self.assertEqual(self.call("board", "--engineering", "--check", code=1)["quality"]["verified"], 0)
         task["blockers"] = []
         write(self.task, task)
-        self.assertTrue(self.call("board", "--check")["qualified"])
+        self.assertTrue(self.call("board", "--engineering", "--check")["qualified"])
         with self.test_file.open("a") as f:
             f.write("test('must reject unexpected result',()=>assert.equal(add(1,2),4));\n")
-        self.assertEqual(self.call("board", "--check", code=1)["quality"]["verified"], 0)
+        self.assertEqual(self.call("board", "--engineering", "--check", code=1)["quality"]["verified"], 0)
         self.commit(self.code)
         self.assertEqual(self.call("board")["quality"]["status"], "STALE")
         result = self.assure(code=1)
@@ -222,7 +222,7 @@ class Engineering(Scenario):
         data = read(receipt)
         data["baseline"] = "0" * 64
         write(receipt, data)
-        self.assertIn("chain", " ".join(self.call("board", "--check", code=1)["errors"]))
+        self.assertIn("chain", " ".join(self.call("board", "--engineering", "--check", code=1)["errors"]))
         self.assertIn("chain", self.assure(code=1)["error"])
 
     def test_implicit_web_no_plan_no_browser_and_no_script_execution(self):
@@ -298,7 +298,7 @@ class Engineering(Scenario):
         self.call("work", "resume", "TASK-1", *actor, "--expect", 2)
         self.assure(browser=True)
         self.call("work", "release", "TASK-1", *actor, "--expect", 3)
-        completed = self.call("board", "--check")
+        completed = self.call("board", "--engineering", "--check")
         self.assertEqual(completed["quality"]["verified"], 1)
         self.assertEqual(completed["quality"]["methods"]["TASK-1"]["observed_case_count"], 3)
         self.assertEqual(tree(self.code), before)
@@ -318,7 +318,7 @@ class Engineering(Scenario):
         self.assertFalse((clone / ".awp-local/receipt.key").exists())
         self.call("attach", self.code, "--id", "code", "--external")
         self.call(*install)
-        cold = self.call("board", "--check", code=1)
+        cold = self.call("board", "--engineering", "--check", code=1)
         self.assertEqual(cold["quality"]["status"], "UNVERIFIED")
         self.assertEqual(cold["quality"]["verified"], 0)
         self.assertTrue(self.assure(browser=True)["qualified"])
@@ -339,7 +339,7 @@ class Engineering(Scenario):
         self.spec["probes"].append({"task": "TASK-1", "ac": "AC-2", "journeys": [],
                                     "positive": "negative operand", "negative": "positive operand"})
         write(self.contract, self.spec)
-        result = self.call("board", "--check", code=1)
+        result = self.call("board", "--engineering", "--check", code=1)
         self.assertIn("same test pair", str(result["errors"]))
         self.assertEqual(result["quality"]["verified"], 0)
         self.assertIn("same test pair", self.assure(code=1)["error"])

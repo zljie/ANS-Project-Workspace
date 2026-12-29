@@ -73,7 +73,7 @@ ENV = obj(
 REPO = obj(id=ID, location=TEXT, purpose=TEXT, authorization=REF, branch=maybe(TEXT), commit=COMMIT)
 SCHEMAS = {
     "project": obj(
-        awp_version=one("1.0", VERSION),
+        awp_version=one("1.0", "1.5", VERSION),
         project=obj(id=ID, name=TEXT, owner=maybe(ID)),
         modules=obj(**{key: TEXT for key in MODULES}),
         repositories=array(REPO),
@@ -262,8 +262,9 @@ def check(spec, value, path):
             except ValueError as exc:
                 raise Problem(f"{path}: invalid timestamp") from exc
             require("T" in value and parsed.tzinfo is not None, f"{path}: timezone required")
-    elif "minimum" in spec:
-        require(value >= spec["minimum"], f"{path}: below minimum")
+    elif type(value) is int:
+        require(value >= spec.get("minimum", value), f"{path}: below minimum")
+        require(value <= spec.get("maximum", value), f"{path}: above maximum")
 
 
 # The quality contract is Control's interpretation of an AC, not a report of outcomes.
@@ -318,4 +319,87 @@ SCHEMAS["handoff"] = obj(
 SCHEMAS["quality-run"] = obj(
     schema=one("awp-quality-run/1"), project=ID, at=TIME, previous=maybe(SHA),
     baseline=SHA, raw=SHA, proof=SHA,
+)
+
+
+# AWP 2.0. A host transports these JSON documents. No document can specify a shell command.
+def bounds(minimum, maximum):
+    return {"type": "integer", "minimum": minimum, "maximum": maximum}
+
+
+def optional(schema, *names):
+    return {**schema, "required": [key for key in schema["required"] if key not in names]}
+
+
+TASK = identifier("TASK")
+CASE = identifier("CASE")
+LIMITS = obj(workers=bounds(1, 4), attempts=bounds(1, 4), dispatches=bounds(2, 64),
+             seconds=bounds(1, 86400), lease_seconds=bounds(1, 3600))
+DEFAULT_LIMITS = dict(workers=1, attempts=2, dispatches=8, seconds=1800, lease_seconds=600)
+ACCEPTANCE_CASE = optional(obj(
+    id=CASE, task=TASK, ac=identifier("AC"), given=TEXT, when=TEXT, then=TEXT,
+    driver=one("browser", "python-json", "node-json"), entry=TEXT,
+    journey=ID, steps=array(obj(send=mapping(TEXT), expect=mapping(TEXT)), 1),
+), "steps", "journey")
+QUESTION = obj(decision=identifier("DEC"), kind=one("product", "irreversible", "engineering"),
+               question=TEXT, options=array(obj(id=ID, outcome=TEXT), 2), recommended=ID, selected=maybe(ID))
+SCHEMAS["intent"] = optional(obj(
+    schema=one("awp-intent/1"), project=ID, goal=identifier("GOAL"), track=one("full", "fast"), brief=TEXT,
+    terms=array(obj(name=TEXT, definition=TEXT, boundary=TEXT)),
+    frames=array(optional(obj(role=TEXT, trigger=TEXT, see=TEXT, action=TEXT, before=TEXT, after=TEXT,
+                              case=CASE, also=array(CASE, 1)), "also")),
+    questions=array(QUESTION), cases=array(ACCEPTANCE_CASE, 1),
+    slices=array(obj(task=TASK, depends=array(TASK), paths=array(TEXT, 1), resources=array(TEXT)), 1),
+    actors=obj(lead=ID, developers=array(ID, 1), reviewers=array(ID, 1)), limits=LIMITS,
+), "limits")
+TRACE = obj(goal=identifier("GOAL"), gsc=identifier("GSC"), story=identifier("STORY"),
+            task=TASK, ac=identifier("AC"), case=CASE, positive=TEXT, negative=TEXT,
+            expected=TEXT, repo=ID, environment=ID, application=TEXT, check=SHA)
+SCHEMAS["contract"] = obj(
+    schema=one("awp-contract/1"), project=ID, previous=maybe(SHA), intent=SCHEMAS["intent"],
+    context=SHA, commits=mapping(COMMIT), branches=mapping(maybe(TEXT)), trace=array(TRACE, 1),
+    glossary=maybe(SHA), protected=array(obj(repo=ID, path=TEXT, sha256=SHA)),
+    material_decisions=array(identifier("DEC")), basis=maybe(obj(version=SHA, approval=SHA)),
+    superseded=obj(tasks=array(TASK), decisions=array(identifier("DEC")), evidence=array(SHA)),
+)
+SCHEMAS["freeze"] = obj(
+    schema=one("awp-freeze/1"), project=ID, version=SHA, actor=ID, authority=REF, at=TIME, proof=SHA,
+)
+ACTIONS = ("start", "approve", "trigger", "tick", "claim", "submit", "check", "wait", "pause",
+           "resume", "recover", "stop")
+MODES = ("interactive", "delegated", "scheduled", "event")
+SCHEMAS["event"] = optional(obj(
+    schema=one("awp-event/1"), project=ID, id=ID, version=SHA, revision=bounds(0, 256),
+    actor=ID, session=ID, expires_at=TIME, action=one(*ACTIONS), mode=one(*MODES), due=TIME,
+    task=TASK, lease=SHA, commit=COMMIT, reason=TEXT, next_step=TEXT,
+), "mode", "due", "task", "lease", "commit", "reason", "next_step")
+DIFFERENCE = obj(case=ID, expected=TEXT, actual=TEXT, difference=TEXT, evidence=SHA)
+SCHEMAS["packet"] = obj(
+    schema=one("awp-packet/1"), project=ID, version=SHA, revision=INT, lease=SHA,
+    actor=ID, session=ID, until=TIME, checkout=TEXT, repo=ID, commits=mapping(COMMIT),
+    goal=SCHEMAS["goal"], task=SCHEMAS["task"], story=SCHEMAS["story"],
+    authority=obj(goal=REF, repo=REF, environment=REF, freeze=REF),
+    paths=array(TEXT, 1), resources=array(TEXT, 1), depends=array(TASK),
+    cases=array(ACCEPTANCE_CASE, 1), trace=array(TRACE, 1),
+    repair=array(DIFFERENCE), next_step=TEXT, limits=LIMITS, deadline=TIME,
+    contract=TEXT, context=SHA, adapter=one("local-checkout/1"),
+)
+SCHEMAS["independent"] = obj(
+    schema=one("awp-independent/1"), project=ID, version=SHA, baseline=SHA, event=SHA, attempt=INT,
+    actor=ID, session=ID, process=SHA, quality=maybe(SHA), raw=SHA, at=TIME, proof=SHA,
+)
+
+SCHEMAS["review-packet"] = obj(
+    schema=one("awp-review/1"), project=ID, version=SHA, revision=INT, role=one("test_agent"),
+    goal=SCHEMAS["goal"], cases=array(ACCEPTANCE_CASE, 1), trace=array(TRACE, 1),
+    commits=mapping(COMMIT), baseline=SHA, contract=TEXT, attempt=INT,
+    authority=obj(goal=REF, freeze=REF, environment=REF, repositories=mapping(REF)),
+    deadline=TIME, limits=LIMITS, action=one("check"),
+)
+SCHEMAS["ack"] = obj(
+    schema=one("awp-ack/1"), event=ID, request=SHA, version=SHA, revision=INT,
+    phase=one("NEEDS_APPROVAL", "ARMED", "SCHEDULED", "READY", "RUNNING", "WAITING", "PAUSED",
+              "TEST_READY", "VERIFYING", "REPAIR", "BLOCKED", "STOPPED", "CANDIDATE"),
+    received_at=TIME, stage=one("begin", "finish", "ack"), lease=maybe(SHA), evidence=maybe(SHA),
+    reason={"type": "string"}, next_step={"type": "string"}, duplicate=BOOL, receipt=SHA,
 )

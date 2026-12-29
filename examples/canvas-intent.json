@@ -1,0 +1,127 @@
+{
+  "schema": "awp-intent/1",
+  "project": "canvas",
+  "goal": "GOAL-1",
+  "track": "full",
+  "brief": "让编辑员关闭页面后能接着编辑原流程。示例值为登记、复核。",
+  "terms": [
+    {
+      "name": "草稿",
+      "definition": "仅在当前浏览器中保存的可恢复流程",
+      "boundary": "不等于发布或共享"
+    },
+    {
+      "name": "连线",
+      "definition": "两个节点之间有向的先后关系",
+      "boundary": "不自动触发任何业务动作"
+    }
+  ],
+  "frames": [
+    {
+      "role": "流程编辑员",
+      "trigger": "打开页面",
+      "see": "空白画布",
+      "action": "添加流程",
+      "before": "空白",
+      "after": "已配置，尚未保存",
+      "case": "CASE-1"
+    },
+    {
+      "role": "流程编辑员",
+      "trigger": "核对顺序",
+      "see": "登记 → 复核",
+      "action": "保存",
+      "before": "未保存",
+      "after": "草稿已保存",
+      "case": "CASE-1"
+    },
+    {
+      "role": "流程编辑员",
+      "trigger": "继续工作",
+      "see": "重新读取按钮",
+      "action": "重新读取并刷新，关闭标签页后重新打开",
+      "before": "页面已保存",
+      "after": "已读取 v1 · 登记 → 复核",
+      "case": "CASE-1"
+    },
+    {
+      "role": "流程编辑员",
+      "trigger": "尚无节点",
+      "see": "空白画布",
+      "action": "保存",
+      "before": "空白",
+      "after": "请先添加流程",
+      "case": "CASE-2"
+    }
+  ],
+  "questions": [
+    {
+      "decision": "DEC-1",
+      "kind": "product",
+      "question": "编辑员点保存会让别人看到吗？",
+      "options": [
+        {
+          "id": "local",
+          "outcome": "只保留当前浏览器的本地草稿"
+        },
+        {
+          "id": "shared",
+          "outcome": "其他人可以读取，需要访问控制"
+        }
+      ],
+      "recommended": "local",
+      "selected": "local"
+    }
+  ],
+  "cases": [
+    {
+      "id": "CASE-1",
+      "task": "TASK-1",
+      "ac": "AC-1",
+      "given": "空白画布",
+      "when": "添加流程并保存，重新读取、刷新，再关闭标签页重开",
+      "then": "显示登记 → 复核，且重新读出 v1",
+      "driver": "browser",
+      "entry": "acceptance.json",
+      "journey": "readback"
+    },
+    {
+      "id": "CASE-2",
+      "task": "TASK-1",
+      "ac": "AC-1",
+      "given": "无节点",
+      "when": "直接保存",
+      "then": "提示请先添加流程",
+      "driver": "browser",
+      "entry": "acceptance.json",
+      "journey": "blank"
+    }
+  ],
+  "slices": [
+    {
+      "task": "TASK-1",
+      "depends": [],
+      "paths": [
+        "app.js",
+        "flow.js"
+      ],
+      "resources": []
+    }
+  ],
+  "actors": {
+    "lead": "lead",
+    "developers": [
+      "maker"
+    ],
+    "reviewers": [
+      "checker"
+    ]
+  },
+  "limits": {
+    "workers": 1,
+    "attempts": 2,
+    "dispatches": 4,
+    "seconds": 1800,
+    "lease_seconds": 600
+  }
+}

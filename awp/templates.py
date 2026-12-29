@@ -90,7 +90,7 @@ def skeleton(manifest, at):
 身份及路径见 [project.yaml](project.yaml)。请在此补充背景。下列导航生成于 {at}，
 初始化清单 SHA-256 为 {digest(manifest)}，设计版本为 {DESIGN}。
 当前事实请运行 ans-workspace status，研发前另运行 ans-workspace doctor。
-用 ans-workspace board 查看条件和交接缺口。工作状态只从文件派生，业务接受由 Owner 决定。
+用 ans-workspace board 查看交付条件和交接缺口，board --engineering 单查技术质量。工作状态只从文件派生，业务接受由 Owner 决定。
 
 - [章程](Project-Control/charter.md) 和 [目标](Project-Control/goals/)
 - [迭代](Project-Scrum/sprints/) 与 [任务](Project-Scrum/tasks/)
@@ -104,6 +104,8 @@ def skeleton(manifest, at):
 接手用 resume TASK-ID 读取当前候选、资源和修订。work 记录协作，不能代表授权或调度。
 批次新增和管理升级先核对 dry-run。verify 是单项测试，assure 依质量映射重新实测。
 只在已确认目标、验收条件、有效授权和必要环境范围内开展正式研发。
+使用 align preview / draft / freeze 固定交付意图，loop status 读取接力。
+先看 loop packet 和 resume，结束后 delivery --check 逐项对照，禁止自动合并或部署。
 Control 管理承诺和决定，Scrum 用稳定 ID 记录工作、阻塞和下一步。
 templates 仅供起草。更新时核对原修订并保留历史，决定变更使用新的替代记录。
 项目规范和角色以 Project-ANS 的绑定为准。测试不等于业务接受。
@@ -137,7 +139,7 @@ __pycache__/
 
 artifacts 保存工件描述，runs 保存原始执行，verifications 链接条件与核验结论。
 releases 和 acceptance 只保存已发生的回执。运行 status --json 查看校验后的事实。
-checks 记录工程检查回执，board --check 按最新候选重算。截图和原始测试只留在 raw。
+checks 记录工程检查回执，independent 记录独立场景，board --check 按最新候选重算。截图和原始测试只留在 raw。
 记录只追加。更正或复测须关联原记录。raw 默认不提交，新机重跑，不复制本机证明密钥。
 """,
         "Project-Wiki/AGENTS.md": """# 知识维护

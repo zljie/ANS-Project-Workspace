@@ -20,6 +20,10 @@ def build():
             if path.is_symlink():
                 raise ValueError("unexpected link in source")
             archive.writestr(ZipInfo("awp/" + path.name), path.read_bytes())
+        skill = ROOT / "skills/awp-goal/SKILL.md"
+        if skill.resolve() != skill:
+            raise ValueError("unexpected skill link")
+        archive.writestr(ZipInfo("awp/awp-goal/SKILL.md"), skill.read_bytes())
     return output.getvalue()
 
 

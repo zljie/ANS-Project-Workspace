@@ -7,7 +7,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from .storage import Problem, require, sha
+from .storage import Problem, require, sha, timeout
 
 
 def environment():
@@ -41,7 +41,7 @@ def git(root, *args, optional=False, binary=False, local=False):
     env = environment()
     if local:
         env["GIT_ALLOW_PROTOCOL"] = "file"
-    proc = subprocess.run(cmd, cwd=root, env=env, capture_output=True, timeout=30, check=False)
+    proc = subprocess.run(cmd, cwd=root, env=env, capture_output=True, timeout=timeout(30), check=False)
     if proc.returncode:
         if optional:
             return None

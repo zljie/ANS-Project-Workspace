@@ -21,6 +21,7 @@ from .storage import (
     require,
     safe,
     sha,
+    timeout,
     write,
 )
 
@@ -56,7 +57,7 @@ def source(path, commit):
 
 def native(argv, cwd, temp):
     env = dict(environment(), HOME=str(temp), TMPDIR=str(temp), PYTHONUTF8="1", PYTHONNOUSERSITE="1")
-    return subprocess.run(argv, cwd=cwd, env=env, capture_output=True, timeout=90, check=False)
+    return subprocess.run(argv, cwd=cwd, env=env, capture_output=True, timeout=timeout(90), check=False)
 
 
 def version_file(raw, *, preview_bootstrap=None):

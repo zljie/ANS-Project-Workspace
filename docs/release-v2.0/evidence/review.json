@@ -1,0 +1,55 @@
+{
+  "effort_requested": "persistent",
+  "exit": 0,
+  "file_sha256": "c646790ed82c4887f8502cefb9852aaa07de34d364912bee96b524bbc4216a2e",
+  "findings": [
+    {
+      "before": "awp/alignment.py:181-197,313-340,410-415",
+      "priority": "P1"
+    },
+    {
+      "before": "awp/alignment.py:144-148,378-381；awp/loop.py:56-66；awp/coordination.py:177-179",
+      "priority": "P1"
+    },
+    {
+      "before": "awp/loop.py:79-86,334-351；awp/delivery.py:156-183,215-220；awp/relay.py:105-112",
+      "priority": "P1"
+    },
+    {
+      "before": "awp/loop.py:333-351；awp/delivery.py:156-163；awp/entry.py:81-82",
+      "priority": "P2"
+    },
+    {
+      "before": "examples/canvas-intent.json:6；examples/canvas/acceptance.json:25-52；awp/browser.cjs:49-55,95-96；tests/relay_fixture.py:27-30",
+      "priority": "P2"
+    }
+  ],
+  "finished": "2026-12-29T11:30:38.409+00:00",
+  "green": {
+    "file_sha256": "e26057f4f99e95f280bdcff9549b64f4103183c644de0344ac7bcb2061bbd2c8",
+    "passed": 7,
+    "path": "dist/dev/review-green.log",
+    "run": 7
+  },
+  "manifest_sha256": "8b1c2104d2be12712462e7f51b14c8cc95e0d17b7df68a93c1b41a050ffd29de",
+  "model_requested": "gpt-6.3-astra",
+  "output_sha256": "934d923db58f540f3a7b1fb48ad209859309067e913e14f61255f6553d195c59",
+  "path": "dist/dev/review-a1k6ccb4/result.json",
+  "red": {
+    "failed": 5,
+    "file_sha256": "a1fe6f4d8304a6f4ecddac7e6bc629e6108e82154da715339690ec78d5a5ff22",
+    "path": "dist/dev/review-red.log",
+    "run": 5
+  },
+  "scope": "isolated static read-only review before fixes",
+  "started": "2026-12-29T11:24:41.113+00:00",
+  "thread_sha256": "a5e6d63bc85db95d062f4bae2ea6e0e7c893e213bd777e16d4e955781af9e271",
+  "unchanged": true,
+  "usage": {
+    "cache_write_input_tokens": 0,
+    "cached_input_tokens": 1511577,
+    "input_tokens": 1676205,
+    "output_tokens": 12730,
+    "reasoning_output_tokens": 10153
+  }
+}

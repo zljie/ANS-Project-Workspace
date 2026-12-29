@@ -238,6 +238,8 @@ def assure(root, args):
         writable(ws)
         state = project_view(ws)
         require(not state["errors"], " | ".join(state["errors"]))
+        require(getattr(args, "expected_baseline", state["baseline"]) == state["baseline"],
+                "candidate changed before quality checks")
         policy = state.get("quality_contract")
         require(policy and state["records"]["task"], "define named checks in Control and at least one Task")
         initial = state["quality"]["receipt"]

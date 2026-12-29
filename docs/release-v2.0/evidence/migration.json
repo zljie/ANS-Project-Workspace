@@ -1,0 +1,47 @@
+{
+  "runs": [
+    {
+      "after_upgrade": "STALE",
+      "baseline_zip_sha256": "1d700ef109d078bbe15f09ca62ccb2d6813d17e41e5d2dee3b914cb0610a1eca",
+      "cli_invocations": 23,
+      "delivery": "UNFROZEN",
+      "entry": "source",
+      "entry_sha256": "c800be6bab71394f325b1cfb639aefde463b7dcd7d69b5aa6f09114834495033",
+      "file_sha256": "c73c3ff62a8c0d6d6077c9793145fd0f417df19730111d6b13fb735e1d8d0a25",
+      "log_sha256": "c649bbbbacc9f1352a3b57d3700236323c9db21db5319dba75e8e3d3bf7fa81e",
+      "original": "9d16a96b1f934ac6217ca58754f7fb5b6fe13c6fb608c416173b05aa9f6c3a3e",
+      "original_receipt": "cebe3740168aacbadf9f1e0f10bef21424fbdb6833977d0fe352c96d5d168384",
+      "path": "dist/migration/run-ln36lwyp/result.json",
+      "pinned_ans": "b275e31047344843c6d75ce40ab542b775cd4eaa",
+      "refreshed": "PASS",
+      "restored": "9d16a96b1f934ac6217ca58754f7fb5b6fe13c6fb608c416173b05aa9f6c3a3e",
+      "restored_files": 72,
+      "restored_receipt": "cebe3740168aacbadf9f1e0f10bef21424fbdb6833977d0fe352c96d5d168384",
+      "runtime_zip_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+      "scope": "synthetic canvas with real pinned 1.5 browser and assurance records",
+      "upgraded": "777ea219447dbf557ab51872d0a791a21bf5a559b079d3a1b885e97797702e01"
+    },
+    {
+      "after_upgrade": "STALE",
+      "baseline_zip_sha256": "1d700ef109d078bbe15f09ca62ccb2d6813d17e41e5d2dee3b914cb0610a1eca",
+      "cli_invocations": 23,
+      "delivery": "UNFROZEN",
+      "entry": "zip",
+      "entry_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+      "file_sha256": "121cab2d56cf7070aab0d83840d0624cc7f0fc48e5064a1df0296dd1b459a8a8",
+      "log_sha256": "76946c7290e527cee5ddc94176128c6d8b773826ac226c6f094025329e571672",
+      "original": "9d16a96b1f934ac6217ca58754f7fb5b6fe13c6fb608c416173b05aa9f6c3a3e",
+      "original_receipt": "0a61b80dbd4ee539634589bd3da67d97ba27fe87a1eea4ec051b2e93475e999c",
+      "path": "dist/migration/run-1vr60xg1/result.json",
+      "pinned_ans": "b275e31047344843c6d75ce40ab542b775cd4eaa",
+      "refreshed": "PASS",
+      "restored": "9d16a96b1f934ac6217ca58754f7fb5b6fe13c6fb608c416173b05aa9f6c3a3e",
+      "restored_files": 72,
+      "restored_receipt": "0a61b80dbd4ee539634589bd3da67d97ba27fe87a1eea4ec051b2e93475e999c",
+      "runtime_zip_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+      "scope": "synthetic canvas with real pinned 1.5 browser and assurance records",
+      "upgraded": "065af80a901c99a64b1d053affdaf48511b06a8708df2ac6c4153ed5bc764e49"
+    }
+  ],
+  "scope": "1.5 zipapp to 2.0 and back, fixture only"
+}

@@ -1,0 +1,431 @@
+{
+  "runs": [
+    {
+      "after": "94aff83d711d5ec3d48b5c55b8f27eee87738798048104352742d15b5bbf05db",
+      "before": "2637ef198ecc0086ab9f4308c4c9db8b3bc6904c9411e8b81ad383ad9a165174",
+      "cli_invocations": 32,
+      "commit": "253f2a50f486ee60af355f23dc4e2ffbadca12df",
+      "entry": "source",
+      "entry_sha256": "c800be6bab71394f325b1cfb639aefde463b7dcd7d69b5aa6f09114834495033",
+      "file_sha256": "3e83fd97048d908ff8de0f3c17134b30259b69f85ad5f57d21ca58f919453efe",
+      "intent_file_sha256": "ee88ec346a224384af9a3343b305b4a1ba0632aa1921aafc63af1fa1ad06c148",
+      "log_sha256": "7af06c308d7f48aa591350d026312f710ab7a7449bdb99d6145823f4b94a693c",
+      "observations": [
+        {
+          "browser": "140.0.7339.16",
+          "cases": [
+            {
+              "ac": "AC-1",
+              "action": "添加流程并保存，重新读取、刷新，再关闭标签页重开",
+              "actual": "1440×900 step 7 assertion mismatch 尚未配置, 390×844 step 7 assertion mismatch 尚未配置",
+              "case": "CASE-1",
+              "difference": "replay acceptance.json / readback",
+              "driver": "browser",
+              "evidence": "2637ef198ecc0086ab9f4308c4c9db8b3bc6904c9411e8b81ad383ad9a165174",
+              "expected": "显示登记 → 复核，且重新读出 v1",
+              "given": "空白画布",
+              "observation": "48c25ab6eb07bb8a51df60c870c0d2386a66e6f0b841f0a8d1998796ceda6dec",
+              "result": "FAIL",
+              "task": "TASK-1"
+            },
+            {
+              "ac": "AC-1",
+              "action": "直接保存",
+              "actual": "1440×900 · 尚未配置 / 请先添加流程 | 390×844 · 尚未配置 / 请先添加流程",
+              "case": "CASE-2",
+              "difference": "",
+              "driver": "browser",
+              "evidence": "2637ef198ecc0086ab9f4308c4c9db8b3bc6904c9411e8b81ad383ad9a165174",
+              "expected": "提示请先添加流程",
+              "given": "无节点",
+              "observation": "1cf2e29e076db590d0a6e0479edbb423929648234495bc57a6d06c98182c3ee8",
+              "result": "PASS",
+              "task": "TASK-1"
+            }
+          ],
+          "deployment": "NOT_RUN",
+          "engineering": "PASS",
+          "evidence": "2637ef198ecc0086ab9f4308c4c9db8b3bc6904c9411e8b81ad383ad9a165174",
+          "file_sha256": "b79ba1fbb3c1959a46d1c03a8b6d62740a5c38dd62fe4f59aa5d23337f71ca2f",
+          "independent": "FAIL",
+          "observation": "4668af00eae7c93e3b67d2e40e247ba33ad7f29b920e97f72371d0e830bab51a",
+          "owner_acceptance": "NOT_RUN",
+          "path": "dist/demo/run-0q90yzg6/failed.json",
+          "phase": "REPAIR",
+          "qualified": false,
+          "quality_receipt": "b4c2ff339b3eab727ed99e8dc3d9e71b1d41861d4a085c84a8ed91259293624a",
+          "screenshots": [
+            [
+              "readback",
+              1440,
+              900,
+              "before",
+              "14974d1c935b2594bfe13141ca8e63552598c0625a4a9190a246da29d84fc1e3"
+            ],
+            [
+              "readback",
+              390,
+              844,
+              "before",
+              "b9b894b126729e5c2bc314aa7d7dbcfbb60f133c7c2f4a75730da4daa3f7044f"
+            ],
+            [
+              "blank",
+              1440,
+              900,
+              "before",
+              "14974d1c935b2594bfe13141ca8e63552598c0625a4a9190a246da29d84fc1e3"
+            ],
+            [
+              "blank",
+              1440,
+              900,
+              "after",
+              "ac70fe516ac94aa579b1905b7a2b811bb85a6cee462f6b208601f252caed360c"
+            ],
+            [
+              "blank",
+              390,
+              844,
+              "before",
+              "b9b894b126729e5c2bc314aa7d7dbcfbb60f133c7c2f4a75730da4daa3f7044f"
+            ],
+            [
+              "blank",
+              390,
+              844,
+              "after",
+              "db09c3a0fecbe95a96e095a92ea448b473d74dae453f55750c411ad9d8eda75d"
+            ]
+          ],
+          "status": "REPAIR",
+          "unit": "PASS"
+        },
+        {
+          "browser": "140.0.7339.16",
+          "cases": [
+            {
+              "ac": "AC-1",
+              "action": "添加流程并保存，重新读取、刷新，再关闭标签页重开",
+              "actual": "1440×900 · 尚未配置 / 空白画布 / 已配置，尚未保存 / 草稿已保存 / 已读取 v1 · 登记 → 复核 / 已读取 v1 · 登记 → 复核 / 已读取 v1 · 登记 → 复核 / 登记\n→\n复核 / 登记 / 复核 | 390×844 · 尚未配置 / 空白画布 / 已配置，尚未保存 / 草稿已保存 / 已读取 v1 · 登记 → 复核 / 已读取 v1 · 登记 → 复核 / 已读取 v1 · 登记 → 复核 / 登记\n→\n复核 / 登记 / 复核",
+              "case": "CASE-1",
+              "difference": "",
+              "driver": "browser",
+              "evidence": "94aff83d711d5ec3d48b5c55b8f27eee87738798048104352742d15b5bbf05db",
+              "expected": "显示登记 → 复核，且重新读出 v1",
+              "given": "空白画布",
+              "observation": "910237de08e1112f81048295b55252fe9414025a3994e464eef17a01fd433a6a",
+              "result": "PASS",
+              "task": "TASK-1"
+            },
+            {
+              "ac": "AC-1",
+              "action": "直接保存",
+              "actual": "1440×900 · 尚未配置 / 请先添加流程 | 390×844 · 尚未配置 / 请先添加流程",
+              "case": "CASE-2",
+              "difference": "",
+              "driver": "browser",
+              "evidence": "94aff83d711d5ec3d48b5c55b8f27eee87738798048104352742d15b5bbf05db",
+              "expected": "提示请先添加流程",
+              "given": "无节点",
+              "observation": "2d06235ab02dbed4a79c64444590a59c8daac7fdefc2ce90caceab86d2960726",
+              "result": "PASS",
+              "task": "TASK-1"
+            }
+          ],
+          "deployment": "NOT_RUN",
+          "engineering": "PASS",
+          "evidence": "94aff83d711d5ec3d48b5c55b8f27eee87738798048104352742d15b5bbf05db",
+          "file_sha256": "c5b2cae7309dec2f2e53a739cd630590824e17be7498de308f3cbdafb5f4b06f",
+          "independent": "PASS",
+          "observation": "b39d766ed82b9c2c8b53064e61a438a56052de4f1fe85399ad5d25da78055c48",
+          "owner_acceptance": "NOT_RUN",
+          "path": "dist/demo/run-0q90yzg6/delivery.json",
+          "phase": "CANDIDATE",
+          "qualified": true,
+          "quality_receipt": "3873bc38aba14328c37e19762bd093e841240a2c6fe41dd56c3d909d13c707a6",
+          "screenshots": [
+            [
+              "readback",
+              1440,
+              900,
+              "before",
+              "14974d1c935b2594bfe13141ca8e63552598c0625a4a9190a246da29d84fc1e3"
+            ],
+            [
+              "readback",
+              1440,
+              900,
+              "after",
+              "e43a58578bc092ca624b520ba3fca58b7ccbfb46268a09e5e83879aebf2a157f"
+            ],
+            [
+              "readback",
+              390,
+              844,
+              "before",
+              "b9b894b126729e5c2bc314aa7d7dbcfbb60f133c7c2f4a75730da4daa3f7044f"
+            ],
+            [
+              "readback",
+              390,
+              844,
+              "after",
+              "d305b6677c5ddaef57201ccb069869de03b71a14ccb7b5e1f76238e36aa651f8"
+            ],
+            [
+              "blank",
+              1440,
+              900,
+              "before",
+              "14974d1c935b2594bfe13141ca8e63552598c0625a4a9190a246da29d84fc1e3"
+            ],
+            [
+              "blank",
+              1440,
+              900,
+              "after",
+              "ac70fe516ac94aa579b1905b7a2b811bb85a6cee462f6b208601f252caed360c"
+            ],
+            [
+              "blank",
+              390,
+              844,
+              "before",
+              "b9b894b126729e5c2bc314aa7d7dbcfbb60f133c7c2f4a75730da4daa3f7044f"
+            ],
+            [
+              "blank",
+              390,
+              844,
+              "after",
+              "db09c3a0fecbe95a96e095a92ea448b473d74dae453f55750c411ad9d8eda75d"
+            ]
+          ],
+          "status": "CANDIDATE",
+          "unit": "PASS"
+        }
+      ],
+      "path": "dist/demo/run-0q90yzg6/result.json",
+      "phase": "CANDIDATE",
+      "runtime_zip_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+      "scope": "local fixture, no model call",
+      "version": "dfad6e87ed13e68943a8ff90143d17494861f52e917418c1fcd45327597333af",
+      "workspace_context": "f2ea921491d9abc14db64fd846582320ce9c6f3f153a7bd1a2877e6dcdda7100"
+    },
+    {
+      "after": "f1e73df24e7e886851ca9891f0fa700ca4856b4e866ce5e0486dfdf07f223e5f",
+      "before": "0e1144fd00a91b1360d3f2c650742f8de687ef761f3a42cf72c369dcf07c567a",
+      "cli_invocations": 32,
+      "commit": "253f2a50f486ee60af355f23dc4e2ffbadca12df",
+      "entry": "zip",
+      "entry_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+      "file_sha256": "a6ddc3614154bb2e780045d86ddbb840d88e730a39b21368a481a64d447ed315",
+      "intent_file_sha256": "ee88ec346a224384af9a3343b305b4a1ba0632aa1921aafc63af1fa1ad06c148",
+      "log_sha256": "8f9c90692d967df2e5f08c3df1da2219a587cf207d24b7198c57278c07c6e3a4",
+      "observations": [
+        {
+          "browser": "140.0.7339.16",
+          "cases": [
+            {
+              "ac": "AC-1",
+              "action": "添加流程并保存，重新读取、刷新，再关闭标签页重开",
+              "actual": "1440×900 step 7 assertion mismatch 尚未配置, 390×844 step 7 assertion mismatch 尚未配置",
+              "case": "CASE-1",
+              "difference": "replay acceptance.json / readback",
+              "driver": "browser",
+              "evidence": "0e1144fd00a91b1360d3f2c650742f8de687ef761f3a42cf72c369dcf07c567a",
+              "expected": "显示登记 → 复核，且重新读出 v1",
+              "given": "空白画布",
+              "observation": "38bd4cde3d9d9b7e67e745ff98655524250dd0f2e21464a7665725549e0c386e",
+              "result": "FAIL",
+              "task": "TASK-1"
+            },
+            {
+              "ac": "AC-1",
+              "action": "直接保存",
+              "actual": "1440×900 · 尚未配置 / 请先添加流程 | 390×844 · 尚未配置 / 请先添加流程",
+              "case": "CASE-2",
+              "difference": "",
+              "driver": "browser",
+              "evidence": "0e1144fd00a91b1360d3f2c650742f8de687ef761f3a42cf72c369dcf07c567a",
+              "expected": "提示请先添加流程",
+              "given": "无节点",
+              "observation": "79ec3d0e0a5b52955bfed69c7a123eb7fbeaac0b4a28e2dc742c3dcbe1791e1b",
+              "result": "PASS",
+              "task": "TASK-1"
+            }
+          ],
+          "deployment": "NOT_RUN",
+          "engineering": "PASS",
+          "evidence": "0e1144fd00a91b1360d3f2c650742f8de687ef761f3a42cf72c369dcf07c567a",
+          "file_sha256": "71c4a671378dcf8ba4eb8e51c509c89f2c52af62909472c2b84d0ca410f01096",
+          "independent": "FAIL",
+          "observation": "f4237411fd071f0cbc0b951744522d9385b9fcfa3cdf26b5554feb01a85234be",
+          "owner_acceptance": "NOT_RUN",
+          "path": "dist/demo/run-cwv9qike/failed.json",
+          "phase": "REPAIR",
+          "qualified": false,
+          "quality_receipt": "0d67ebe046fc79cfd5798d6592a439236225efffb3e85dc1a2c5c96febda6e62",
+          "screenshots": [
+            [
+              "readback",
+              1440,
+              900,
+              "before",
+              "14974d1c935b2594bfe13141ca8e63552598c0625a4a9190a246da29d84fc1e3"
+            ],
+            [
+              "readback",
+              390,
+              844,
+              "before",
+              "b9b894b126729e5c2bc314aa7d7dbcfbb60f133c7c2f4a75730da4daa3f7044f"
+            ],
+            [
+              "blank",
+              1440,
+              900,
+              "before",
+              "14974d1c935b2594bfe13141ca8e63552598c0625a4a9190a246da29d84fc1e3"
+            ],
+            [
+              "blank",
+              1440,
+              900,
+              "after",
+              "ac70fe516ac94aa579b1905b7a2b811bb85a6cee462f6b208601f252caed360c"
+            ],
+            [
+              "blank",
+              390,
+              844,
+              "before",
+              "b9b894b126729e5c2bc314aa7d7dbcfbb60f133c7c2f4a75730da4daa3f7044f"
+            ],
+            [
+              "blank",
+              390,
+              844,
+              "after",
+              "db09c3a0fecbe95a96e095a92ea448b473d74dae453f55750c411ad9d8eda75d"
+            ]
+          ],
+          "status": "REPAIR",
+          "unit": "PASS"
+        },
+        {
+          "browser": "140.0.7339.16",
+          "cases": [
+            {
+              "ac": "AC-1",
+              "action": "添加流程并保存，重新读取、刷新，再关闭标签页重开",
+              "actual": "1440×900 · 尚未配置 / 空白画布 / 已配置，尚未保存 / 草稿已保存 / 已读取 v1 · 登记 → 复核 / 已读取 v1 · 登记 → 复核 / 已读取 v1 · 登记 → 复核 / 登记\n→\n复核 / 登记 / 复核 | 390×844 · 尚未配置 / 空白画布 / 已配置，尚未保存 / 草稿已保存 / 已读取 v1 · 登记 → 复核 / 已读取 v1 · 登记 → 复核 / 已读取 v1 · 登记 → 复核 / 登记\n→\n复核 / 登记 / 复核",
+              "case": "CASE-1",
+              "difference": "",
+              "driver": "browser",
+              "evidence": "f1e73df24e7e886851ca9891f0fa700ca4856b4e866ce5e0486dfdf07f223e5f",
+              "expected": "显示登记 → 复核，且重新读出 v1",
+              "given": "空白画布",
+              "observation": "92ccb9851ac199ad96e835b01635f2f7ab522463fa02349916cf7a3822369442",
+              "result": "PASS",
+              "task": "TASK-1"
+            },
+            {
+              "ac": "AC-1",
+              "action": "直接保存",
+              "actual": "1440×900 · 尚未配置 / 请先添加流程 | 390×844 · 尚未配置 / 请先添加流程",
+              "case": "CASE-2",
+              "difference": "",
+              "driver": "browser",
+              "evidence": "f1e73df24e7e886851ca9891f0fa700ca4856b4e866ce5e0486dfdf07f223e5f",
+              "expected": "提示请先添加流程",
+              "given": "无节点",
+              "observation": "0a7de1f524a4fc19ba875e8b05bbde2179c19e6eb06dbb66ed2ddf3430aa5329",
+              "result": "PASS",
+              "task": "TASK-1"
+            }
+          ],
+          "deployment": "NOT_RUN",
+          "engineering": "PASS",
+          "evidence": "f1e73df24e7e886851ca9891f0fa700ca4856b4e866ce5e0486dfdf07f223e5f",
+          "file_sha256": "db53c01c82193d9e6ac3c757b7a4311441eae4a164124b343dedb785db2f3b8e",
+          "independent": "PASS",
+          "observation": "b359015629f5c92fa8635a3ca4c905036b3933eb45a3caf3ab419ea9de5477c2",
+          "owner_acceptance": "NOT_RUN",
+          "path": "dist/demo/run-cwv9qike/delivery.json",
+          "phase": "CANDIDATE",
+          "qualified": true,
+          "quality_receipt": "cdd87486d8373ecfbd7c93398c12e02010ef59e6050939cbeb1cc4ae0e6baebd",
+          "screenshots": [
+            [
+              "readback",
+              1440,
+              900,
+              "before",
+              "14974d1c935b2594bfe13141ca8e63552598c0625a4a9190a246da29d84fc1e3"
+            ],
+            [
+              "readback",
+              1440,
+              900,
+              "after",
+              "e43a58578bc092ca624b520ba3fca58b7ccbfb46268a09e5e83879aebf2a157f"
+            ],
+            [
+              "readback",
+              390,
+              844,
+              "before",
+              "b9b894b126729e5c2bc314aa7d7dbcfbb60f133c7c2f4a75730da4daa3f7044f"
+            ],
+            [
+              "readback",
+              390,
+              844,
+              "after",
+              "d305b6677c5ddaef57201ccb069869de03b71a14ccb7b5e1f76238e36aa651f8"
+            ],
+            [
+              "blank",
+              1440,
+              900,
+              "before",
+              "14974d1c935b2594bfe13141ca8e63552598c0625a4a9190a246da29d84fc1e3"
+            ],
+            [
+              "blank",
+              1440,
+              900,
+              "after",
+              "ac70fe516ac94aa579b1905b7a2b811bb85a6cee462f6b208601f252caed360c"
+            ],
+            [
+              "blank",
+              390,
+              844,
+              "before",
+              "b9b894b126729e5c2bc314aa7d7dbcfbb60f133c7c2f4a75730da4daa3f7044f"
+            ],
+            [
+              "blank",
+              390,
+              844,
+              "after",
+              "db09c3a0fecbe95a96e095a92ea448b473d74dae453f55750c411ad9d8eda75d"
+            ]
+          ],
+          "status": "CANDIDATE",
+          "unit": "PASS"
+        }
+      ],
+      "path": "dist/demo/run-cwv9qike/result.json",
+      "phase": "CANDIDATE",
+      "runtime_zip_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+      "scope": "local fixture, no model call",
+      "version": "2cc8e7418e2383fadcb0fb9c8a7bbb8b846346711010d97b44e2a5968799f510",
+      "workspace_context": "8ab28c95729cb31eab512b9400319cf332e11ddd7bfc1916b56cc96c96f28792"
+    }
+  ],
+  "scope": "synthetic browser journeys, offline host"
+}

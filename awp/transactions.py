@@ -33,7 +33,7 @@ def writable(ws, legacy_ok=False):
     key = pending(ws)
     require(not key, f"incomplete transaction {key}, inspect rollback {key} --dry-run")
     require(legacy_ok or ws.data["awp_version"] == VERSION,
-            "1.0 is read-only here; use the pinned CLI for restore or migrate --dry-run")
+            "old workspace is read-only here; use the pinned CLI for restore or migrate --dry-run")
 
 
 def _batch(ws, args):
@@ -86,23 +86,29 @@ def _batch(ws, args):
 def _migration(ws, args):
     data = copy.deepcopy(ws.data)
     if not args.source:
-        require(data["awp_version"] == "1.0" and not (args.id or args.authorization),
-                "expected a 1.0 workspace, or specify --source, --id and --authorization")
+        old = data["awp_version"]
+        require(old in ("1.0", "1.5") and not (args.id or args.authorization),
+                "expected a 1.0/1.5 workspace, or specify --source, --id and --authorization")
         from .view import project_view
         state = project_view(ws)
-        require(not state["errors"], "resolve 1.0 integrity or binding errors before upgrade: "
+        require(not state["errors"], "resolve integrity or binding errors before upgrade: "
                 + " | ".join(state["errors"]))
+        require(not any(x["holds"] or x["event"]["action"] == "wait"
+                        for x in state["coordination"].values()), "resolve 1.5 handoffs before upgrade")
         for repo in state["repositories"].values():
             require(not repo["dirty"] and not repo["unchecked_paths"], "source must be clean")
         require(not any(x["in_flight"] or x["conflicts"] for x in state["legacy_review"].values()),
                 "resolve legacy ownership first")
         # Older projects may already use these names for unrelated custom documents.
-        for domain, name in (("control", "quality.json"), ("scrum", "handoffs"), ("evidence", "checks")):
+        reserved = [("control", "contracts"), ("scrum", "loops"), ("evidence", "independent")]
+        if old == "1.0":
+            reserved += [("control", "quality.json"), ("scrum", "handoffs"), ("evidence", "checks")]
+        for domain, name in reserved:
             target = ws.module(domain, name)
-            require(not target.exists(), f"reserved 1.5 path already in use: {domain}/{name}, review explicitly")
+            require(not target.exists(), f"reserved path already in use: {domain}/{name}, review explicitly")
         data["awp_version"] = VERSION
         return "upgrade", {MANIFEST: check_manifest(data)}, {
-            "from": "1.0", "to": VERSION, "ans_commit": state["ans"]["commit"],
+            "from": old, "to": VERSION, "ans_commit": state["ans"]["commit"],
             "commits": state["candidate"]["commits"], "gaps": state["gaps"],
         }
     require(data["awp_version"] == VERSION, "upgrade the manager before onboarding")
@@ -135,7 +141,18 @@ def _witness(ws, ignore):
             path = f"{prefix}/{name}"
             if path not in ignore:
                 pins[path] = [value, stat.S_IMODE(safe(ws.root, path).stat().st_mode)]
-    for name in [MANIFEST, "AGENTS.md", "PROJECT.md", ".gitignore"]:
+    names = [MANIFEST, "AGENTS.md", "PROJECT.md", ".gitignore"]
+    from .entry import TARGET
+    # The optional skill is never an input from an external, symlinked skill store.
+    here = ws.root
+    for segment in TARGET.split("/"):
+        here = here / segment
+        if here.is_symlink() or not here.exists():
+            break
+    else:
+        if here.is_file():
+            names.append(TARGET)
+    for name in names:
         if name not in ignore:
             path = safe(ws.root, name)
             pins[name] = [sha(read_bytes(path)), stat.S_IMODE(path.stat().st_mode)]
@@ -166,7 +183,7 @@ def _envelope(ws, kind, changes, detail):
             require(path.stat().st_nlink == 1, "manifest has hard links")
         mode = stat.S_IMODE(path.stat().st_mode) if old else 0o600
         require(mode <= 0o777, "unsupported mode")
-        body = encode(value)
+        body = value if isinstance(value, bytes) else encode(value)
         require(not SECRET.search(body.decode()), "possible credential in proposed document")
         entries.append({"path": name, "mode": mode, "before": old.decode() if old else None,
                         "after": {"hash": sha(body), "mode": mode}})
@@ -182,7 +199,11 @@ def _marker(ws, key, suffix):
 
 def transact(ws, args):
     writable(ws, legacy_ok=args.command == "migrate")
-    kind, changes, detail = _batch(ws, args) if args.command == "plan" else _migration(ws, args)
+    if args.command == "skill":
+        from .entry import install
+        kind, changes, detail = install(ws)
+    else:
+        kind, changes, detail = _batch(ws, args) if args.command == "plan" else _migration(ws, args)
     intent = _envelope(ws, kind, changes, detail)
     ref = digest(intent)
     public = dict(transaction=ref, kind=kind, detail=detail, writes=list(changes),

@@ -1,0 +1,141 @@
+{
+  "project": "canvas",
+  "author": "fixture-author",
+  "at": "2026-12-29T00:00:00Z",
+  "environments": [
+    {
+      "id": "lab",
+      "kind": "fixture",
+      "scope": "offline synthetic canvas only",
+      "data_version": "v1",
+      "authorization": "fixture:local-only",
+      "credential_ref": null
+    }
+  ],
+  "records": {
+    "goal": [
+      {
+        "id": "GOAL-1",
+        "title": "配置并找回一份草稿",
+        "value": "流程编辑员重新打开页面后仍能继续工作",
+        "status": "confirmed",
+        "authorization": "fixture:local-only",
+        "constraints": [
+          "仅用本机合成数据",
+          "不向外传输或发布"
+        ],
+        "non_goals": [
+          "生产部署",
+          "多用户共享"
+        ],
+        "criteria": [
+          {
+            "id": "GSC-1",
+            "expected": "从空白画布添加登记和复核并连线，保存、刷新并重新打开标签页后能看到原顺序和版本，空白时禁止保存"
+          }
+        ]
+      }
+    ],
+    "decision": [
+      {
+        "id": "DEC-1",
+        "title": "保存为本地草稿",
+        "goal": "GOAL-1",
+        "scope": "保存和恢复",
+        "rationale": "允许关闭页面后在同一浏览器继续，避免任何发布副作用",
+        "authority": "fixture:local-only",
+        "supersedes": null
+      }
+    ],
+    "risk": [
+      {
+        "id": "RISK-1",
+        "title": "只展示保存成功文案",
+        "goal": "GOAL-1",
+        "impact": "实际没有持久化",
+        "mitigation": "刷新并重开标签页，核对两个节点、顺序和版本",
+        "owner": "fixture-author"
+      }
+    ],
+    "story": [
+      {
+        "id": "STORY-1",
+        "title": "编辑员重开草稿",
+        "goal": "GOAL-1",
+        "scope": "同一浏览器的本地流程",
+        "criteria": [
+          {
+            "id": "AC-1",
+            "gsc": "GSC-1",
+            "expected": "保留登记 → 复核和 v1，拒绝空白草稿"
+          }
+        ]
+      }
+    ],
+    "sprint": [
+      {
+        "id": "SPRINT-1",
+        "title": "从空白到恢复",
+        "stories": [
+          "STORY-1"
+        ],
+        "timebox": "单轮本机演示",
+        "review": null
+      }
+    ],
+    "task": [
+      {
+        "id": "TASK-1",
+        "title": "实现草稿写入和读取",
+        "story": "STORY-1",
+        "ac": [
+          "AC-1"
+        ],
+        "status": "planned",
+        "role": "developer_agent",
+        "repo": "code",
+        "env": "lab",
+        "scope": "仅限本地 app.js 及流程逻辑",
+        "inputs": [
+          "app.js",
+          "flow.js",
+          "index.html",
+          "browser.json",
+          "acceptance.json"
+        ],
+        "tests": [
+          "flow.test.cjs"
+        ],
+        "blockers": [],
+        "next_step": "核对保存后的实际恢复和空白错误路径"
+      }
+    ]
+  },
+  "quality": {
+    "schema": "awp-quality/1",
+    "project": "canvas",
+    "probes": [
+      {
+        "task": "TASK-1",
+        "ac": "AC-1",
+        "positive": "preserve link and labels",
+        "negative": "reject blank canvas",
+        "journeys": [
+          "configure"
+        ]
+      }
+    ],
+    "security": [
+      {
+        "task": "TASK-1",
+        "test": "reject markup in labels"
+      }
+    ],
+    "web": [
+      {
+        "repo": "code",
+        "plan": "browser.json"
+      }
+    ]
+  }
+}

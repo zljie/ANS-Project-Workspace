@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 from . import VERSION
-from .contracts import SCHEMAS, export
+from .contracts import ACTIONS, MODES, SCHEMAS, export
 from .project import Workspace, adopt, attach, initialize
 from .storage import Problem, explicit, locked
 
@@ -23,7 +23,7 @@ def parser():
         allow_abbrev=False,
         description="Document-based, single-project workspace",
     )
-    cli.add_argument("--version", action="version", version=f"AWP {VERSION} (local candidate)")
+    cli.add_argument("--version", action="version", version=f"AWP {VERSION}")
     commands = cli.add_subparsers(dest="command", required=True)
 
     def command(name, help_text):
@@ -70,7 +70,7 @@ def parser():
     schema.add_argument("kind", choices=sorted(SCHEMAS))
     for name, help_text in (
         ("plan", "validate and add a batch of Control/Scrum records"),
-        ("migrate", "onboard an external Git root or upgrade a 1.0 manager"),
+        ("migrate", "onboard an external Git root or upgrade a 1.0 or 1.5 manager"),
         ("rollback", "restore an unchanged local transaction"),
     ):
         edit = command(name, help_text)
@@ -101,6 +101,32 @@ def parser():
     command("resume", "rebuild a read-only continuation packet").add_argument("task")
     board = command("board", "derive Goal evidence and handoff readiness")
     board.add_argument("--check", action="store_true", help="exit 1 unless all engineering gates pass")
+    board.add_argument("--engineering", action="store_true", help="explicit 1.5 technical gate only")
+    from .entry import MODES as INTENTS
+    skill = command("skill", "install or inspect the project-local awp-goal entry")
+    skill.add_argument("action", choices=("status", "context", "install"))
+    skill.add_argument("--mode", choices=INTENTS, help="classification supplied by the host")
+    skill.add_argument("--goal", help="select one existing Goal")
+    changes = skill.add_mutually_exclusive_group()
+    changes.add_argument("--dry-run", action="store_true")
+    changes.add_argument("--confirm", metavar="SHA256")
+    align = command("align", "preview, version and freeze delivery expectations")
+    align.add_argument("action", choices=("preview", "draft", "freeze", "status"))
+    align.add_argument("--file")
+    align.add_argument("--confirm", metavar="VERSION")
+    align.add_argument("--actor")
+    align.add_argument("--authority")
+    loop = command("loop", "inspect the outbox or send one bounded local event")
+    loop.add_argument("operation", choices=("prepare", "send", "status", "packet", "receipt"))
+    loop.add_argument("subject", nargs="?", help="prepare ACTION, packet TASK-ID or review, receipt EVENT-ID")
+    loop.add_argument("--file", help="strict JSON event for send")
+    for field in ("id", "actor", "session", "due", "task", "lease", "commit", "reason", "next-step"):
+        loop.add_argument("--" + field)
+    loop.add_argument("--mode", choices=MODES)
+    loop.add_argument("--playwright", help="trusted local playwright-core, only for check")
+    loop.add_argument("--browser-cache", help="trusted local browser cache")
+    delivery = command("delivery", "expected, actual, difference and evidence for a frozen Goal")
+    delivery.add_argument("--check", action="store_true", help="exit 1 unless a current integration candidate")
     assure = command("assure", "run all bound fixture tests and quality adapters")
     assure.add_argument("--playwright", help="explicit trusted playwright-core directory for web tests")
     assure.add_argument("--browser-cache", help="local directory of trusted Playwright browsers")
@@ -120,6 +146,54 @@ def dispatch(args):
     if cmd == "adopt":
         report = adopt(root)
         return report, int(bool(report["conflicts"]))
+    if cmd == "skill":
+        from . import entry
+        from .storage import require
+        from .view import project_view
+        from .transactions import transact
+        with locked(root, shared=not args.confirm):
+            ws = Workspace(root)
+            if args.action == "install":
+                require((args.dry_run or args.confirm) and not args.mode and not args.goal,
+                        "install requires --dry-run or --confirm TRANSACTION")
+                return transact(ws, args), 0
+            require(not args.dry_run and not args.confirm, "only install takes transaction options")
+            if args.action == "context":
+                return entry.context(ws, project_view(ws), args)
+            return entry.status(ws), 0
+    if cmd == "loop" and args.operation == "send":
+        from .loop import send
+        return send(root, args), 0
+    if cmd in ("align", "loop", "delivery"):
+        from .view import project_view
+        from .storage import require
+        with locked(root, shared=cmd != "align" or args.action in ("status", "preview")):
+            ws = Workspace(root)
+            require(ws.data["awp_version"] == VERSION, "migrate this manager before using 2.0 commands")
+            state = project_view(ws)
+            if cmd == "delivery":
+                report = state["delivery"]
+                return report, int(bool(state["errors"]) or (args.check and not report["qualified"]))
+            if cmd == "align":
+                from .alignment import align
+                return align(ws, state, args), int(bool(state["errors"]))
+            from .loop import prepare, packet
+            require(not state["errors"], " | ".join(state["errors"]))
+            require(not (args.file or args.playwright or args.browser_cache), "send-only options")
+            if args.operation != "prepare":
+                require(all(getattr(args, k) is None for k in
+                            ("actor", "id", "mode", "due", "task", "session", "lease", "commit", "reason", "next_step")),
+                        "event fields only apply to prepare")
+                require(bool(args.subject) == (args.operation != "status"), "check the expected loop argument")
+            if args.operation == "prepare":
+                require(args.subject in ACTIONS, "choose one of " + ", ".join(ACTIONS))
+                return prepare(state, args), 0
+            if args.operation == "packet":
+                return packet(ws, state, args.subject), 0
+            if args.operation == "receipt":
+                from .relay import lookup
+                return lookup(ws, state["alignment"]["version"], args.subject), 0
+            return state["loop"], 0
     if cmd == "assure":
         from .quality import assure
         report = assure(root, args)
@@ -138,7 +212,7 @@ def dispatch(args):
             if cmd == "resume":
                 return resume(ws, state, args.task), int(bool(state["errors"]))
             from .dashboard import board
-            data = board(state)
+            data = board(state, args.engineering)
             return data, int(bool(state["errors"]) or (args.check and not data["qualified"]))
     if cmd == "verify":
         from .verify import verify
@@ -172,7 +246,13 @@ def main(argv=None):
     as_json = getattr(args, "json", False)
     try:
         data, code = dispatch(args)
-        if not as_json and args.command == "board":
+        if not as_json and args.command == "align" and args.action == "preview":
+            from .alignment import render
+            print(render(data))
+        elif not as_json and args.command == "delivery":
+            from .delivery import render
+            print(render(data))
+        elif not as_json and args.command == "board":
             from .dashboard import render
             print(render(data))
         elif not as_json and args.command in ("doctor", "status"):
