@@ -70,7 +70,7 @@ def parser():
     schema.add_argument("kind", choices=sorted(SCHEMAS))
     for name, help_text in (
         ("plan", "validate and add a batch of Control/Scrum records"),
-        ("migrate", "onboard an external Git root or upgrade a 1.0, 1.5 or 2.0 manager"),
+        ("migrate", "onboard an external Git root or upgrade a 1.0, 1.5, 2.0 or 2.1 manager"),
         ("rollback", "restore an unchanged local transaction"),
     ):
         edit = command(name, help_text)
@@ -100,7 +100,7 @@ def parser():
     work.add_argument("--accept", help="current recovery fingerprint from resume")
     command("resume", "rebuild a read-only continuation packet").add_argument("task")
     board = command("board", "derive Goal evidence and handoff readiness")
-    board.add_argument("--check", action="store_true", help="exit 1 unless all engineering gates pass")
+    board.add_argument("--check", action="store_true", help="exit 1 unless the selected delivery or engineering gate passes")
     board.add_argument("--engineering", action="store_true", help="explicit 1.5 technical gate only")
     from .entry import MODES as INTENTS
     skill = command("skill", "install or inspect the project-local awp-goal entry")
@@ -120,6 +120,8 @@ def parser():
     align.add_argument("--confirm-semantics", metavar="SHA256", help="explicit Owner review of the compiled model")
     from .semantic_cli import register
     register(command("semantic", "inspect task-scoped knowledge, code and evidence"), shared)
+    from .bus_cli import register as register_bus
+    register_bus(command("bus", "智能体协作总线 (Agent Collaboration Bus) for a frozen project"))
     loop = command("loop", "inspect the outbox or send one bounded local event")
     loop.add_argument("operation", choices=("prepare", "send", "status", "packet", "receipt"))
     loop.add_argument("subject", nargs="?", help="prepare ACTION, packet TASK-ID or review, receipt EVENT-ID")
@@ -151,6 +153,9 @@ def dispatch(args):
     if cmd == "adopt":
         report = adopt(root)
         return report, int(bool(report["conflicts"]))
+    if cmd == "bus":
+        from .bus_cli import dispatch as bus_dispatch
+        return bus_dispatch(root, args)
     if cmd == "semantic":
         from .semantic_cli import dispatch as semantic_dispatch
         return semantic_dispatch(root, args)
@@ -171,7 +176,7 @@ def dispatch(args):
                 from .semantic_cli import task_context
                 return task_context(ws, project_view(ws, focused=True), args.task, args.goal, args.mode)
             if args.action == "context":
-                return entry.context(ws, project_view(ws), args)
+                return entry.context(ws, project_view(ws, with_board=True), args)
             return entry.status(ws), 0
     if cmd == "loop" and args.operation == "send":
         from .loop import send
@@ -181,10 +186,10 @@ def dispatch(args):
         from .storage import require
         with locked(root, shared=cmd != "align" or args.action in ("status", "preview")):
             ws = Workspace(root)
-            legacy_read = ws.data["awp_version"] == "2.0" and (
+            legacy_read = ws.data["awp_version"] in ("2.0", "2.1") and (
                 cmd == "delivery" or (cmd == "align" and args.action == "status")
                 or (cmd == "loop" and args.operation in ("receipt", "status")))
-            require(legacy_read or ws.data["awp_version"] == VERSION, "migrate before using 2.1 commands")
+            require(legacy_read or ws.data["awp_version"] == VERSION, "migrate before using 2.2 commands")
             state = project_view(ws, focused=cmd == "loop" and args.operation == "packet")
             if cmd == "delivery":
                 report = state["delivery"]
@@ -224,7 +229,7 @@ def dispatch(args):
             from .view import project_view
             if cmd == "work":
                 return work(ws, args), 0
-            state = project_view(ws)
+            state = project_view(ws, with_board=cmd == "board")
             if cmd == "resume":
                 return resume(ws, state, args.task), int(bool(state["errors"]))
             from .dashboard import board
@@ -253,7 +258,7 @@ def dispatch(args):
             return report, int(bool(report["conflicts"]))
         from .view import project_view
 
-        report = project_view(ws)
+        report = project_view(ws, with_board=cmd == "status")
         return report, int(bool(report["errors"]) or (cmd == "doctor" and not report["ready"]))
 
 
@@ -282,7 +287,7 @@ def main(argv=None):
         msg = str(exc)
         if isinstance(exc, subprocess.SubprocessError):
             msg = "tool invocation failed or timed out"
-        if getattr(args, "host", None) == "codex-prompt":
+        if args.command == "semantic" and getattr(args, "host", None) == "codex-prompt":
             print(json.dumps({"decision": "block", "reason": "AWP semantic guard: " + msg}, ensure_ascii=False))
             return 0
         if as_json:

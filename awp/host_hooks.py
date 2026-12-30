@@ -21,6 +21,7 @@ def guard(ws, state, args):
     require(lease and (lease["id"], lease["actor"], lease["session"]) == (args.lease, args.actor, args.session)
             and not flow["attention"] and flow["phase"] in ("RUNNING", "REPAIR")
             and not state["gaps"], "AWP lease is inactive or outside this session")
+    require("bus" not in flow or lease.get("ack_at"), "acknowledge the role packet before acting")
     worker = safe(ws.root, lease["checkout"])
     require(Path.cwd().resolve() == worker, "hook must run in the leased checkout")
     repository(worker)

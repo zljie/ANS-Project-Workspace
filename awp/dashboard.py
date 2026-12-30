@@ -27,6 +27,7 @@ def board(state, engineering=False):
     delivery = state.get("delivery")
     use_delivery = delivery is not None and not engineering
     return {
+        **({"delivery_board": state["delivery_board"]} if state.get("delivery_board") else {}),
         "scope": "integration candidate" if use_delivery else "engineering only",
         "engineering_qualified": technical,
         "alignment": state.get("alignment"), "loop": state.get("loop"), "delivery": delivery,
@@ -52,6 +53,9 @@ def render(data):
         "  ".join(f"{repo}@{rev}" for repo, rev in data["commits"].items()),
         "  ".join(f"{key}={result}" for key, result in q["checks"].items()),
     ]
+    if data.get("delivery_board"):
+        from .delivery_board import render as render_delivery
+        lines.extend(render_delivery(data["delivery_board"]))
     if data["delivery"]:
         lines.append("Gate " + data["scope"] + "  |  " + data["delivery"]["status"]
                      + "  |  loop " + data["loop"]["phase"])

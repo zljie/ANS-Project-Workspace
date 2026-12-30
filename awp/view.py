@@ -102,7 +102,7 @@ def inspect(ws, *, focused=False):
     else:
         gaps.append("ANS not instantiated, run instantiate with a trusted revision")
     selected = None
-    if focused and ws.data["awp_version"] == "2.1":
+    if focused and ws.data["awp_version"] in ("2.1", "2.2"):
         from .alignment import current
         body = current(ws)[0]
         if body and body.get("semantic"):
@@ -153,7 +153,7 @@ def inspect(ws, *, focused=False):
         ],
     }
     quality = None
-    if ws.data["awp_version"] in ("1.5", "2.0", "2.1"):
+    if ws.data["awp_version"] in ("1.5", "2.0", "2.1", "2.2"):
         try:
             policy = ws.module("control", "quality.json")
             if policy.exists():
@@ -161,7 +161,7 @@ def inspect(ws, *, focused=False):
                 context["quality"] = quality
         except Problem as exc:
             errors.append(f"quality: {exc}")
-    if ws.data["awp_version"] in ("2.0", "2.1"):
+    if ws.data["awp_version"] in ("2.0", "2.1", "2.2"):
         context["risks"] = rows["risk"]
         charter = ws.module("control", "charter.md")
         for name, path in (("charter", charter), ("guide", safe(ws.root, "AGENTS.md")),
@@ -169,7 +169,7 @@ def inspect(ws, *, focused=False):
             context[name] = sha(read_bytes(path)) if path.is_file() else None
     base_context = digest(context)
     alignment = None
-    if ws.data["awp_version"] in ("2.0", "2.1"):
+    if ws.data["awp_version"] in ("2.0", "2.1", "2.2"):
         from .alignment import observe
         try:
             alignment = observe(ws, base_context, repos)
@@ -236,7 +236,7 @@ def source_facts(ws, state):
     return result
 
 
-def project_view(ws, *, focused=False):
+def project_view(ws, *, focused=False, with_board=False, ledger=None):
     state = inspect(ws, focused=focused)
     tasks = source_facts(ws, state)
     invalid_baseline = bool(state["errors"])
@@ -275,12 +275,12 @@ def project_view(ws, *, focused=False):
     from .coordination import project
     state["coordination"] = {}
     try:
-        if ws.data["awp_version"] in ("1.5", "2.0", "2.1"):
+        if ws.data["awp_version"] in ("1.5", "2.0", "2.1", "2.2"):
             state["coordination"] = project(ws, state)
     except Problem as exc:
         state["errors"].append(f"handoff: {exc}")
         state["ready"] = False
-    if ws.data["awp_version"] in ("1.5", "2.0", "2.1"):
+    if ws.data["awp_version"] in ("1.5", "2.0", "2.1", "2.2"):
         from .quality import evaluate, projection
         try:
             state["quality"] = evaluate(ws, state)
@@ -293,11 +293,21 @@ def project_view(ws, *, focused=False):
         from .delivery import report
         from .alignment import references
         try:
-            state["loop"] = loop_project(ws, state)
             aligned = state["alignment"]
+            if aligned.get("bus") and ledger is None:
+                from . import relay
+                ledger = relay.ledger(ws, aligned["version"])[0]
+            state["loop"] = loop_project(ws, state, ledger)
             if aligned.get("impact", {}).get("tasks"):
                 aligned["impact"]["evidence"] = references(state)
-            state["delivery"] = report(ws, state)
+            state["delivery"] = report(ws, state, ledger)
+            if aligned.get("bus") and state["delivery"].get("missing"):
+                state["loop"]["attention"].append("EVIDENCE_MISSING")
+                state["loop"]["outbox"] = []
+            if aligned.get("bus") and with_board:
+                from .alignment import current
+                from .delivery_board import progress
+                state["delivery_board"] = progress(ws, state, current(ws)[0], ledger)
         except Problem as exc:
             state["errors"].append(f"relay: {exc}")
             state["loop"] = {"phase": "INVALID"}

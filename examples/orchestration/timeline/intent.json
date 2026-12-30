@@ -1,0 +1,163 @@
+{
+  "schema": "awp-intent/1",
+  "project": "timeline",
+  "goal": "GOAL-1",
+  "track": "full",
+  "brief": "交付 v1.1 时间轴，补片仅修正中段，逐段音画时间点一致，回读最终路径。",
+  "terms": [
+    {
+      "name": "时间轴补片交付",
+      "definition": "交付 v1.1 时间轴，补片仅修正中段，逐段音画时间点一致，回读最终路径。",
+      "boundary": "导出成功只证明完成写入。"
+    }
+  ],
+  "frames": [
+    {
+      "role": "设计",
+      "trigger": "确认需求",
+      "see": "时间轴补片交付",
+      "action": "核对反例",
+      "before": "待核查",
+      "after": "确定验收边界",
+      "case": "CASE-2"
+    },
+    {
+      "role": "实施",
+      "trigger": "生成候选",
+      "see": "时间轴补片交付",
+      "action": "保存或导出",
+      "before": "待核查",
+      "after": "已保存",
+      "case": "CASE-1"
+    },
+    {
+      "role": "独立 QA",
+      "trigger": "交付前复核",
+      "see": "时间轴补片交付",
+      "action": "独立读回",
+      "before": "待核查",
+      "after": "核对路径与版本",
+      "case": "CASE-1"
+    }
+  ],
+  "questions": [
+    {
+      "decision": "DEC-1",
+      "kind": "product",
+      "question": "能否仅依赖成功响应？",
+      "options": [
+        {
+          "id": "separate",
+          "outcome": "独立读回最终版本与内容"
+        },
+        {
+          "id": "same",
+          "outcome": "无法确认实际成果"
+        }
+      ],
+      "recommended": "separate",
+      "selected": "separate"
+    }
+  ],
+  "cases": [
+    {
+      "id": "CASE-1",
+      "task": "TASK-1",
+      "ac": "AC-1",
+      "given": "临时目录内的合成数据",
+      "when": "执行后在独立进程回读",
+      "then": "交付 v1.1 时间轴，补片仅修正中段，逐段音画时间点一致，回读最终路径。",
+      "driver": "python-json",
+      "entry": "app.py",
+      "steps": [
+        {
+          "send": {
+            "op": "export"
+          },
+          "expect": {
+            "status": "exported"
+          }
+        },
+        {
+          "send": {
+            "op": "read"
+          },
+          "expect": {
+            "path": "timeline.json",
+            "sha256": "39cb1131b038562f0e106371818b16bbbf513481f59c6c0c7409d332283c4b44",
+            "revision": "v1.1",
+            "max_drift_ms": "0",
+            "path_on_disk": "True"
+          }
+        }
+      ]
+    },
+    {
+      "id": "CASE-2",
+      "task": "TASK-1",
+      "ac": "AC-1",
+      "given": "无充分证据",
+      "when": "先查未导出目录",
+      "then": "显示未导出",
+      "driver": "python-json",
+      "entry": "app.py",
+      "steps": [
+        {
+          "send": {
+            "op": "missing"
+          },
+          "expect": {
+            "state": "not_exported"
+          }
+        }
+      ]
+    }
+  ],
+  "slices": [
+    {
+      "task": "TASK-1",
+      "depends": [],
+      "paths": [
+        "timeline.json"
+      ],
+      "resources": [
+        "db:sample"
+      ]
+    }
+  ],
+  "actors": {
+    "lead": "lead",
+    "developers": [
+      "maker"
+    ],
+    "reviewers": [
+      "checker"
+    ]
+  },
+  "bus": {
+    "schema": "awp-bus/1",
+    "product": "designer",
+    "design_session": "design-1",
+    "risk": "standard",
+    "assets": [
+      {
+        "id": "timeline",
+        "task": "TASK-1",
+        "path": "timeline.json",
+        "case": "CASE-1",
+        "kind": "document",
+        "revision": "v1.1",
+        "readback": 2
+      }
+    ],
+    "heavy": [],
+    "experts": []
+  },
+  "limits": {
+    "seconds": 3600,
+    "workers": 2,
+    "lease_seconds": 600,
+    "attempts": 4,
+    "dispatches": 18
+  }
+}

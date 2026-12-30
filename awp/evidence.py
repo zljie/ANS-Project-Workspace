@@ -17,6 +17,7 @@ FOLDERS = {
     "acceptance": "acceptance",
     "raw": "raw",
     "independent": "independent",
+    "delivery-candidate": "candidates",
 }
 SECRET = re.compile(
     r"(?i)(?:-----BEGIN .*PRIVATE KEY|(?:password|passwd|secret|token|api[-_]?key)"

@@ -87,8 +87,8 @@ def _migration(ws, args):
     data = copy.deepcopy(ws.data)
     if not args.source:
         old = data["awp_version"]
-        require(old in ("1.0", "1.5", "2.0") and not (args.id or args.authorization),
-                "expected a 1.0/1.5/2.0 workspace, or specify --source, --id and --authorization")
+        require(old in ("1.0", "1.5", "2.0", "2.1") and not (args.id or args.authorization),
+                "expected a 1.0/1.5/2.0/2.1 workspace, or specify --source, --id and --authorization")
         from .view import project_view
         state = project_view(ws)
         require(not state["errors"], "resolve integrity or binding errors before upgrade: "
@@ -100,10 +100,10 @@ def _migration(ws, args):
         require(not any(x["in_flight"] or x["conflicts"] for x in state["legacy_review"].values()),
                 "resolve legacy ownership first")
         # Older projects may already use these names for unrelated custom documents.
-        reserved = []
-        if old == "2.0":
+        reserved = [("evidence", "candidates")]
+        if old in ("2.0", "2.1"):
             from .loop import inactive
-            require(inactive(state["loop"]), "stop open 2.0 relay work and resolve leases before upgrading")
+            require(inactive(state["loop"]), f"stop open {old} relay work and resolve leases before upgrading")
         else:
             reserved += [("control", "contracts"), ("scrum", "loops"), ("evidence", "independent")]
         cache = ws.local("code-index")

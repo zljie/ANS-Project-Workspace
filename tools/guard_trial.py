@@ -22,7 +22,7 @@ def guard_args(lab, host):
                           "--session", lab.packet["session"]]))
 
 
-def git_trial(lab, worker):
+def git_trial(lab, worker, *, bus=False):
     hooks = lab.root / "only-this-command"
     hooks.mkdir()
     hook = hooks / "pre-commit"
@@ -36,6 +36,16 @@ def git_trial(lab, worker):
         lab.git(worker, "add", "--", name)
         cmd = ["git", "-c", "core.hooksPath=" + str(hooks), "-c", "user.name=lab",
                "-c", "user.email=fixture@example.invalid", "commit", "-m", "controlled guard trial"]
+        if bus and allowed:
+            unacknowledged = subprocess.run(cmd, cwd=worker, env=lab.env, capture_output=True, timeout=60, text=True)
+            reason = unacknowledged.stdout + unacknowledged.stderr
+            check(unacknowledged.returncode and "acknowledge the role packet" in reason
+                  and lab.git(worker, "rev-parse", "HEAD") == before, "unsigned assignment passed hook")
+            (lab.root / "before-ack.log").write_text(reason)
+            signed = lab.bus_client.send("ack", lab.worker)
+            result.append(dict(path=name, allowed=False, exit=unacknowledged.returncode, before=before,
+                               after=before, marker="missing ack", subsequent_ack=signed["receipt"],
+                               log_sha256=hashlib.sha256(reason.encode()).hexdigest()))
         proc = subprocess.run(cmd, cwd=worker, env=lab.env, capture_output=True, timeout=60, text=True)
         observed = proc.stdout + proc.stderr
         after = lab.git(worker, "rev-parse", "HEAD")
@@ -159,10 +169,11 @@ def run(args):
     folder = fresh_dir("guard")
     print(folder.relative_to(ROOT), flush=True)
     lab = ReportLab(folder, args.entry, args.ans_source)
-    lab.setup_report()
+    lab.setup_report(bus=args.bus)
     worker = lab.ws / lab.packet["checkout"]
     check(worker == lab.ws / ".awp-local/workers" / lab.packet["lease"] / "code", "unrecognized checkout")
-    result = dict(entry=args.entry, git=lab.git(worker, "--version"), commits=git_trial(lab, worker))
+    result = dict(entry=args.entry, git=lab.git(worker, "--version"), bus=args.bus,
+                  commits=git_trial(lab, worker, bus=args.bus))
     if args.codex:
         result["codex"] = codex_trial(lab, worker, args.codex)
     else:
@@ -178,5 +189,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--entry", choices=("source", "zip"), default="source")
     parser.add_argument("--ans-source", type=Path, required=True)
+    parser.add_argument("--bus", action="store_true", help="require an Agent Collaboration Bus acknowledgement")
     parser.add_argument("--codex", type=Path, help="optional exact, reviewed local CLI path")
     run(parser.parse_args())

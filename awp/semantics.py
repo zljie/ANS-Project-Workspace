@@ -138,6 +138,12 @@ def affected(ws, state, result):
              and (non_code or symbols.intersection(b.values()))]
     result["changed_inputs"] = sorted(non_code)
     cases = {b["case"] for b in links}
+    if "bus" in state["loop"]:
+        registry = state["loop"]["bus"]
+        result.update(delivery_candidate=registry["current"],
+                      affected_assets=[a["id"] for a in body["intent"]["bus"]["assets"]
+                                       if a["task"] == result["task"] and a["path"] in result["changed"]],
+                      invalidate="all candidate evidence on a changed snapshot")
     result.update(version=version, mappings=links, rules=[r["id"] for r in spec["rules"] if r["case"] in cases],
                   evidence=state["loop"].get("evidence", []))
 
@@ -175,6 +181,14 @@ def trace(ws, state, ref):
                    case, binding["commit"], binding["tree"], *ids, *observation.values(),
                    *(s["path"] for s in item["symbols"]), *(s["symbol"] for s in item["symbols"]),
                    *(r["id"] for r in rules), *(r["target"] for r in concept["relations"])}
+        if body["intent"].get("bus"):
+            from . import bus
+            actor_map = bus.roles(body["intent"])
+            matches.update(actor_map)
+            assets = [a for a in body["intent"]["bus"]["assets"] if a["case"] == case]
+            observation["delivery_candidate"] = report.get("delivery_candidate") or report.get("last_rejected")
+            matches.add(observation["delivery_candidate"])
+            matches.update(a[k] for a in assets for k in ("path", "id"))
         if actual:
             matches.add(actual["observation"])
         if ref not in matches:
@@ -183,6 +197,9 @@ def trace(ws, state, ref):
         engineering = dict(Goal=link["goal"], Story=link["story"], Task=task,
                            Agent=body["intent"]["actors"], Decision=concept["decision"],
                            Commit=binding["commit"], Evidence=observation, Acceptance=case)
+        if body["intent"].get("bus"):
+            engineering.update(DeliveryCandidate=observation["delivery_candidate"], Assets=assets,
+                               AgentRoles=actor_map)
         observed = []
         if actual and observation["raw"]:
             raw = evidence.read(ws, "raw", observation["raw"])

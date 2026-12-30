@@ -95,7 +95,7 @@ class RelayFixture(Sandbox):
 
     def trace(self, proc, expected):
         super().trace(proc, expected)
-        if not proc.stdout or "--json" not in proc.args or not ({"delivery", "loop", "align", "skill"} & set(proc.args)):
+        if not proc.stdout or "--json" not in proc.args or not ({"delivery", "loop", "align", "skill", "bus"} & set(proc.args)):
             return
         dest = Path(os.environ["AWP_TEST_TRACE"]).parent / "relay"
         dest.mkdir(exist_ok=True)
@@ -106,7 +106,9 @@ class RelayFixture(Sandbox):
                        "phase", "status", "version", "revision", "event", "duplicate", "evidence",
                        "qualified", "differences", "cases", "owner_acceptance", "error",
                        "mode", "route", "engineering", "independent", "stage", "receipt",
-                       "candidate", "semantic", "observation", "quality_receipt") if k in data}}
+                       "candidate", "semantic", "observation", "quality_receipt", "delivery_candidate",
+                       "observations", "review", "last_rejected", "attention", "rejection", "dispatch",
+                       "message", "lease", "ack", "notifications") if k in data}}
             stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
         if "delivery" in proc.args and data.get("cases"):
             if "semantic" in data:
@@ -119,7 +121,7 @@ class RelayFixture(Sandbox):
                     raw = src.read_bytes()
                     (folder / (hashlib.sha256(raw).hexdigest() + ".md")).write_bytes(raw)
             for domain, folder in (("Control", "contracts"), ("Scrum", "loops"), ("Evidence", "independent"),
-                                   ("Evidence", "checks"), ("Evidence", "raw"), ("Evidence", "runs"),
+                                   ("Evidence", "checks"), ("Evidence", "candidates"), ("Evidence", "raw"), ("Evidence", "runs"),
                                    ("Evidence", "verifications"), ("Evidence", "artifacts")):
                 root = self.ws / ("Project-" + domain) / folder
                 for src in root.rglob("*"):

@@ -25,7 +25,7 @@ def packed(value):
 
 
 class ReportLab(Lab):
-    def setup_report(self, project="weekly", policy="download", adapter=(), **options):
+    def setup_report(self, project="weekly", policy="download", adapter=(), *, bus=False, **options):
         shutil.copytree(EXAMPLE / "code", self.code)
         if "approval_version" in options:
             file = self.code / "approval.json"
@@ -54,14 +54,24 @@ class ReportLab(Lab):
                 self.verified.append(dict(kind=kind, name=name, path=path, line=item["line"], symbol=item["id"]))
             self.intent["semantics"] = profile(project, self.index["index"], link, policy)
             save(self.root / "intent.json", self.intent)
+        if bus:
+            from bus_fixture import Client, enable
+            enable(self.intent)
+            save(self.root / "intent.json", self.intent)
         self.preview = self.call("align", "preview", "--file", "intent.json")
         self.version = self.preview["version"]
-        self.call("align", "draft", "--file", "intent.json", "--confirm", self.version)
+        self.call("align", "draft", "--file", "intent.json", "--confirm", self.version,
+                  *(["--actor", "designer"] if bus else []))
         confirmation = ["--confirm-semantics", self.preview["semantic"]["confirmation"]] if policy else []
         self.call("align", "freeze", "--actor", "owner-ref", "--authority", "fixture:semantic-review",
                   "--confirm", self.version, *confirmation)
         self.event("start", mode="delegated")
-        self.packet = self.take(TASK, "maker", "worker")
+        if bus:
+            self.bus_client = Client(lambda *a, code=0: self.call(*a, expected=code), self.version)
+            self.worker = self.bus_client.take("implementation", "worker", ack=False)
+            self.packet = self.bus_client.packet(self.worker)
+        else:
+            self.packet = self.take(TASK, "maker", "worker")
 
     def measure(self, modern, repeats=3):
         samples = []

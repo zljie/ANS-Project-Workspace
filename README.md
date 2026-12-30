@@ -1,6 +1,6 @@
-# ANS Project Workspace 2.1
+# ANS Project Workspace 2.2
 
-**Project Ontology + Code Intelligence + Semantic Hooks**
+**Project Delivery Orchestration · 项目交付编排**
 
 在一个 AWP 工作空间里协作交付一个项目。代码可以分布在独立的 Git 仓库。用日常语言提出需要，先看用户将看到的结果，再让开发与独立验收接手同一版本。项目文件保存决定和事实，换会话后仍能核对进度。没有常驻服务，基础 CLI 不依赖 IDE 或模型。
 
@@ -8,7 +8,20 @@
 
 在已安装 [awp-goal](skills/awp-goal/SKILL.md) 的项目根里可以直接这样说。Agent 会先查 Goal、约束和现有实现。需要产品决定时展示场景和选项。如果只想讨论，可以说“只评审方案，先别写代码”。技能本身不赋予写入、派工或发布权限。
 
-[快速上手](docs/CLI.md) · [语义操作指南](docs/release-v2.1/CLI.md) · [设计](docs/release-v2.1/DESIGN.md) · [发布与迁移](docs/release-v2.1/RELEASE.md) · [验收记录](docs/release-v2.1/VERIFICATION.md) · [过程记录](docs/release-v2.1/SPRINT.md)
+[快速上手](docs/CLI.md) · [编排与看板](docs/release-v2.2/CLI.md) · [设计与边界](docs/release-v2.2/DESIGN.md) · [发布与迁移](docs/release-v2.2/RELEASE.md) · [验收记录](docs/release-v2.2/VERIFICATION.md) · [过程记录](docs/release-v2.2/SPRINT.md) · [语义操作指南](docs/release-v2.1/CLI.md)
+
+## 从保存成功到可交付
+
+“平台返回了 200，九条规则都生效了吗？” 通过[智能体协作总线（Agent Collaboration Bus）](docs/release-v2.2/CLI.md)，负责人可让研发配置和独立 QA 分别接收冻结的工作包。产品设计明确要读回什么，高风险工作增加独立审查。QA 在独立进程里读到八条时，当前 AC 失败。修复版必须提供自己的完整证据。
+
+~~~sh
+python3 -B tools/build.py
+python3 -B tools/orchestration_trial.py --entry zip --ans-source "$ANS"
+~~~
+
+两个[合成项目](examples/orchestration/)依次核对配置、Skill 正文、Schema 和版本，再核对导出时间轴的实际文件与分段偏移。每例在 `dist/orchestration/` 新建独立目录。可直接从结果里的角色租约、证据引用和候选变化定位问题。只用本地 CLI，无需群聊、网络或模型。
+
+用 `board --check` 核对当前候选的业务验收，`bus trace` 反查前一候选为何失效。工程自测、独立验证、Owner 接受和实际发布分别呈现。已有项目可继续使用原工作流。
 
 ## 从一个业务问题开始
 
@@ -43,6 +56,7 @@ python3 -B tools/demo.py --entry zip --ans-source "$ANS" \
 | 查清需求 | `skill context`、`align preview`、`align draft`、`align freeze` | 术语、关键问题、分镜、约束、受影响项和版本 |
 | 按任务查知识及影响 | `semantic index`、`propose`、`context`、`impact`、`trace` | 复核候选、绑定的代码版本、静态依赖、过期原因与独立观测 |
 | 交接与续接 | `loop status`、`loop prepare`、`loop send`、`loop receipt`、`loop packet` | 条件满足才提供任务，租约、期限、工作副本和结果都有据可查 |
+| 智能体协作总线 | `bus inbox`、`receive`、`packet`、`complete`、`submit`、`check`、`trace` | 角色就绪、租约、工件、候选、剩余用例、风险审查和处置意见 |
 | 保留已有工作流 | `work`、`resume`、`doctor`、`status`、`schema`、`upgrade --dry-run` | 旧交接、现场前提、可导出的契约、ANS 差异预演 |
 | 技术质量 | `verify`、`assure`、`board --engineering --check` | 单项测试、具名正反例和工程层检查 |
 | 交付核对 | `delivery --check`、`board --check` | 当前版本、候选提交、独立业务路径、差异、证据及未做事项 |
@@ -58,6 +72,6 @@ python3 -B tools/demo.py --entry zip --ans-source "$ANS" \
 | [ANS](docs/Project-ANS.md) | 框架精确版本锁、项目覆盖、角色、执行绑定和上下文 |
 | [Evidence](docs/Project-Evidence.md) | 工件、命令、观察、条件核验与已经发生的外部回执。业务决定归 Control 与 Owner |
 
-本轮位于 `release/v2.1`，从 [2.0 发布提交](https://github.com/zljie/ANS-Project-Workspace/commit/8ac73c864f4bab9f4ec7b0c1529e6946b1a7bef1) 开始，沿用讨论基线 `main@d7f19312aa042a07a8472980d52209a68d337e33` 和本轮确认的增量。`main` 保留设计。
+本轮位于 `release/v2.2`，从 [2.1 发布提交](https://github.com/zljie/ANS-Project-Workspace/commit/d7cc139c05b5f7bfccc74715f3af0ede46c23ca1) 开始，沿用讨论基线 `main@d7f19312aa042a07a8472980d52209a68d337e33` 和本轮确认的增量。`main` 保留设计。
 
 [文件与恢复](docs/Records.md) · [分支约定](docs/Branch-Policy.md) · [设计来源](docs/release-v2.1/REFERENCES.md) · [2.0 交接协议](docs/release-v2.0/PROTOCOL.md) · [1.5 指南](docs/CLI-1.5.md) · [1.0 指南](docs/CLI-1.0.md)

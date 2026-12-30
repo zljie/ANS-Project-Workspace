@@ -1,0 +1,222 @@
+{
+  "schema": "awp-intent/1",
+  "project": "configuration",
+  "goal": "GOAL-1",
+  "track": "full",
+  "brief": "九条规则全部落盘，同名平台 Skill 的正文 2.0 按对象数组返回，缺证据保留未知。",
+  "terms": [
+    {
+      "name": "规则配置交付",
+      "definition": "九条规则全部落盘，同名平台 Skill 的正文 2.0 按对象数组返回，缺证据保留未知。",
+      "boundary": "空数组无法区分两种 Schema。到期提醒不能证明付款。"
+    }
+  ],
+  "frames": [
+    {
+      "role": "设计",
+      "trigger": "确认需求",
+      "see": "规则配置交付",
+      "action": "核对反例",
+      "before": "待核查",
+      "after": "确定验收边界",
+      "case": "CASE-2"
+    },
+    {
+      "role": "实施",
+      "trigger": "生成候选",
+      "see": "规则配置交付",
+      "action": "保存或导出",
+      "before": "待核查",
+      "after": "已保存",
+      "case": "CASE-1"
+    },
+    {
+      "role": "独立 QA",
+      "trigger": "交付前复核",
+      "see": "规则配置交付",
+      "action": "独立读回",
+      "before": "待核查",
+      "after": "核对路径与版本",
+      "case": "CASE-1"
+    }
+  ],
+  "questions": [
+    {
+      "decision": "DEC-1",
+      "kind": "product",
+      "question": "能否仅依赖成功响应？",
+      "options": [
+        {
+          "id": "separate",
+          "outcome": "独立读回最终版本与内容"
+        },
+        {
+          "id": "same",
+          "outcome": "无法确认实际成果"
+        }
+      ],
+      "recommended": "separate",
+      "selected": "separate"
+    }
+  ],
+  "cases": [
+    {
+      "id": "CASE-1",
+      "task": "TASK-1",
+      "ac": "AC-1",
+      "given": "临时目录内的合成数据",
+      "when": "执行后在独立进程回读",
+      "then": "九条规则全部落盘，同名平台 Skill 的正文 2.0 按对象数组返回，缺证据保留未知。",
+      "driver": "python-json",
+      "entry": "app.py",
+      "steps": [
+        {
+          "send": {
+            "op": "save"
+          },
+          "expect": {
+            "status": "200"
+          }
+        },
+        {
+          "send": {
+            "op": "read"
+          },
+          "expect": {
+            "path": "rules.json",
+            "sha256": "f86276c96a34c704a1f13339c1ce4564f76b78cc29b3d9852fd81330d809c9b1",
+            "count": "9",
+            "body": "body-2.0",
+            "platform": "platform-1.0",
+            "release": "rev-2.0",
+            "schema": "object",
+            "object_array": "True",
+            "string_array": "False",
+            "skill_path": "skill.md",
+            "skill_sha": "d511576fc59e77780dbd1762882e26271bad565c6c9e3a0bf805e9f0efea52c1",
+            "schema_path": "schema.json",
+            "schema_sha": "78870c9e203bc1f9dd580c73b9c9659b976f26184bfa469fc50d5be8deb89a96",
+            "release_path": "release.json",
+            "release_sha": "ce75bc251bea4572f31b3799488425f0f8eab4ef393cf376ee2275c76cc03192"
+          }
+        }
+      ]
+    },
+    {
+      "id": "CASE-2",
+      "task": "TASK-1",
+      "ac": "AC-1",
+      "given": "无充分证据",
+      "when": "核对空样本",
+      "then": "保留不确定性",
+      "driver": "python-json",
+      "entry": "app.py",
+      "steps": [
+        {
+          "send": {
+            "op": "ambiguity"
+          },
+          "expect": {
+            "empty_matches_both": "True",
+            "payment": "unknown",
+            "result": "unknown"
+          }
+        }
+      ]
+    }
+  ],
+  "slices": [
+    {
+      "task": "TASK-1",
+      "depends": [],
+      "paths": [
+        "adapter.json",
+        "release.json",
+        "schema.json",
+        "skill.md"
+      ],
+      "resources": [
+        "db:sample"
+      ]
+    }
+  ],
+  "actors": {
+    "lead": "lead",
+    "developers": [
+      "maker"
+    ],
+    "reviewers": [
+      "checker"
+    ]
+  },
+  "bus": {
+    "schema": "awp-bus/1",
+    "product": "designer",
+    "design_session": "design-1",
+    "risk": "high",
+    "assets": [
+      {
+        "id": "rules",
+        "task": "TASK-1",
+        "path": "rules.json",
+        "case": "CASE-1",
+        "kind": "configuration",
+        "revision": "rules-9",
+        "readback": 2
+      },
+      {
+        "id": "skill",
+        "task": "TASK-1",
+        "path": "skill.md",
+        "case": "CASE-1",
+        "kind": "skill",
+        "revision": "v2.0",
+        "readback": 2,
+        "fields": {
+          "path": "skill_path",
+          "sha256": "skill_sha"
+        }
+      },
+      {
+        "id": "schema",
+        "task": "TASK-1",
+        "path": "schema.json",
+        "case": "CASE-1",
+        "kind": "schema",
+        "revision": "v2.0",
+        "readback": 2,
+        "fields": {
+          "path": "schema_path",
+          "sha256": "schema_sha"
+        }
+      },
+      {
+        "id": "release",
+        "task": "TASK-1",
+        "path": "release.json",
+        "case": "CASE-1",
+        "kind": "release",
+        "revision": "v2.0",
+        "readback": 2,
+        "fields": {
+          "path": "release_path",
+          "sha256": "release_sha"
+        }
+      }
+    ],
+    "heavy": [],
+    "experts": [
+      {
+        "actor": "auditor",
+        "role": "reviewer"
+      }
+    ]
+  },
+  "limits": {
+    "seconds": 3600,
+    "workers": 2,
+    "lease_seconds": 600,
+    "attempts": 4,
+    "dispatches": 18
+  }
+}

@@ -25,25 +25,25 @@ def utc():
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
 
 
-def host_command():
+def host_command(effort=EFFORT):
     cli = shutil.which("codex")
     if not cli:
         raise RuntimeError("codex unavailable")
     return [cli, "exec", "--ephemeral", "--sandbox", "read-only", "--no-subagents",
             "--no-read-memories", "--web-search", "disabled", "--ignore-user-config",
-            "--model", MODEL, "--effort", EFFORT, "--json"]
+            "--model", MODEL, "--effort", effort, "--json"]
 
 
-def native(prompt, fields):
+def native(prompt, fields, *, effort=EFFORT):
     """One stateless model call, no generated programs or tools allowed by the exercise."""
     with tempfile.TemporaryDirectory(prefix="awp-host-fixture-") as directory:
         root = Path(directory).resolve()
         schema = {"type": "object", "properties": {k: {"type": "string"} for k in fields},
                   "required": list(fields), "additionalProperties": False}
         (root / "reply.json").write_text(json.dumps(schema))
-        command = [*host_command(), "--skip-git-repo-check", "--output-schema", "reply.json", "-"]
+        command = [*host_command(effort), "--skip-git-repo-check", "--output-schema", "reply.json", "-"]
         start = time.monotonic()
-        record = dict(model_requested=MODEL, effort_requested=EFFORT, started=utc(),
+        record = dict(model_requested=MODEL, effort_requested=effort, started=utc(),
                       prompt_sha256=digest(prompt.encode()), result="BLOCKED")
         try:
             proc = subprocess.run(command, cwd=root, input=prompt.encode(), capture_output=True,
@@ -59,10 +59,16 @@ def native(prompt, fields):
                                      if word in errors), "host command failed")
             return record
         replies, unexpected = [], []
+        threads = turns = 0
         for line in proc.stdout.splitlines():
             item = json.loads(line)
             if item.get("type") == "thread.started":
+                threads += 1
                 record["thread_sha256"] = digest(item["thread_id"].encode())
+            if item.get("type") == "turn.failed":
+                unexpected.append("failed turn")
+            if item.get("type") == "item.started" and item["item"]["type"] not in ("reasoning", "agent_message"):
+                unexpected.append(item["item"]["type"])
             if item.get("type") == "item.completed":
                 content = item["item"]
                 if content["type"] == "agent_message":
@@ -70,8 +76,10 @@ def native(prompt, fields):
                 elif content["type"] != "reasoning":
                     unexpected.append(content["type"])
             if item.get("type") == "turn.completed":
+                turns += 1
                 record["usage"] = item.get("usage")
-        if not replies or not record.get("thread_sha256") or unexpected:
+        record.update(threads=threads, completed_turns=turns, other_items=unexpected)
+        if len(replies) != 1 or threads != 1 or turns != 1 or not record.get("thread_sha256") or unexpected:
             return {**record, "reason": "missing receipt or unexpected tool use"}
         reply = json.loads(replies[-1])
         if not isinstance(reply, dict) or set(reply) != set(fields) or any(

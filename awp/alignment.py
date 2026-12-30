@@ -34,6 +34,7 @@ def current(ws, *, latest=None):
         path = safe(directory, filename)
         body = validate("contract", load(path))
         require("limits" in body["intent"], "missing normalized budget")
+        require(("bus" in body["intent"]) == ("bus_homes" in body), "incomplete collaboration contract")
         spec = body["intent"].get("semantics")
         pin = body.get("semantic")
         require(bool(spec) == bool(pin) and (not spec or (
@@ -60,7 +61,7 @@ def current(ws, *, latest=None):
                     "freeze belongs to a different version")
             require(freeze.get("semantic") == (digest(pin) if pin else None),
                     "missing or changed semantic confirmation")
-            if not body["basis"] and body["material_decisions"]:
+            if not body["basis"] and (body["material_decisions"] or body.get("bus_homes")):
                 approved[ref] = (body["intent"]["goal"], digest(freeze))
             files.remove(approval)
         if mark and mark["serial"] == n:
@@ -171,6 +172,7 @@ def observe(ws, context, repos):
         status = "DRIFT"
     return {"status": status, "goal": intent["goal"], "version": version, "contract": name,
             **({"semantic": body["semantic"]} if body.get("semantic") else {}),
+            **({"bus": intent["bus"]} if intent.get("bus") else {}),
             "authority": freeze["authority"] if freeze else None, "locally_proven": locally_proven,
             "track": intent["track"], "limits": intent["limits"], "trace": body["trace"],
             "superseded": body["superseded"], "approval": approval(body), "basis": body["basis"],
@@ -179,17 +181,19 @@ def observe(ws, context, repos):
 
 
 def approval(body):
-    return "owner" if body.get("semantic") or (body["material_decisions"] and not body["basis"]) else "goal"
+    return "owner" if body.get("semantic") or ((body["material_decisions"] or body.get("bus_homes")) and not body["basis"]) else "goal"
 
 
 def prior_approval(intent, previous, parent, freeze, state, trace, pins):
     """Retain an already validated product choice only for unchanged or narrower engineering work."""
-    if (not previous or not freeze or not previous["material_decisions"]
+    if (not previous or not freeze or not (previous["material_decisions"] or previous.get("bus_homes"))
             or state["alignment"]["status"] != "FROZEN" or not state["delivery"]["qualified"]
             or state["base_context"] != previous["context"]
             or trace != previous["trace"] or pins != previous["protected"]):
         return None
     old = previous["intent"]
+    if old.get("bus") != intent.get("bus"):
+        return None
     # The fast path has already checked its one-file subset and unchanged cases/roles.
     if intent["track"] == "full":
         if (any(old[k] != intent[k] for k in
@@ -347,6 +351,7 @@ def references(state):
     if quality:
         ids.append(quality["id"])
     ids.extend(state.get("loop", {}).get("evidence", []))
+    ids.extend(state.get("loop", {}).get("bus", {}).get("registry", []))
     return ids
 
 
@@ -395,13 +400,18 @@ def propose(ws, state, path):
         if ws.local("loop-heads/" + old_version + ".json").exists():
             rows_then, _, _ = ledger(ws, old_version)
             if rows_then:
-                earlier = rows_then[-1]["state"]["evidence"]
+                prior = rows_then[-1]["state"]
+                earlier = prior["evidence"] + prior.get("bus", {}).get("registry", [])
         for key, values in impact(prior_goal, earlier).items():
             superseded[key] = sorted(set(superseded[key]).union(values))
     from .semantics import proposal
     extra, review = proposal(ws, state, intent, trace, prior_goal)
+    from . import bus
+    pins22, review22 = bus.proposal(ws, state, intent, tasks, prior_goal)
     basis = None if extra else prior_approval(
         intent, prior_goal if prior_goal is previous else None, parent, frozen, state, trace, pins)
+    if intent.get("bus") and intent["track"] == "fast":
+        require(basis, "fast path must reuse a validated Owner decision")
     if basis:
         superseded["decisions"] = []
     body = validate("contract", dict(
@@ -409,7 +419,7 @@ def propose(ws, state, path):
         context=state["base_context"], commits=state["candidate"]["commits"],
         branches={k: repo["branch"] for k, repo in state["repositories"].items()},
         trace=trace, glossary=sha(page) if page else None, protected=pins,
-        material_decisions=material, superseded=superseded, basis=basis, **extra,
+        material_decisions=material, superseded=superseded, basis=basis, **extra, **pins22,
     ))
     require(len(encode(body)) <= 500_000, "contract exceeds 500KB")
     pending = [q for q in intent["questions"] if q["selected"] is None]
@@ -420,7 +430,7 @@ def propose(ws, state, path):
                    decisions=[rows["decision"][q["decision"]] for q in intent["questions"]],
                    choices=intent["questions"], trace=trace, limits=intent["limits"], actors=actors,
                    slices=intent["slices"], cases=intent["cases"], commits=body["commits"],
-                   protected=pins, impact=superseded, approval=approval(body), basis=basis, **review)
+                   protected=pins, impact=superseded, approval=approval(body), basis=basis, **review, **review22)
     return body, page, preview
 
 
@@ -433,15 +443,20 @@ def align(ws, state, args):
     writable(ws)
     require(not state["errors"] and not state["gaps"], " | ".join(state["errors"] + state["gaps"]))
     if args.action in ("draft", "preview"):
-        require(args.file and not args.actor and not args.authority, "use --file for preview or draft")
+        require(args.file and not args.authority, "use --file for preview or draft")
         body, page, preview = propose(ws, state, args.file)
+        if "bus" in preview and args.action == "draft":
+            expected = preview["bus"]["designer"] if preview["track"] == "full" else preview["actors"]["lead"]
+            require(args.actor == expected, "design draft must identify the registered product actor or fast-path lead")
+        else:
+            require(not args.actor, "unexpected actor")
         if args.action == "preview":
             require(not args.confirm, "preview takes no confirmation")
             return preview
         require(args.confirm == preview["version"], "stale draft, repeat align preview")
         loop = state.get("loop", {})
         require(loop.get("phase") in (None, "NOT_STARTED", "CANDIDATE", "STOPPED", "BLOCKED")
-                and not loop.get("leases") and not loop.get("verification"),
+                and not loop.get("leases") and not loop.get("verification") and not loop.get("bus", {}).get("jobs"),
                 "stop and isolate running work before replacing the contract")
         if page:
             write(ws.module("wiki", glossary_name(body["glossary"])), page, reuse=True)
@@ -467,6 +482,9 @@ def align(ws, state, args):
     require(not any(t["blockers"] for t in tasks.values()), "resolve task blockers before approval")
     trace, pins = pinned_checks(ws, state, body["intent"], tasks)
     require(trace == body["trace"] and pins == body["protected"], "approval inputs changed")
+    if "bus_homes" in body:
+        from .candidates import homes, inputs
+        require(homes(inputs(ws, state, tasks)[0]) == body["bus_homes"], "delivery worktree changed before approval")
     actor = token(args.actor, "approver")
     check(REF, args.authority, "authority")
     require(not evidence.SECRET.search(args.authority), "never pass credentials")
@@ -508,6 +526,14 @@ def render(preview):
             lines.append(label + "  " + " / ".join(values))
     for term in preview["terms"]:
         lines.append(f"术语  {term['name']} · {term['definition']} · {term['boundary']}")
+    if preview.get("bus"):
+        policy = preview["bus"]
+        lines.append("智能体协作总线  " + policy["risk"] + " · " +
+                     " / ".join(f"{k}={v}" for k, v in policy["roles"].items()))
+        lines.append("设计会话  " + policy["design_session"] + "  重型任务  " + (", ".join(policy["heavy"]) or "—"))
+        for asset in policy["assets"]:
+            where = f"第 {asset['readback']} 步读回" if "readback" in asset else "仅输入"
+            lines.append(f"  {asset['kind']}  {asset['path']}@{asset['revision']}  {asset['case']} · {where}")
     if preview.get("semantic"):
         model = preview["semantic"]
         lines.append("语义复核  " + model["confirmation"])

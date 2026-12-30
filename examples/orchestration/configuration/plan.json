@@ -1,0 +1,124 @@
+{
+  "project": "configuration",
+  "author": "fixture-author",
+  "at": "2026-12-30T00:00:00Z",
+  "environments": [
+    {
+      "id": "lab",
+      "kind": "fixture",
+      "scope": "offline configuration",
+      "data_version": "sample-v4",
+      "authorization": "fixture:local-only",
+      "credential_ref": null
+    }
+  ],
+  "records": {
+    "goal": [
+      {
+        "id": "GOAL-1",
+        "title": "规则配置交付",
+        "value": "九条规则全部落盘，同名平台 Skill 的正文 2.0 按对象数组返回，缺证据保留未知。",
+        "status": "confirmed",
+        "authorization": "fixture:delivery",
+        "constraints": [
+          "只在临时目录使用合成数据"
+        ],
+        "non_goals": [
+          "向真实用户发送或发布",
+          "替业务人员审批"
+        ],
+        "criteria": [
+          {
+            "id": "GSC-1",
+            "expected": "九条规则全部落盘，同名平台 Skill 的正文 2.0 按对象数组返回，缺证据保留未知。"
+          }
+        ]
+      }
+    ],
+    "decision": [
+      {
+        "id": "DEC-1",
+        "title": "独立读回",
+        "goal": "GOAL-1",
+        "scope": "规则配置交付",
+        "rationale": "保存响应或导出状态不能证明目标成立。",
+        "authority": "fixture:decision",
+        "supersedes": null
+      }
+    ],
+    "story": [
+      {
+        "id": "STORY-1",
+        "title": "规则配置交付",
+        "goal": "GOAL-1",
+        "scope": "离线验收",
+        "criteria": [
+          {
+            "id": "AC-1",
+            "gsc": "GSC-1",
+            "expected": "九条规则全部落盘，同名平台 Skill 的正文 2.0 按对象数组返回，缺证据保留未知。"
+          }
+        ]
+      }
+    ],
+    "sprint": [
+      {
+        "id": "SPRINT-1",
+        "title": "规则配置交付",
+        "stories": [
+          "STORY-1"
+        ],
+        "timebox": "单轮演示",
+        "review": null
+      }
+    ],
+    "task": [
+      {
+        "id": "TASK-1",
+        "title": "实现规则配置交付",
+        "story": "STORY-1",
+        "ac": [
+          "AC-1"
+        ],
+        "status": "planned",
+        "role": "developer_agent",
+        "repo": "code",
+        "env": "lab",
+        "scope": "规则配置交付",
+        "inputs": [
+          "app.py",
+          "adapter.json",
+          "release.json",
+          "rules.json",
+          "schema.json",
+          "skill.md"
+        ],
+        "tests": [
+          "test_app.py"
+        ],
+        "blockers": [],
+        "next_step": "用独立进程回读最终结果"
+      }
+    ]
+  },
+  "quality": {
+    "schema": "awp-quality/1",
+    "project": "configuration",
+    "probes": [
+      {
+        "task": "TASK-1",
+        "ac": "AC-1",
+        "positive": "test_confirmed",
+        "negative": "test_incomplete",
+        "journeys": []
+      }
+    ],
+    "security": [
+      {
+        "task": "TASK-1",
+        "test": "test_invalid_operation"
+      }
+    ],
+    "web": []
+  }
+}

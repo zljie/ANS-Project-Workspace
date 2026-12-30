@@ -23,7 +23,7 @@ def package():
 
 
 def status(ws):
-    require(ws.data["awp_version"] == VERSION, "migrate before using the AWP 2.1 entry")
+    require(ws.data["awp_version"] == VERSION, "migrate before using the AWP 2.2 entry")
     paths = list(ws.data["modules"].values()) + [r["location"] for r in ws.repos.values()
                                                 if not r["location"].startswith("local:")]
     require(not any(overlaps(".agents/skills/awp-goal", p) for p in paths), "entry conflicts with registered root")
@@ -82,6 +82,8 @@ def route(mode, state, goal, flow, delivery):
         return "WAIT", [flow.get("next_step") or phase]
     if phase in ("BLOCKED", "STOPPED", "INVALID"):
         return "BLOCKED", [flow.get("reason") or phase]
+    if "bus" in flow and (flow["outbox"] or flow["bus"]["jobs"] or flow["leases"]):
+        return ("READ_OUTBOX" if flow["outbox"] else "READ_HANDOFF"), []
     if phase == "TEST_READY":
         return "INDEPENDENT_CHECK", []
     if mode == "accept":
@@ -125,4 +127,6 @@ def context(ws, state, args):
                  alignment=aligned if matching else None, loop=flow or None, delivery=delivery or None,
                  lessons=lessons(ws, state) if matching and not state["errors"] else [],
                  errors=state["errors"], gaps=state["gaps"], coordination=state["coordination"])
+    if matching and state.get("delivery_board"):
+        facts["delivery_board"] = state["delivery_board"]
     return facts, int(choice in ("BLOCKED", "NEEDS_SCOPE") or bool(state["errors"]))

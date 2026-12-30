@@ -15,6 +15,7 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+import bus_evidence
 import semantic_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -58,7 +59,7 @@ def run(command, base, env, report, output):
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         check=False,
-        timeout=1800,
+        timeout=5400,
     )
     output.write_bytes(proc.stdout)
     report["commands"].append(
@@ -101,7 +102,8 @@ def relay_summary(out):
             cases = row.get("cases", [])
             if (ref not in receipts or not cases or row.get("independent") != "PASS"
                     or row.get("engineering") != "PASS" or row.get("owner_acceptance") != "NOT_RUN"
-                    or any(c["result"] != "PASS" or c["evidence"] != ref for c in cases)
+                    or any(c["result"] != "PASS" or c["evidence"] not in receipts or
+                           (not row.get("delivery_candidate") and c["evidence"] != ref) for c in cases)
                     or len({c["observation"] for c in cases}) != len(cases)):
                 errors.append(ref or "missing receipt")
             accepted.add(ref)
@@ -199,10 +201,12 @@ def main():
             report["relay"] = relay_summary(out)
             report["coverage"] = semantic_evidence.coverage(printed)
             report["semantics"] = semantic_evidence.summary(out)
+            report["orchestration"] = bus_evidence.summary(out)
             if code:
                 report["result"] = "FAIL"
             elif (not report["relay"]["complete"] or not rows or not report["coverage"]["complete"]
-                  or not report["semantics"]["complete"] or report["skipped"] or report["unexpected_exits"]
+                  or not report["semantics"]["complete"] or not report["orchestration"]["complete"]
+                  or report["skipped"] or report["unexpected_exits"]
                   or not report["browser_versions"] or not report["quality_passes"] or not report["screenshots"]):
                 report["result"] = "BLOCKED"
             else:

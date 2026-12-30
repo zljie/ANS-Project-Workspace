@@ -73,7 +73,7 @@ ENV = obj(
 REPO = obj(id=ID, location=TEXT, purpose=TEXT, authorization=REF, branch=maybe(TEXT), commit=COMMIT)
 SCHEMAS = {
     "project": obj(
-        awp_version=one("1.0", "1.5", "2.0", VERSION),
+        awp_version=one("1.0", "1.5", "2.0", "2.1", VERSION),
         project=obj(id=ID, name=TEXT, owner=maybe(ID)),
         modules=obj(**{key: TEXT for key in MODULES}),
         repositories=array(REPO),
@@ -366,7 +366,7 @@ SCHEMAS["freeze"] = obj(
     schema=one("awp-freeze/1"), project=ID, version=SHA, actor=ID, authority=REF, at=TIME, proof=SHA,
 )
 ACTIONS = ("start", "approve", "trigger", "tick", "claim", "submit", "check", "wait", "pause",
-           "resume", "recover", "stop")
+           "resume", "recover", "stop", "take", "receive", "ack", "complete", "dispatch", "observe", "revoke")
 MODES = ("interactive", "delegated", "scheduled", "event")
 SCHEMAS["event"] = optional(obj(
     schema=one("awp-event/1"), project=ID, id=ID, version=SHA, revision=bounds(0, 256),
@@ -454,3 +454,42 @@ extension("review-packet", "semantic", array(SCHEMAS["semantic-context"], 1))
 extension("event", "indexes", mapping(SHA))
 for _kind in ("ack", "independent"):
     extension(_kind, "semantic", SCHEMAS["semantic-report"])
+
+# Agent Collaboration Bus. Extensions of the original contract, relay, and evidence documents.
+# The profile declares stable identities. Sessions, host observations and leases are runtime events.
+EXPERT = one("reviewer", "ans-architect", "ans-database", "frontend-designer", "ans-ops", "media-producer")
+ASSET = optional(obj(id=ID, task=TASK, path=TEXT, revision=ID, case=CASE,
+                     kind=one("skill", "schema", "configuration", "release", "data", "document",
+                              "video", "audio", "metadata"), readback=bounds(2, 16),
+                     fields=obj(path=ID, sha256=ID)), "readback", "fields")
+SCHEMAS["bus"] = obj(schema=one("awp-bus/1"), product=ID, design_session=ID,
+                     risk=one("standard", "high"), experts=array(obj(actor=ID, role=EXPERT)),
+                     heavy=array(TASK), assets=array(ASSET))
+extension("intent", "bus", SCHEMAS["bus"])
+SCHEMAS["delivery-candidate"] = obj(
+    schema=one("awp-delivery-candidate/1"), project=ID, version=SHA, goal=identifier("GOAL"), baseline=SHA,
+    sequence=INT, submissions=SHA, quality=SHA, environment=ID, data_version=ID, environment_digest=SHA,
+    repositories=mapping(obj(commit=COMMIT, tree=COMMIT, repository=SHA, worktree=SHA,
+                             branch=maybe(TEXT), git_index=SHA)),
+    scopes=mapping(SHA), indexes=array(obj(task=TASK, index=SHA)),
+    trace=SHA, assets=array(obj(id=ID, sha256=SHA)), rules=maybe(SHA),
+)
+SCHEMAS["seat"] = optional(obj(host=ID, thread=ID, turn=ID, room=ID, member=ID, invocation=SHA),
+                           "turn", "room", "member", "invocation")
+HOST_STATES = ("started", "mailbox", "completed", "unknown", "failed", "needs_input")
+for _field, _schema in {
+    "message": SHA, "candidate": SHA, "selection": array(CASE, 1), "binding": SHA,
+    "kind": one("implementation", "qa", "plan", "review"),
+    "result": one("PASS", "FAIL", "UNKNOWN"), "category": one("design", "implementation", "evidence",
+        "environment", "approval", "review"), "seat": SCHEMAS["seat"], "host_state": one(*HOST_STATES),
+    "response": SHA, "finding": TEXT
+}.items():
+    extension("event", _field, _schema)
+extension("independent", "candidate", SHA)
+extension("ack", "candidate", SHA)
+extension("ack", "message", SHA)
+extension("ack", "dispatch", SHA)
+extension("review-packet", "candidate", SHA)
+extension("review-packet", "selection", array(CASE, 1))
+extension("contract", "bus_homes", mapping(SHA))
+extension("event", "dispatch", SHA)

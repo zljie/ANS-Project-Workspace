@@ -19,12 +19,13 @@ def coverage(suite):
     legacy = "55b5e317d742e523e12532b2679f5faab803898a90430a9f03f4e2325838a8c3"
     rows = sorted(name if name.endswith("." + method) else name + "." + method
                   for method, name in re.findall(r"^(test\w+) \(([^)]+)\) \.\.\. ok$", suite, re.M))
-    original = [key for key in rows if not key.startswith("test_semantic")]
-    extra = len(rows) - len(original)
-    current = "3eebae5b8178e5b1b7a15c932b0147559227ac259ded384ebbcc707d5d2e781f"
-    return dict(historical=len(original), added=extra, names_sha256=sha("\n".join(rows).encode()),
-                complete=len(set(rows)) == len(rows) and len(original) == 116 and extra == 29
-                and sha("\n".join(rows).encode()) == current
+    previous = [key for key in rows if not key.partition(".")[0].endswith("22")]
+    original = [key for key in previous if not key.startswith("test_semantic")]
+    prior = "3eebae5b8178e5b1b7a15c932b0147559227ac259ded384ebbcc707d5d2e781f"
+    current = "6bfa2a77a66d203632991fe6f6571f1e74307b4771b98ec8d5bad10bae44904c"
+    return dict(historical=len(previous), added=len(rows) - len(previous), names_sha256=sha("\n".join(rows).encode()),
+                complete=len(set(rows)) == len(rows) and len(original) == 116 and len(previous) == 145
+                and sha("\n".join(rows).encode()) == current and sha("\n".join(previous).encode()) == prior
                 and sha("\n".join(original).encode()) == legacy)
 
 

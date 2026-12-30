@@ -11,14 +11,24 @@ from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
-from . import alignment, evidence, quality, relay, web, semantic_rules, semantics
+from . import alignment, bus, candidates, evidence, quality, relay, web, semantic_rules, semantics
 from .coordination import instant
 from .git import blob, environment, snapshot
 from .storage import (Problem, decode, digest, encode, load, now, read_bytes, require, safe, sha, timeout, write)
 from .verify import checkout
 
 
-def dispatch_json(ws, state, repo, case, until, *, semantic=False):
+def read_artifact(data, path):
+    """Read actual isolated output at the contracted relative path, outside the application."""
+    require(data.resolve() == data and data.is_dir(), "isolated data directory moved")
+    file = safe(data, path)
+    if not file.exists():
+        return "MISSING"
+    require(file.resolve() == file and file.lstat().st_nlink == 1, "expected independent output file")
+    return sha(read_bytes(file, limit=1_000_000))
+
+
+def dispatch_json(ws, state, repo, case, until, *, semantic=False, assets=()):
     """Every action starts a fresh local program. Only its isolated data directory survives."""
     root = ws.location(ws.repos[repo])
     commit = state["candidate"]["commits"][repo]
@@ -31,12 +41,18 @@ def dispatch_json(ws, state, repo, case, until, *, semantic=False):
         require(entry.is_file(), "JSON fixture entry missing")
         command = ["python3", "-I", "-B"] if case["driver"] == "python-json" else ["node"]
         env = dict(environment(), HOME=str(temp), TMPDIR=str(temp), PYTHONNOUSERSITE="1", PYTHONUTF8="1")
-        observations = []
-        for step in case["steps"]:
+        observations, files = [], {a["id"]: {"path": a["path"]} for a in assets}
+        for index, step in enumerate(case["steps"], 1):
+            for a in assets:
+                if index == a["readback"]:
+                    files[a["id"]]["before"] = read_artifact(data, a["path"])
             remaining = (instant(until) - datetime.now(timezone.utc)).total_seconds()
             require(remaining > 0, "test time budget exhausted")
             proc = subprocess.run([*command, str(entry)], cwd=data, env=env, input=encode(step["send"]),
                                   timeout=timeout(min(10, remaining)), capture_output=True, check=False)
+            for a in assets:
+                if index in (1, a["readback"]):
+                    files[a["id"]]["saved" if index == 1 else "after"] = read_artifact(data, a["path"])
             require(len(proc.stdout) <= 4096 and len(proc.stderr) <= 4096
                     and not evidence.SECRET.search((proc.stdout + proc.stderr).decode(errors="replace")),
                     "sensitive or oversized fixture output")
@@ -52,22 +68,36 @@ def dispatch_json(ws, state, repo, case, until, *, semantic=False):
                                      stderr=sha(proc.stderr)))
             if proc.returncode or result != step["expect"]:
                 break
+        for asset in assets:
+            files[asset["id"]]["final"] = read_artifact(data, asset["path"])
         after = snapshot(code)
         require(after["commit"] == commit and not after["dirty"] and not after["unchecked_paths"],
                 "fixture modified its checkout")
-        return dict(driver=case["driver"], entry=sha(read_bytes(entry)), observations=observations)
+        return dict(driver=case["driver"], entry=sha(read_bytes(entry)), observations=observations,
+                    **({"artifacts": files} if files else {}))
 
 
 def run(ws, state, body, event, flow, args):
-    """A new assurance and a *different* application replay, outside the management lock."""
+    """Replay the application independently. A bus candidate already pins its self-test receipt."""
     v = flow["verification"]
     started = time.monotonic()
     options = SimpleNamespace(playwright=args.playwright, browser_cache=args.browser_cache,
                               runner=None, expected_baseline=state["baseline"], until=v["until"])
-    result = quality.assure(ws.root, options)
+    cases = body["intent"]["cases"]
+    extra = {}
+    if "bus" in flow:
+        candidate = candidates.current(ws, state, body, flow)
+        require(candidate["quality"] == state["quality"]["receipt"]["id"], "integration assurance changed")
+        result = state["quality"]
+        cases = candidates.expected_cases(body, candidate)
+        extra.update(candidate=v["candidate"], selection=v["selection"])
+    else:
+        result = quality.assure(ws.root, options)
     options.observations = True
     images, browser, commands = {}, {}, {}
-    for case in body["intent"]["cases"]:
+    for case in cases:
+        if extra and case["id"] not in extra["selection"]:
+            continue
         require(instant(now()) < instant(v["until"]), "test lease expired")
         repo = state["records"]["task"][case["task"]]["repo"]
         if case["driver"] == "browser":
@@ -76,12 +106,15 @@ def run(ws, state, body, event, flow, args):
                 browser[repo] = observed
                 images.update(files)
         else:
+            targets = [a for a in body["intent"].get("bus", {}).get("assets", [])
+                       if a["case"] == case["id"] and "readback" in a]
             commands[case["id"]] = dispatch_json(ws, state, repo, case, v["until"],
-                                                     semantic=bool(body.get("semantic")))
+                                                 semantic=bool(body.get("semantic")), assets=targets)
     return dict(images=images, payload=dict(
         schema="awp-observations/1", event=digest(event), version=event["version"], baseline=state["baseline"],
         project=ws.project["id"], process=sha(os.urandom(32)), quality=result["receipt"]["id"],
-        review_packet=v["review"], browser=browser, commands=commands, duration_ms=round(1000 * (time.monotonic() - started)),
+        review_packet=v["review"], browser=browser, commands=commands, **extra,
+        duration_ms=round(1000 * (time.monotonic() - started)),
     ))
 
 
@@ -122,7 +155,12 @@ def json_result(ws, state, repo, case, raw):
 
 def observations(ws, state, body, raw, ref):
     rows = []
-    for case in body["intent"]["cases"]:
+    cases = body["intent"]["cases"]
+    if body["intent"].get("bus"):
+        cases = candidates.expected_cases(body, evidence.read(ws, candidates.KIND, raw["candidate"]))
+        cases = [c for c in cases if c["id"] in raw["selection"]]
+        require(cases and len(cases) == len(raw["selection"]), "wrong candidate case selection")
+    for case in cases:
         repo = state["records"]["task"][case["task"]]["repo"]
         check = browser_result if case["driver"] == "browser" else json_result
         result, actual, difference = check(ws, state, repo, case, raw)
@@ -139,6 +177,8 @@ def observations(ws, state, body, raw, ref):
                          observation=fingerprint,
                          action=case["when"], expected=case["then"], actual=actual[:1200],
                          difference=difference, result=result, evidence=ref))
+    if body["intent"].get("bus"):
+        candidates.readbacks(ws, body, raw, rows)
     return rows
 
 
@@ -182,6 +222,9 @@ def finish(ws, state, body, flow, event, outcome):
                   baseline=state["baseline"], event=digest(event), attempt=flow["attempts"],
                   actor=event["actor"], session=event["session"], process=data["process"],
                   quality=data["quality"], raw=raw, at=now())
+    if "bus" in flow:
+        require(data["candidate"] == flow["bus"]["current"], "candidate changed during replay")
+        record["candidate"] = data["candidate"]
     semantic = semantics.delivery_check(ws, state, body, flow, data, raw)
     if semantic:
         record["semantic"] = semantic
@@ -218,7 +261,7 @@ def finish(ws, state, body, flow, event, outcome):
     return semantic
 
 
-def read_current(ws, state, body, flow, ref):
+def read_current(ws, state, body, flow, ref, ledger=None):
     receipt = evidence.read(ws, "independent", ref)
     seal = evidence.proof(ws, "independent:" + digest({k: v for k, v in receipt.items() if k != "proof"}))
     require(seal and hmac.compare_digest(seal, receipt["proof"]), "invalid independent proof")
@@ -227,7 +270,7 @@ def read_current(ws, state, body, flow, ref):
             and receipt["session"].casefold() in flow["sessions"]
             and receipt["quality"] == state["quality"]["receipt"]["id"], "independent receipt no longer current")
     raw = evidence.read(ws, "raw", receipt["raw"])
-    rows, _, _ = relay.ledger(ws, flow["version"])
+    rows = ledger if ledger is not None else relay.ledger(ws, flow["version"])[0]
     matching = [row for row in rows if row["stage"] == "begin" and digest(row["request"]) == receipt["event"]]
     require(len(matching) == 1, "missing independent verification reservation")
     reservation = matching[0]["state"]
@@ -240,6 +283,11 @@ def read_current(ws, state, body, flow, ref):
             "independent check not bound to its reserved review and completion")
     require(all(raw[k] == receipt[k] for k in ("event", "version", "baseline", "project", "process", "quality")),
             "independent observations do not match their receipt")
+    if "bus" in flow:
+        key = flow["bus"]["current"] or flow["bus"].get("failed")
+        require(key and receipt.get("candidate") == raw.get("candidate") == lease["candidate"] == key
+                and matching[0]["request"]["candidate"] == key and raw.get("selection") == lease["selection"]
+                and ref in flow["bus"]["history"].get(key, []), "candidate, lease or cases differ")
     measured = observations(ws, state, body, raw, ref)
     semantic = semantics.delivery_check(ws, state, body, flow, raw, receipt["raw"])
     require(semantic == receipt.get("semantic") and any(
@@ -249,7 +297,7 @@ def read_current(ws, state, body, flow, ref):
     return measured
 
 
-def report(ws, state):
+def report(ws, state, ledger=None):
     aligned, flow = state["alignment"], state["loop"]
     technical = state["quality"]
     out = dict(status=aligned["status"], version=aligned["version"], qualified=False,
@@ -262,6 +310,8 @@ def report(ws, state):
         out["impact"] = aligned.get("impact", {})
         return out
     out.update(status=flow["phase"], reason=flow["reason"], attention=flow["attention"])
+    if "bus" in flow:
+        return aggregate(ws, state, alignment.current(ws)[0], flow, out, ledger)
     if not flow["evidence"]:
         return out
     body, _, _, _ = alignment.current(ws)
@@ -311,8 +361,9 @@ def render(report):
     if report.get("attention"):
         lines.append("需核对  " + " / ".join(report["attention"]))
     if report.get("engineering"):
+        review_label = "风险复核" if "delivery_candidate" in report else "人工评审"
         lines.append(f"单任务 {report['unit']}  工程 {report['engineering']}  独立端到端 {report['independent']}  "
-                     f"人工评审 {report['review']}  Owner 签收 {report['owner_acceptance']}  部署 {report['deployment']}")
+                     f"{review_label} {report['review']}  Owner 签收 {report['owner_acceptance']}  部署 {report['deployment']}")
     for case in report.get("cases", []):
         actual = case["actual"]
         if case["driver"] == "browser":
@@ -330,9 +381,100 @@ def render(report):
     for issue in report.get("differences", []):
         if issue["case"] == "engineering":
             lines.append(f"工程差异  {issue['actual']} · {issue['difference']}")
+    if report.get("delivery_candidate"):
+        lines.append("交付候选  " + report["delivery_candidate"])
+    if report.get("rejection"):
+        lines.append("复核意见  " + report["rejection"]["finding"])
+    for item in report.get("observations", []):
+        lines.append(f"证据  {item['receipt']}  原始观察 {item['raw']}  {', '.join(item['cases'])}")
     if report.get("candidate"):
         for repo, commit in report["candidate"]["commits"].items():
             lines.append(f"候选  {repo} @ {commit}")
     for name in report.get("sources", {}).values():
         lines.append("证据  " + name)
     return "\n".join(lines)
+
+
+def aggregate(ws, state, body, flow, out, ledger):
+    """Join disjoint original observations only within a single frozen candidate and environment."""
+    registry = flow["bus"]
+    active = registry["current"]
+    key = active or registry.get("failed")
+    out.update(delivery_candidate=active, last_rejected=registry.get("failed"), observations=[],
+               reviews=registry["reviews"], review="N/A" if not body["intent"]["bus"]["experts"] else "NOT_RUN")
+    rejected = registry.get("rejection")
+    if rejected:
+        out["rejection"] = rejected
+        if rejected["kind"] == "review":
+            out["review"] = rejected["result"]
+    if not key:
+        return out
+    policy = body["intent"]["bus"]
+    if policy["experts"] and all(x["actor"] in registry["reviews"] for x in policy["experts"]):
+        out["review"] = "PASS" if all(
+            r["binding"] == key and r["result"] == "PASS" for r in registry["reviews"].values()) else "FAIL"
+    technical = state["quality"]
+    if set(flow["attention"]) - {"LEASE_EXPIRED"} or not technical["receipt"]:
+        out.update(status="STALE", independent="STALE", reason="restore exact candidate, quality and environment")
+        return out
+    doc = evidence.read(ws, candidates.KIND, key)
+    out.update(environment=doc["environment"], data_version=doc["data_version"], quality_receipt=doc["quality"])
+    if doc["baseline"] != state["baseline"] or doc["quality"] != technical["receipt"]["id"]:
+        out.update(status="STALE", independent="STALE", reason="candidate no longer matches its original checks")
+        return out
+    refs = registry["history"].get(key, [])
+    if not refs:
+        return out
+    ledger = ledger if ledger is not None else relay.ledger(ws, flow["version"])[0]
+    out["evidence"] = refs[-1]
+    seen, missing, attempts = set(), [], []
+    semantic = None
+    for ref in refs:
+        if not evidence.filename(ws, "independent", ref).is_file():
+            missing.append(ref)
+            continue
+        record = evidence.read(ws, "independent", ref)
+        if not evidence.filename(ws, "raw", record["raw"]).is_file():
+            missing.append(ref)
+            continue
+        rows = read_current(ws, state, body, flow, ref, ledger)
+        for row in rows:
+            require(row["case"] not in seen, "repeated case for the same delivery candidate")
+            seen.add(row["case"])
+        out["cases"].extend(rows)
+        out["differences"].extend(feedback(state, rows, ref))
+        if len(refs) == 1:
+            out.update(observation=record["raw"], reviewer=record["actor"])
+        attempts.append(record["attempt"])
+        raw = evidence.read(ws, "raw", record["raw"])
+        out["observations"].append(dict(receipt=ref, raw=record["raw"], reviewer=record["actor"],
+                                         duration_ms=raw["duration_ms"],
+                                         cases=[row["case"] for row in rows]))
+        semantic = record.get("semantic")
+        if semantic:
+            require(len(refs) == 1, "cannot splice semantic checks")
+            out["semantic"] = semantic
+            out["differences"].extend(semantic_rules.differences(semantic, ref))
+    if missing:
+        requests = {row["receipt"]["request"] for row in ledger
+                    if row["stage"] == "finish" and row["receipt"]["evidence"] in missing}
+        selected = {case for row in ledger if row["stage"] == "begin" and row["receipt"]["request"] in requests
+                    for case in row["state"]["verification"]["selection"]}
+        out.update(status="UNVERIFIED", independent="FAIL" if verdict(out["cases"]) == "FAIL" else "UNKNOWN",
+                   missing=missing, missing_cases=sorted(selected),
+                   reason="one or more signed receipts or original observations missing")
+        return out
+    independent = verdict(out["cases"])
+    if independent == "PASS" and seen != {c["id"] for c in body["intent"]["cases"]}:
+        independent = "PARTIAL"
+    if independent == "UNVERIFIED":
+        independent = "UNKNOWN"
+    out["independent"] = independent
+    if (active and flow["phase"] == "CANDIDATE" and technical["qualified"] and independent == "PASS"
+            and bus.settled(flow, body["intent"]) and out["review"] in ("PASS", "N/A")
+            and (not semantic or semantic["result"] in ("PASS", "N/A"))
+            and state["ready"] and attempts[-1] == flow["attempts"]):
+        out.update(qualified=True, candidate=state["candidate"])
+    elif flow["phase"] == "CANDIDATE":
+        out.update(status="UNVERIFIED", reason="candidate no longer satisfies all required checks")
+    return out

@@ -15,6 +15,8 @@ FIELDS = {
     "claim": {"task"}, "submit": {"task", "lease", "commit"}, "check": set(),
     "wait": {"reason", "next_step"}, "pause": {"reason", "next_step"}, "resume": {"reason"},
     "recover": {"lease", "reason"}, "stop": {"reason"},
+    "receive": {"kind"}, "take": {"message"}, "ack": {"lease"}, "complete": {"lease", "binding", "result", "finding"},
+    "dispatch": {"lease"}, "observe": {"lease", "dispatch", "host_state"}, "revoke": {"lease", "reason"},
 }
 BASE = {"schema", "project", "id", "version", "revision", "actor", "session", "expires_at", "action"}
 
@@ -22,6 +24,14 @@ BASE = {"schema", "project", "id", "version", "revision", "actor", "session", "e
 def request(event):
     validate("event", event)
     keys = BASE | FIELDS[event["action"]]
+    op = event["action"]
+    optional = {"receive": {"candidate", "message", "task"}, "take": {"candidate"}, "ack": {"candidate"}, "submit": {"message"},
+                "check": {"lease", "selection", "candidate"}, "complete": {"candidate", "category"},
+                "dispatch": {"candidate"}, "observe": {"candidate", "seat", "response"}}
+    keys.update(event.keys() & optional.get(op, set()))
+    if op == "complete" and "finding" in event:
+        require(8 <= len(event["finding"].strip()) <= 400 and "://" not in event["finding"],
+                "use a short review finding without links")
     if event["action"] == "submit" and "indexes" in event:
         keys.add("indexes")
     if event.get("mode") == "scheduled":
@@ -128,18 +138,23 @@ def append(ws, event, flow, previous, stage="ack", lease=None, reservation=None,
         if not timely(reservation, at):
             # Publication time includes saving and re-reading observations. Never promote a late result.
             semantic = None
-            flow = dict(started, phase="BLOCKED", verification=None, repair=[],
+            # A concurrent, independent expert may have added a receipt after this reservation.
+            previous_state = ledger(ws, event["version"])[0][-1]["state"] if "bus" in started else started
+            flow = dict(previous_state, phase="BLOCKED", verification=None, repair=[],
                         reason="verification lease, deadline or clock changed before completion",
                         next_step="review the late result and agree a new run")
+            if "bus" in started:
+                from .bus import route
+                route(flow, "environment", at, flow["reason"])
         elif len(flow["evidence"]) > len(started["evidence"]):
             observed = flow["evidence"][-1]
     elif event["action"] != "stop":
         require(instant(at) < instant(flow["deadline"]), "run deadline elapsed before receipt")
         if stage == "begin":
             require(instant(at) < instant(flow["verification"]["until"]), "check lease expired before dispatch")
-        if event["action"] == "submit":
+        if event["action"] == "submit" or submit_until:
             require(submit_until and instant(at) < instant(submit_until),
-                    "submission lease expired before receipt")
+                    "submission lease expired before receipt" if event["action"] == "submit" else "role lease expired")
         if event["action"] == "claim":
             require(instant(at) < instant(flow["leases"][event["task"]]["until"]),
                     "worker lease expired before dispatch")
@@ -150,6 +165,17 @@ def append(ws, event, flow, previous, stage="ack", lease=None, reservation=None,
                    revision=revision, phase=flow["phase"], received_at=at, stage=stage, lease=lease,
                    evidence=observed,
                    reason=flow["reason"], next_step=flow["next_step"])
+    if "bus" in flow:
+        candidate = event.get("candidate") or flow["bus"]["current"]
+        if candidate:
+            receipt["candidate"] = candidate
+        if event["action"] == "receive":
+            from .bus import assignment
+            receipt["message"] = assignment(flow, lease)["message"]
+        elif event.get("message"):
+            receipt["message"] = event["message"]
+        if event["action"] == "dispatch":
+            receipt["dispatch"] = digest(event)
     if semantic:
         receipt["semantic"] = semantic
     row = {"schema": "awp-relay/1", "previous": previous, "request": event, "receipt": receipt,

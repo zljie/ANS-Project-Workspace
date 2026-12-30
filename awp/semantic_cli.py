@@ -53,7 +53,8 @@ def dispatch(root, args):
     op = args.operation
     with locked(root, shared=not getattr(args, "save", False)):
         ws = Workspace(root)
-        require(ws.data["awp_version"] == VERSION, "migrate before using semantic commands")
+        require(ws.data["awp_version"] == VERSION or (ws.data["awp_version"] == "2.1" and
+                op in ("context", "impact", "trace")), "migrate before using semantic commands")
         state = project_view(ws, focused=op == "context")
         require(not state["errors"], " | ".join(state["errors"]))
         if op == "index":
