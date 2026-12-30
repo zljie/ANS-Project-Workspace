@@ -1,29 +1,31 @@
 # ANS Project Workspace (AWP)
 
-**面向人与 AI Agent 协作的项目交付编排框架 · Project Delivery Orchestration**
+**English** | [简体中文](README.zh-CN.md)
 
-**当前正式版本：[AWP 2.2](https://github.com/zljie/ANS-Project-Workspace/tree/release/v2.2)** ｜ [快速开始](#quickstart--交给-agent-一句话) ｜ [使用文档](https://github.com/zljie/ANS-Project-Workspace/blob/release/v2.2/docs/CLI.md) ｜ [验证记录](https://github.com/zljie/ANS-Project-Workspace/blob/release/v2.2/docs/release-v2.2/VERIFICATION.md)
+**Project Delivery Orchestration for Human–AI Teams**
 
-AWP 将需求、项目知识、工程规范、智能体协作和交付证据组织成一个持续演进的项目工作空间。人只需重点管理目标、关键选择和最终验收，项目负责人 Agent 负责协调专业 Agent，将已确认的需求推进到可验证的交付候选。
+[![AWP 2.2](https://img.shields.io/badge/AWP-2.2-blue)](https://github.com/zljie/ANS-Project-Workspace/tree/release/v2.2) · [Quickstart](#quickstart--one-prompt-for-your-agent) · [CLI Guide (中文)](https://github.com/zljie/ANS-Project-Workspace/blob/release/v2.2/docs/CLI.md) · [Verification (中文)](https://github.com/zljie/ANS-Project-Workspace/blob/release/v2.2/docs/release-v2.2/VERIFICATION.md)
 
-AWP is a repository-agnostic framework for human–AI project collaboration. It connects project knowledge, intent, engineering execution and independent acceptance through versioned records, without imposing a monorepo or a particular model.
+AWP brings requirements, project knowledge, engineering governance, agent collaboration, and delivery evidence into one evolving workspace. It enables a project lead agent to coordinate specialized agents and turn agreed requirements into verifiable delivery candidates, while humans focus on objectives, meaningful business choices, and final acceptance.
 
-## Quickstart — 交给 Agent 一句话
+AWP is repository-agnostic and model-agnostic. It works with existing repositories and agent hosts instead of requiring a particular IDE, monorepo, or multi-agent platform.
 
-复制下面这段话，发送给能够操作本地文件和终端的 Codex、Claude Code 或其他开发 Agent：
+## Quickstart — One prompt for your agent
 
-> 请使用 AWP 2.2（https://github.com/zljie/ANS-Project-Workspace/tree/release/v2.2 ，正式提交 48540f3ba3baab96416adb5ffb6759089a1448b3）为当前项目初始化 ANS Project Workspace：先识别项目及现有仓库，在独立目录获取并核对该版本，阅读官方快速开始和 awp-goal Skill，构建 CLI、预演接入并按我的授权初始化或迁移唯一的项目管理根，绑定可信的 ANS 版本和适用角色、安装项目级 awp-goal，执行 status、doctor、skill status 检查并验证宿主能否发现 Skill；保留原有代码、未提交修改和历史记录，有冲突或缺失依赖时据实说明，不强制迁移、不伪造验收，最后告诉我工作空间的位置、检查结果、如何开始第一个 Goal 以及仅需要我确认的关键选择。
+Copy the prompt below into Codex, Claude Code, or another development agent with access to your project's files and terminal:
 
-如果你还没有项目，Agent 可以先在新的空目录创建管理根；如果已有项目，它应该先做只读接入预演，而不是重新生成或覆盖你的工程。之后在该管理根内直接提出业务需求，例如：
+> Set up AWP 2.2 for my current project using the verified release at https://github.com/zljie/ANS-Project-Workspace/tree/release/v2.2 (commit 48540f3ba3baab96416adb5ffb6759089a1448b3). Inspect my existing repositories, clone the release into a separate directory, read the CLI guide and awp-goal skill, build the CLI, preview and initialize or migrate a single management workspace within my authorization, bind a trusted ANS revision and appropriate roles, install the project-scoped awp-goal skill, and verify status, doctor, skill status, and host skill discovery. Preserve existing code, uncommitted changes, and history; report conflicts or missing dependencies rather than forcing migration or inventing acceptance results. Show me the workspace location, readiness, how to start the first Goal, and only the meaningful choices that require my decision.
 
-> 使用 awp-goal，帮我为订单列表增加可保存和重新打开的筛选方案。你负责规划、实现和独立验收；只有业务取舍需要我决定，先不要发布到生产。
+For a new project, the agent can start with a separate empty workspace. For an existing project, it should preview adoption before writing anything. Once the workspace is ready, ask in natural language:
 
-**基础要求：** POSIX 环境（如 macOS、Linux）、Git、Python 3.9+。基础 CLI 不需要在线模型、常驻服务或数据库；专业角色的实际执行依赖你已拥有并授权的开发 Agent 宿主。高级浏览器测试、代码索引以及 ANS 实例化需要对应的可信本地依赖。
+> Use awp-goal to add saved filters to the order list that persist after reopening the application. Coordinate planning, implementation, and independent acceptance. Ask me about business trade-offs, and do not deploy to production yet.
+
+**Requirements:** a POSIX environment (such as macOS or Linux), Git, and Python 3.9+. The core CLI needs no online model, daemon, or database. Actual professional-agent execution requires your own authorized agent host. Advanced browser tests, source indexing, and ANS instantiation require their corresponding trusted local dependencies.
 
 <details>
-<summary>手动初始化（可选）</summary>
+<summary>Manual setup (optional)</summary>
 
-在不覆盖现有目录的位置获取正式版本：
+Run these commands in a location that will not overwrite an existing project:
 
 ```sh
 git clone --branch release/v2.2 --single-branch https://github.com/zljie/ANS-Project-Workspace.git awp-2.2
@@ -32,43 +34,45 @@ git checkout --detach 48540f3ba3baab96416adb5ffb6759089a1448b3
 python3 -B tools/build.py
 AWP="$PWD/dist/ans-workspace"
 "$AWP" --version
-# 仅用于新的独立管理目录；将名称、ID、Owner 替换为你自己的项目资料
+# For a new, separate workspace only. Use your own project ID, name, and owner.
 WS="$PWD/../my-project-workspace"
 "$AWP" init "$WS" --id my-project --name "My Project" --owner my-owner
 "$AWP" -C "$WS" skill install --dry-run --json
-# 核对预演后，将 TX 设置为本次返回的 transaction
+# Review the preview, then set TX to its transaction value before continuing.
 "$AWP" -C "$WS" skill install --confirm "$TX"
 "$AWP" -C "$WS" skill status
 "$AWP" -C "$WS" status
 "$AWP" -C "$WS" doctor
 ```
 
-初始化后若尚未绑定代码仓、ANS、授权环境和已确认的 Goal，`doctor` 会如实显示 BLOCKED / UNVERIFIED，这是预期行为，不表示安装失败。继续按[完整 CLI 指南](https://github.com/zljie/ANS-Project-Workspace/blob/release/v2.2/docs/CLI.md)和[迁移指南](https://github.com/zljie/ANS-Project-Workspace/blob/release/v2.2/docs/release-v2.2/RELEASE.md)完成项目接入。已有工作空间先使用 `adopt --dry-run` 或 `migrate --dry-run`（按实际版本选择）。项目级 Skill 安装成功与宿主真正发现该 Skill 是两项不同检查。
+A newly initialized workspace will report BLOCKED or UNVERIFIED until its code repositories, ANS instance, authorized environment, and confirmed Goal are ready. This is expected and does not mean setup has failed. Continue with the [full CLI guide (中文)](https://github.com/zljie/ANS-Project-Workspace/blob/release/v2.2/docs/CLI.md) and [migration guide (中文)](https://github.com/zljie/ANS-Project-Workspace/blob/release/v2.2/docs/release-v2.2/RELEASE.md). For existing projects, use `adopt --dry-run` or `migrate --dry-run` as appropriate before applying changes. Installing a project-scoped skill and confirming that the host discovers it are separate checks.
 
 </details>
 
-## 为什么需要 AWP？
+## Why AWP?
 
-Monorepo 与 Multi-repo 解决代码组织问题，却不天然解决多人、多 Agent 跨会话协作中的目标漂移、重复沟通、知识丢失及验收不一致。AWP 管理的是项目的交付过程及权威记录，而不是限定代码仓库拓扑。
+Monorepos and multi-repos organize source code, but neither inherently solves goal drift, repeated context transfer, lost project knowledge, or inconsistent acceptance across people and agents.
 
-- **以目标而非聊天为中心：** Goal、验收条件、决策、任务与证据均有明确归属，可跨会话接续。
-- **以业务语义而非文件搜索为中心：** Wiki、项目本体、代码符号、测试与证据建立可追溯关联。
-- **以结果而非 Agent 自述为中心：** 开发自测与独立验收分离；候选、环境或数据变更后重新核对证据。
-- **以授权和边界为中心：** 负责人可在已有授权内自主推进，重大业务选择和正式接受仍由 Owner 决定。
+AWP manages the delivery process and its authoritative records, not the topology of your code repositories.
 
-## AWP 2.2：1 + 3 + N 协作机制
+- **Goals over chat history:** Goals, acceptance criteria, decisions, tasks, and evidence have clear ownership and can be resumed across sessions.
+- **Business semantics over file searches:** Project wiki pages, ontology concepts, code symbols, tests, and evidence are connected through traceable references.
+- **Verifiable outcomes over agent assertions:** Engineering checks and independent acceptance are distinct. Candidate, environment, and data changes require evidence to be revalidated.
+- **Delegated execution with explicit boundaries:** The lead can drive work within existing authorization. The owner retains important business decisions and formal acceptance.
+
+## AWP 2.2 — The 1 + 3 + N collaboration model
 
 ```mermaid
 flowchart TD
-    O["Owner · 业务目标 / 关键选择 / 最终接受"]
-    L["Lead · 项目负责人"]
-    B["智能体协作总线 · Agent Collaboration Bus"]
-    P["产品设计 · 场景 / 验收契约"]
-    D["研发配置 · 代码 / 配置 / 自测"]
-    Q["独立测试 · 业务路径 / 实际结果"]
-    R["按需专家 N · 架构 / 审查 / UIUX / 运维"]
-    K["项目知识 · Wiki / 本体 / 代码索引"]
-    E["Evidence · 候选 / 独立证据 / 交付看板"]
+    O["Owner · Goals / Decisions / Final Acceptance"]
+    L["Lead · Project Coordination"]
+    B["Agent Collaboration Bus"]
+    P["Product Design · Scenarios / Acceptance Contract"]
+    D["Development · Implementation / Configuration / Self-test"]
+    Q["Independent QA · Business Flows / Observed Results"]
+    R["On-demand Experts · Architecture / Review / UX / Operations"]
+    K["Project Knowledge · Wiki / Ontology / Code Index"]
+    E["Evidence · Candidates / Independent Checks / Delivery Board"]
     O <--> L
     L <--> B
     B <--> P
@@ -80,66 +84,68 @@ flowchart TD
     E --> L
 ```
 
-- **1 个负责人（Lead）：** 对齐目标、编排工作、管理依赖及资源、集成候选、处理异常、汇总决策。
-- **3 个核心专业角色：** 产品设计明确场景和验收；研发配置负责实施和工程自测；独立测试针对同一候选验证实际用户路径。
-- **N 个按需专家：** 根据风险和任务类型引入架构、代码审查、数据、前端体验或运维等角色，不为小任务强制增加沟通层级。
+- **1 project lead:** Align objectives, orchestrate work, resolve dependencies and resource conflicts, integrate candidates, and escalate meaningful decisions.
+- **3 core professional roles:** Product Design defines scenarios and acceptance criteria; Development implements and runs engineering tests; Independent QA verifies real user flows against the same candidate.
+- **N on-demand specialists:** Bring in architecture, code review, data, UX, or operations expertise when the work warrants it. Small tasks do not need unnecessary coordination layers.
 
-智能体协作总线以结构化工作包、修订、租约与回执传递工作，而不是要求人反复转述不同会话的内容。角色身份和群聊不能代替项目授权，外部宿主是执行载体，AWP 是项目治理与交付控制面。
+The **Agent Collaboration Bus** transfers structured work packets, revisions, leases, and receipts rather than relying on humans to relay chat messages between sessions. AWP is the governance and delivery control plane; an authorized agent host is the execution plane. A role or group-chat membership does not itself grant permission.
 
-## 从一个想法到可验证的交付
+## From an idea to a verifiable delivery
 
-| 阶段 | 核心能力 | 记录与结果 |
+| Stage | Capability | Records and outcomes |
 | --- | --- | --- |
-| 01 意图对齐 | 澄清业务价值、术语、场景、边界与关键选择 | Goal、Story、验收条件、冻结契约 |
-| 02 项目理解 | OKF LLM Wiki、项目本体、代码索引、影响追踪 | 来源、语义映射、代码和测试引用 |
-| 03 工作编排 | 角色路由、依赖、资源互斥、并行与接力 | 任务、协作总线、租约、回执 |
-| 04 工程实施 | 隔离工作、版本管理、可逆变更、工程自测 | 提交、配置、操作记录、候选 |
-| 05 独立验收 | 同候选实测、正反例、风险审查、证据验证 | PASS / FAIL / UNKNOWN / NOT_RUN / STALE |
-| 06 交付复盘 | 对照验收契约、修复、核对剩余条件 | 交付看板、复盘、Owner 接受及发布状态 |
+| 01 Align intent | Business value, vocabulary, scenarios, constraints, meaningful choices | Goal, Story, acceptance criteria, frozen contract |
+| 02 Understand the project | OKF-based LLM Wiki, project ontology, code indexing, impact tracing | Sources, semantic mappings, code and test references |
+| 03 Orchestrate work | Role routing, dependencies, resource coordination, parallel execution, handoffs | Tasks, collaboration bus, leases, receipts |
+| 04 Implement | Isolated development, versioned changes, reversible work, engineering self-test | Commits, configuration, action records, candidates |
+| 05 Verify independently | Same-candidate checks, positive and negative cases, risk review, evidence validation | PASS / FAIL / UNKNOWN / NOT_RUN / STALE |
+| 06 Deliver and learn | Check the contract, repair defects, reconcile remaining conditions | Delivery board, retrospective, owner acceptance and deployment status |
 
-用 `awp-goal` 自然语言入口提出新需求、迭代、缺陷修复、验收、续接或只读评审。不同任务走适合的路径。完成工程检查不等于业务验收通过；通过独立验收仍不等于正式发布。
+The `awp-goal` natural-language skill routes new requirements, iterations, bug fixes, acceptance, resumption, and read-only review through appropriate workflows. Passing engineering checks does not establish business acceptance, and passing independent acceptance does not automatically deploy a release.
 
-## 一个 Workspace，一个项目
+## One workspace, one project
 
 ```text
 Project-Workspace/
-├── project.yaml       # 项目身份、仓库、环境及五域入口
-├── Project-Control/   # 目标、治理、决策、风险、交付契约
-├── Project-Scrum/     # Story、Sprint、Task、接力及复盘
-├── Project-Wiki/      # 基于 OKF 的 LLM Wiki、术语和功能地图
-├── Project-ANS/       # ANS 精确版本锁、项目扩展、角色与上下文
-└── Project-Evidence/  # 测试、实际观察、工件、回执和证据校验
+├── project.yaml       # Project identity, repositories, environments, domain paths
+├── Project-Control/   # Goals, governance, decisions, risks, delivery contracts
+├── Project-Scrum/     # Stories, sprints, tasks, handoffs, retrospectives
+├── Project-Wiki/      # OKF-based LLM Wiki, vocabulary, feature maps
+├── Project-ANS/       # Pinned ANS version, project extensions, roles, context
+└── Project-Evidence/  # Tests, observations, artifacts, receipts, evidence verification
 ```
 
-支持绑定一个或多个独立 Git 代码仓，也支持单仓项目。Evidence 记录并校验证据，本身不做业务决策。通用 ANS 框架与项目级实例化分离，避免把某个业务项目的规则写进通用框架。
+A workspace can bind one or several independent Git repositories, as well as a single-repository project. Evidence records and validates what happened; it does not make business decisions. The reusable ANS framework is separated from its project-specific instances so that individual project rules do not leak into general templates.
 
-## 版本演进
+## Release history
 
-| 版本 | 主题 | 主要新增 |
+| Version | Theme | Main additions |
 | --- | --- | --- |
-| [1.0](docs/AWP-1.0-Design.md) | Project Workspace | 单项目、五域权威记录与初始化 |
-| [1.5](https://github.com/zljie/ANS-Project-Workspace/tree/release/v1.5) | 工程化落地 | CLI、迁移、质量契约、任务接续 |
-| [2.0](https://github.com/zljie/ANS-Project-Workspace/tree/release/v2.0) | Intent & Execution Loop | 意图对齐、自主循环、质量反馈及 awp-goal |
-| [2.1](https://github.com/zljie/ANS-Project-Workspace/tree/release/v2.1) | Project Ontology & Semantic Hooks | 项目本体、代码智能、语义映射与失效检查 |
-| **[2.2](https://github.com/zljie/ANS-Project-Workspace/tree/release/v2.2)** | **Project Delivery Orchestration** | **智能体协作总线、1+3+N、冻结候选与独立交付看板** |
+| [1.0](docs/AWP-1.0-Design.md) | Project Workspace | Single-project workspace, five authoritative domains, initialization |
+| [1.5](https://github.com/zljie/ANS-Project-Workspace/tree/release/v1.5) | Engineering Foundations | CLI, migration, quality contracts, task resumption |
+| [2.0](https://github.com/zljie/ANS-Project-Workspace/tree/release/v2.0) | Intent & Execution Loop | Intent alignment, autonomous execution loops, quality feedback, awp-goal |
+| [2.1](https://github.com/zljie/ANS-Project-Workspace/tree/release/v2.1) | Project Ontology & Semantic Hooks | Project ontology, code intelligence, semantic mappings, staleness checks |
+| **[2.2](https://github.com/zljie/ANS-Project-Workspace/tree/release/v2.2)** | **Project Delivery Orchestration** | **Agent Collaboration Bus, 1+3+N, frozen candidates, independent delivery board** |
 
-### 2.2 实测与边界
+### Verified results and limitations in 2.2
 
-- 源码入口和打包 CLI 各通过 **192/192** 项回归，各执行 2,722 次 CLI 调用，零跳过、零意外退出。
-- 在合成配置及时间轴样例中，同基线交换文件从 7 份降至 1 份，重复工程检查从 2 次减至 0 次；没有观察到可泛化的耗时提速。
-- 独立验收能识别“保存成功但实际读取错误”的情况，并要求修复后的候选重新提供证据。
-- 基础编排可离线执行；CodexHost 等宿主的完整原生群聊交接、真实模型路由及自动激活应按具体环境验证，不能用合成测试代替。
+- Both source and packaged CLI entry points passed **192/192** regression tests, with 2,722 CLI calls each, zero skips, and zero unexpected exit codes.
+- In synthetic configuration and timeline examples, handoff exchange files fell from seven to one, and redundant engineering checks on the same baseline fell from two to zero. The experiments did not establish a general wall-clock performance improvement.
+- Independent acceptance detects discrepancies such as a successful save that fails actual readback; repaired candidates must provide new evidence.
+- Core orchestration works offline. Full native group handoffs, model routing, and automatic activation in hosts such as CodexHost must be validated in the target environment. Synthetic tests cannot substitute for that validation.
 
-完整测试方法、数据与限制见[2.2 验收记录](https://github.com/zljie/ANS-Project-Workspace/blob/release/v2.2/docs/release-v2.2/VERIFICATION.md)。
+See the [2.2 verification report (中文)](https://github.com/zljie/ANS-Project-Workspace/blob/release/v2.2/docs/release-v2.2/VERIFICATION.md) for the experimental conditions, evidence, and limitations.
 
-## 文档导航
+## Documentation
 
-- [根规范与初始化原则](docs/Project-Workspace.md) · [Project-Control](docs/Project-Control.md) · [Project-Scrum](docs/Project-Scrum.md)
+The detailed reference documentation is currently in Chinese; the English overview and Quickstart above are the primary entry points.
+
+- [Workspace specification and initialization](docs/Project-Workspace.md) · [Project-Control](docs/Project-Control.md) · [Project-Scrum](docs/Project-Scrum.md)
 - [Project-Wiki](docs/Project-Wiki.md) · [Project-ANS](docs/Project-ANS.md) · [Project-Evidence](docs/Project-Evidence.md)
-- [2.2 自然语言 Skill](https://github.com/zljie/ANS-Project-Workspace/blob/release/v2.2/skills/awp-goal/SKILL.md)
-- [智能体协作总线与看板操作](https://github.com/zljie/ANS-Project-Workspace/blob/release/v2.2/docs/release-v2.2/CLI.md)
-- [2.2 设计与边界](https://github.com/zljie/ANS-Project-Workspace/blob/release/v2.2/docs/release-v2.2/DESIGN.md)
-- [2.2 发布与迁移](https://github.com/zljie/ANS-Project-Workspace/blob/release/v2.2/docs/release-v2.2/RELEASE.md)
-- [分支治理规范](docs/Branch-Policy.md)
+- [2.2 awp-goal skill](https://github.com/zljie/ANS-Project-Workspace/blob/release/v2.2/skills/awp-goal/SKILL.md)
+- [Agent Collaboration Bus and delivery board](https://github.com/zljie/ANS-Project-Workspace/blob/release/v2.2/docs/release-v2.2/CLI.md)
+- [2.2 design and boundaries](https://github.com/zljie/ANS-Project-Workspace/blob/release/v2.2/docs/release-v2.2/DESIGN.md)
+- [2.2 release and migration](https://github.com/zljie/ANS-Project-Workspace/blob/release/v2.2/docs/release-v2.2/RELEASE.md)
+- [Branch policy](docs/Branch-Policy.md)
 
-`main` 是项目介绍、讨论与规范入口；正式工程实现、构建和回归在独立发布分支维护。当前已验证的发布提交为 [48540f3](https://github.com/zljie/ANS-Project-Workspace/commit/48540f3ba3baab96416adb5ffb6759089a1448b3)。使用框架请检出正式发布分支，而不是从 main 运行工程命令。
+The `main` branch is the public introduction, discussion, and specification entry point. Implementation, builds, and regression tests live on independent release branches. The verified 2.2 release commit is [48540f3](https://github.com/zljie/ANS-Project-Workspace/commit/48540f3ba3baab96416adb5ffb6759089a1448b3). Check out the official release branch to run the framework rather than executing engineering commands from main.
