@@ -27,7 +27,7 @@ def capabilities(root, required):
     return result
 
 
-def inspect(ws):
+def inspect(ws, *, focused=False):
     """Freeze configuration and Git observations independently of any test verdict."""
     gaps, errors, repos, mappings = [], [], {}, {}
     rows = {kind: {} for kind in LOCATIONS}
@@ -89,7 +89,6 @@ def inspect(ws):
         for env in ws.envs.values()
     ):
         gaps.append("no authorized isolated fixture environment")
-    knowledge = wiki.inspect(ws, repos)
     lock, instance, declared, bindings = {}, {}, {}, {}
     if ws.module("ans", LOCK).exists():
         try:
@@ -102,6 +101,13 @@ def inspect(ws):
             errors.append(f"ANS: {exc}. Confirm the pinned source and restore with instantiate")
     else:
         gaps.append("ANS not instantiated, run instantiate with a trusted revision")
+    selected = None
+    if focused and ws.data["awp_version"] == "2.1":
+        from .alignment import current
+        body = current(ws)[0]
+        if body and body.get("semantic"):
+            selected = set(instance.get("standards", [])) | set(body["semantic"]["pages"])
+    knowledge = wiki.inspect(ws, repos, selected)
     if instance and instance["mode"] != "local":
         gaps.append("execution mode UNVERIFIED: " + instance["mode"])
     if not instance.get("roles"):
@@ -147,7 +153,7 @@ def inspect(ws):
         ],
     }
     quality = None
-    if ws.data["awp_version"] in ("1.5", "2.0"):
+    if ws.data["awp_version"] in ("1.5", "2.0", "2.1"):
         try:
             policy = ws.module("control", "quality.json")
             if policy.exists():
@@ -155,7 +161,7 @@ def inspect(ws):
                 context["quality"] = quality
         except Problem as exc:
             errors.append(f"quality: {exc}")
-    if ws.data["awp_version"] == "2.0":
+    if ws.data["awp_version"] in ("2.0", "2.1"):
         context["risks"] = rows["risk"]
         charter = ws.module("control", "charter.md")
         for name, path in (("charter", charter), ("guide", safe(ws.root, "AGENTS.md")),
@@ -163,7 +169,7 @@ def inspect(ws):
             context[name] = sha(read_bytes(path)) if path.is_file() else None
     base_context = digest(context)
     alignment = None
-    if ws.data["awp_version"] == "2.0":
+    if ws.data["awp_version"] in ("2.0", "2.1"):
         from .alignment import observe
         try:
             alignment = observe(ws, base_context, repos)
@@ -230,8 +236,8 @@ def source_facts(ws, state):
     return result
 
 
-def project_view(ws):
-    state = inspect(ws)
+def project_view(ws, *, focused=False):
+    state = inspect(ws, focused=focused)
     tasks = source_facts(ws, state)
     invalid_baseline = bool(state["errors"])
     entries, receipts, outcomes = audit(ws, state)
@@ -269,12 +275,12 @@ def project_view(ws):
     from .coordination import project
     state["coordination"] = {}
     try:
-        if ws.data["awp_version"] in ("1.5", "2.0"):
+        if ws.data["awp_version"] in ("1.5", "2.0", "2.1"):
             state["coordination"] = project(ws, state)
     except Problem as exc:
         state["errors"].append(f"handoff: {exc}")
         state["ready"] = False
-    if ws.data["awp_version"] in ("1.5", "2.0"):
+    if ws.data["awp_version"] in ("1.5", "2.0", "2.1"):
         from .quality import evaluate, projection
         try:
             state["quality"] = evaluate(ws, state)

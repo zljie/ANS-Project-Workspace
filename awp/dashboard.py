@@ -55,6 +55,9 @@ def render(data):
     if data["delivery"]:
         lines.append("Gate " + data["scope"] + "  |  " + data["delivery"]["status"]
                      + "  |  loop " + data["loop"]["phase"])
+    if data["delivery"] and data["delivery"].get("semantic"):
+        semantic = data["delivery"]["semantic"]
+        lines.append("Semantic " + semantic["result"] + "  " + semantic["rules"])
     if q["receipt"]:
         lines.append("Quality receipt " + q["receipt"]["id"])
     lines += [f"{row['id']}  {row['title']}  {row['verified']}/{row['total']}" for row in data["goals"]]

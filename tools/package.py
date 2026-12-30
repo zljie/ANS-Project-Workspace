@@ -13,6 +13,7 @@ import tempfile
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo
 
+import semantic_evidence
 from qualify import ROOT, checkout, git, relay_summary, sha
 
 
@@ -39,7 +40,9 @@ def verify_result(path, commit, entry, artifact):
     passed = re.search(r"^Ran (\d+) tests? in .*?s\s+OK$", suite, re.MULTILINE)
     if (not passed or int(passed[1]) != result["tests"] or len(commands) != result["invocations"]
             or any(row["exit"] != row["expected"] for row in commands)
-            or relay_summary(path.parent) != result["relay"]):
+            or relay_summary(path.parent) != result["relay"]
+            or not result["semantics"]["complete"] or semantic_evidence.summary(path.parent) != result["semantics"]
+            or not result["coverage"]["complete"] or semantic_evidence.coverage(suite) != result["coverage"]):
         raise ValueError(f"inconsistent {entry} observations")
     return result
 
@@ -47,7 +50,7 @@ def verify_result(path, commit, entry, artifact):
 def pack(base, commit):
     """Use stable modes, lexicographic names and a fixed timestamp, independent of host umask."""
     stream = io.BytesIO()
-    prefix = "awp-2.0/"
+    prefix = "awp-2.1/"
     files = {}
     for path in sorted(base.rglob("*")):
         if path.is_symlink():
@@ -105,11 +108,13 @@ def main():
             if (run["cli_sha256"] != expected_cli or
                     run["tree"] != git("rev-parse", commit + "^{tree}").decode().strip()):
                 raise ValueError(f"wrong {entry} executable or tree")
-            chosen[entry] = dict(sha256=sha(proofs[-1]), tests=run["tests"], calls=run["invocations"])
-        if chosen["source"]["tests"] != chosen["zip"]["tests"]:
+            chosen[entry] = dict(sha256=sha(proofs[-1]), tests=run["tests"], calls=run["invocations"],
+                                 coverage=run["coverage"], semantic_receipts=len(run["semantics"]["receipts"]))
+        if (chosen["source"]["tests"] != chosen["zip"]["tests"]
+                or chosen["source"]["coverage"] != chosen["zip"]["coverage"]):
             raise ValueError("test counts disagree")
         data = pack(base, commit)
-    package = target / ("awp-2.0-" + commit[:12] + ".zip")
+    package = target / ("awp-2.1-" + commit[:12] + ".zip")
     persist(package, data)
     checksum = sha(package)
     persist(package.with_suffix(".zip.sha256"), f"{checksum}  {package.name}\n".encode())

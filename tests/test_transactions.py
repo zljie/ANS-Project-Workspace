@@ -1,4 +1,4 @@
-"""Run both 2.0 distribution entry points via the public argv contract."""
+"""Run both 2.1 distribution entry points via the public argv contract."""
 from base import Sandbox, tree, read, write
 import json
 import stat
@@ -9,7 +9,7 @@ class TransactionTests(Sandbox):
         super().setUp()
         self.init()
         self.manifest = self.ws / 'project.yaml'
-        self.assertEqual(read(self.manifest)['awp_version'], '2.0')
+        self.assertEqual(read(self.manifest)['awp_version'], '2.1')
 
     def old(self):
         raw = read(self.manifest)
@@ -43,7 +43,7 @@ class TransactionTests(Sandbox):
         self.call('attach', './code', code=1)
         self.assertEqual(before, tree(self.ws))
         key = self.apply('migrate')
-        self.assertEqual(read(self.manifest)['awp_version'], '2.0')
+        self.assertEqual(read(self.manifest)['awp_version'], '2.1')
         import hashlib
         change = self.call("rollback", key, "--dry-run")["changes"][0]
         self.assertEqual(change["before"]["hash"], hashlib.sha256(self.manifest.read_bytes()).hexdigest())
@@ -144,7 +144,7 @@ class TransactionTests(Sandbox):
         record['intent']['entries'][0]['path'] = '../not-ours'
         write(backup, record)
         self.call('rollback', key, '--dry-run', code=1)
-        self.assertEqual(read(self.manifest)['awp_version'], '2.0')
+        self.assertEqual(read(self.manifest)['awp_version'], '2.1')
 
     def test_custom_reserved_names_are_not_reinterpreted(self):
         self.old()
@@ -170,7 +170,7 @@ class TransactionTests(Sandbox):
         added.write_text("keep me")
         self.call("rollback", key, "--dry-run", code=1)
         self.assertEqual(added.read_text(), "keep me")
-        self.assertEqual(read(self.manifest)["awp_version"], "2.0")
+        self.assertEqual(read(self.manifest)["awp_version"], "2.1")
 
     def test_interrupted_at_rollback_completion_can_finish_once(self):
         self.old()

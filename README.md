@@ -1,4 +1,6 @@
-# ANS Project Workspace 2.0
+# ANS Project Workspace 2.1
+
+**Project Ontology + Code Intelligence + Semantic Hooks**
 
 在一个 AWP 工作空间里协作交付一个项目。代码可以分布在独立的 Git 仓库。用日常语言提出需要，先看用户将看到的结果，再让开发与独立验收接手同一版本。项目文件保存决定和事实，换会话后仍能核对进度。没有常驻服务，基础 CLI 不依赖 IDE 或模型。
 
@@ -6,9 +8,20 @@
 
 在已安装 [awp-goal](skills/awp-goal/SKILL.md) 的项目根里可以直接这样说。Agent 会先查 Goal、约束和现有实现。需要产品决定时展示场景和选项。如果只想讨论，可以说“只评审方案，先别写代码”。技能本身不赋予写入、派工或发布权限。
 
-[快速上手与六种提法](docs/CLI.md) · [发布说明与迁移](docs/release-v2.0/RELEASE.md) · [交接协议](docs/release-v2.0/PROTOCOL.md) · [核验记录](docs/release-v2.0/VERIFICATION.md) · [Sprint 复盘](docs/release-v2.0/SPRINT.md)
+[快速上手](docs/CLI.md) · [语义操作指南](docs/release-v2.1/CLI.md) · [设计](docs/release-v2.1/DESIGN.md) · [发布与迁移](docs/release-v2.1/RELEASE.md) · [验收记录](docs/release-v2.1/VERIFICATION.md) · [过程记录](docs/release-v2.1/SPRINT.md)
 
-## 跑一次本机示例
+## 从一个业务问题开始
+
+“经营周报能下载，是否就算发布成功？” 在[周报样例](examples/reports/)里，两个项目读取同一提交和同一份草稿。允许下载草稿的项目可以提交评审。要求正式发布的项目还要核对状态、编号、版本、审批和新进程读回。查看 `semantic trace BIZ-WeeklyReport`，能从术语定位实现、引用、测试、验收结果及其来源，也可用证据摘要反查。
+
+~~~sh
+python3 -B tools/build.py
+python3 -B tools/semantic_trial.py --entry zip --ans-source "$ANS" --matrix
+~~~
+
+`ANS` 指含固定提交的本地 Git 根，见[环境说明](docs/CLI.md)。脚本只在 `dist/semantic/run-…` 新建合成项目。预期拒绝和缺证据也会写进 `result.json`。实测的语义交付链为 Python JSON 与 unittest。可选 SCIP 还支持 TS、JS、Java 的限定范围静态导航。默认使用标准库 Python AST，无需索引服务器或模型。既有项目可继续走原来的对齐和接力流程。
+
+## 跑一次画布示例
 
 ~~~sh
 python3 -B tools/build.py
@@ -28,6 +41,7 @@ python3 -B tools/demo.py --entry zip --ans-source "$ANS" \
 | 登记项目与方法 | `init`、`adopt --dry-run`、`attach`、`instantiate`、`cite` | 唯一管理根、外部仓绑定、ANS 锁和知识草稿 |
 | 接入与准备 | `migrate`、`skill install`、`plan`、`rollback` | 预览和确认分离，可在依赖未变化时撤回 |
 | 查清需求 | `skill context`、`align preview`、`align draft`、`align freeze` | 术语、关键问题、分镜、约束、受影响项和版本 |
+| 按任务查知识及影响 | `semantic index`、`propose`、`context`、`impact`、`trace` | 复核候选、绑定的代码版本、静态依赖、过期原因与独立观测 |
 | 交接与续接 | `loop status`、`loop prepare`、`loop send`、`loop receipt`、`loop packet` | 条件满足才提供任务，租约、期限、工作副本和结果都有据可查 |
 | 保留已有工作流 | `work`、`resume`、`doctor`、`status`、`schema`、`upgrade --dry-run` | 旧交接、现场前提、可导出的契约、ANS 差异预演 |
 | 技术质量 | `verify`、`assure`、`board --engineering --check` | 单项测试、具名正反例和工程层检查 |
@@ -44,6 +58,6 @@ python3 -B tools/demo.py --entry zip --ans-source "$ANS" \
 | [ANS](docs/Project-ANS.md) | 框架精确版本锁、项目覆盖、角色、执行绑定和上下文 |
 | [Evidence](docs/Project-Evidence.md) | 工件、命令、观察、条件核验与已经发生的外部回执。业务决定归 Control 与 Owner |
 
-本轮位于 `release/v2.0`，基于已发布的 [1.5 提交](https://github.com/zljie/ANS-Project-Workspace/commit/26543b0e5f84bf906feae4bf92312464b101c4cc)，绑定讨论基线 `main@d7f19312aa042a07a8472980d52209a68d337e33` 和本轮已确认的增量。主分支保留设计。
+本轮位于 `release/v2.1`，从 [2.0 发布提交](https://github.com/zljie/ANS-Project-Workspace/commit/8ac73c864f4bab9f4ec7b0c1529e6946b1a7bef1) 开始，沿用讨论基线 `main@d7f19312aa042a07a8472980d52209a68d337e33` 和本轮确认的增量。`main` 保留设计。
 
-[文件与恢复](docs/Records.md) · [分支约定](docs/Branch-Policy.md) · [设计来源](docs/release-v2.0/REFERENCES.md) · [1.5 指南](docs/CLI-1.5.md) · [1.0 指南](docs/CLI-1.0.md)
+[文件与恢复](docs/Records.md) · [分支约定](docs/Branch-Policy.md) · [设计来源](docs/release-v2.1/REFERENCES.md) · [2.0 交接协议](docs/release-v2.0/PROTOCOL.md) · [1.5 指南](docs/CLI-1.5.md) · [1.0 指南](docs/CLI-1.0.md)

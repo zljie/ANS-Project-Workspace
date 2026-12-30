@@ -36,10 +36,10 @@ class Distribution(unittest.TestCase):
             data = pack(root, "a" * 40)
             self.assertEqual(data, pack(root, "a" * 40))
             with ZipFile(io.BytesIO(data)) as archive:
-                for line in archive.read("awp-2.0/MANIFEST.sha256").decode().splitlines():
+                for line in archive.read("awp-2.1/MANIFEST.sha256").decode().splitlines():
                     expected, filename = line.split("  ", 1)
-                    self.assertEqual(hashlib.sha256(archive.read("awp-2.0/" + filename)).hexdigest(), expected)
-                self.assertEqual(archive.getinfo("awp-2.0/dist/ans-workspace").external_attr >> 16 & 0o777, 0o755)
+                    self.assertEqual(hashlib.sha256(archive.read("awp-2.1/" + filename)).hexdigest(), expected)
+                self.assertEqual(archive.getinfo("awp-2.1/dist/ans-workspace").external_attr >> 16 & 0o777, 0o755)
             (root / ".awp-local").mkdir()
             (root / ".awp-local/private").write_bytes(b"fixture only")
             with self.assertRaisesRegex(ValueError, "local material"):

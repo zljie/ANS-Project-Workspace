@@ -73,7 +73,7 @@ ENV = obj(
 REPO = obj(id=ID, location=TEXT, purpose=TEXT, authorization=REF, branch=maybe(TEXT), commit=COMMIT)
 SCHEMAS = {
     "project": obj(
-        awp_version=one("1.0", "1.5", VERSION),
+        awp_version=one("1.0", "1.5", "2.0", VERSION),
         project=obj(id=ID, name=TEXT, owner=maybe(ID)),
         modules=obj(**{key: TEXT for key in MODULES}),
         repositories=array(REPO),
@@ -403,3 +403,54 @@ SCHEMAS["ack"] = obj(
     received_at=TIME, stage=one("begin", "finish", "ack"), lease=maybe(SHA), evidence=maybe(SHA),
     reason={"type": "string"}, next_step={"type": "string"}, duplicate=BOOL, receipt=SHA,
 )
+
+# Optional 2.1 extensions. Documents from 2.0 retain their original bytes and proof.
+BIZ = identifier("BIZ")
+RULE_ID = identifier("RULE")
+VERSION_NUMBER = bounds(1, 1_000_000)
+HOOK = one("context", "pre_action", "post_action", "delivery")
+RELATION = one("mapped", "paths_within", "depends_on", "equals", "same", "readback")
+BIZ_RELATIONS = array(obj(relation=one("is_a", "uses", "has_state", "depends_on"), target=BIZ))
+SCHEMAS["concept"] = obj(id=BIZ, name=TEXT, kind=ID, definition=TEXT, boundary=TEXT,
+                         aliases=array(TEXT), revision=VERSION_NUMBER, decision=identifier("DEC"),
+                         relations=BIZ_RELATIONS)
+RULE = optional(obj(id=RULE_ID, version=VERSION_NUMBER, case=CASE, concept=BIZ, hook=HOOK,
+                    relation=RELATION, enabled=BOOL, paths=array(TEXT, 1),
+                    step=bounds(1, 16), other_step=bounds(1, 16), field=ID, other_field=ID,
+                    value=TEXT, keys=array(ID, 1), operation=ID),
+                "paths", "step", "other_step", "field", "other_field", "value", "keys", "operation")
+LINK = obj(concept=BIZ, case=CASE, implementation=SHA, caller=SHA, test=SHA)
+SCHEMAS["semantics"] = obj(schema=one("awp-semantics/1"), project=ID, goal=identifier("GOAL"),
+                           revision=VERSION_NUMBER, pages=array(TEXT, 1), indexes=mapping(SHA),
+                           bindings=array(LINK, 1), rules=array(RULE, 1))
+SEMANTIC_PIN = obj(profile=SHA, rules=SHA, pages=mapping(SHA), revision=VERSION_NUMBER)
+SEMANTIC_RESULT = one("PASS", "FAIL", "UNKNOWN", "N/A")
+SEMANTIC_CHECK = obj(id=RULE_ID, version=VERSION_NUMBER, concept=BIZ, case=CASE, hook=HOOK, relation=RELATION,
+                     expected=TEXT, actual=TEXT, evidence=array(TEXT), result=SEMANTIC_RESULT)
+TEST_EXECUTION = obj(task=TASK, case=CASE, concept=BIZ, test=SHA, method=TEXT, raw=maybe(SHA),
+                     verification=maybe(SHA), result=one("PASS", "UNKNOWN"))
+SCHEMAS["semantic-report"] = optional(obj(profile=SHA, rules=SHA, indexes=mapping(SHA), result=SEMANTIC_RESULT,
+                                          checks=array(SEMANTIC_CHECK), executions=array(TEST_EXECUTION, 1)),
+                                      "executions")
+SYMBOL = obj(id=SHA, path=TEXT, name=TEXT, symbol=TEXT, line=INT, end=INT)
+SCHEMAS["semantic-context"] = obj(
+    task=TASK, version=SHA, index=SHA, commit=COMMIT, tree=COMMIT, profile=SHA, rules=SHA,
+    concepts=array(obj(id=BIZ, name=TEXT, kind=ID, definition=TEXT, boundary=TEXT, wiki=TEXT, revision=INT,
+                       decision=identifier("DEC"), source=TEXT, sha256=SHA, source_sha256=SHA,
+                       source_commit=COMMIT, relations=BIZ_RELATIONS), 1),
+    bindings=array(LINK, 1), symbols=array(SYMBOL, 1), policy=array(RULE),
+    check=SCHEMAS["semantic-report"], scope=TEXT)
+
+
+def extension(name, field, schema):
+    SCHEMAS[name]["properties"][field] = schema
+
+
+extension("intent", "semantics", SCHEMAS["semantics"])
+extension("contract", "semantic", SEMANTIC_PIN)
+extension("freeze", "semantic", SHA)
+extension("packet", "semantic", SCHEMAS["semantic-context"])
+extension("review-packet", "semantic", array(SCHEMAS["semantic-context"], 1))
+extension("event", "indexes", mapping(SHA))
+for _kind in ("ack", "independent"):
+    extension(_kind, "semantic", SCHEMAS["semantic-report"])

@@ -1,0 +1,130 @@
+{
+  "schema": "awp-intent/1",
+  "project": "weekly",
+  "goal": "GOAL-1",
+  "track": "full",
+  "brief": "用三个独立进程保存周报、查询审批和重新读取，按项目规则核验。",
+  "terms": [
+    {
+      "name": "经营周报",
+      "definition": "按编号和版本区分的经营报告",
+      "boundary": "下载草稿不能证明已发布"
+    }
+  ],
+  "frames": [
+    {
+      "role": "运营人员",
+      "trigger": "保存",
+      "see": "周报",
+      "action": "保存 v1",
+      "before": "空",
+      "after": "可下载",
+      "case": "CASE-1"
+    },
+    {
+      "role": "复核员",
+      "trigger": "核对编辑记录",
+      "see": "周报编号",
+      "action": "读取审批版本",
+      "before": "未知",
+      "after": "已记录",
+      "case": "CASE-1"
+    },
+    {
+      "role": "运营人员",
+      "trigger": "重新打开",
+      "see": "版本及状态",
+      "action": "从磁盘重读",
+      "before": "待核对",
+      "after": "可比较",
+      "case": "CASE-1"
+    }
+  ],
+  "questions": [
+    {
+      "decision": "DEC-1",
+      "kind": "product",
+      "question": "下载是否等于发布？",
+      "options": [
+        {
+          "id": "separate",
+          "outcome": "分别核对状态和下载能力"
+        },
+        {
+          "id": "same",
+          "outcome": "无法区分草稿与发布"
+        }
+      ],
+      "recommended": "separate",
+      "selected": "separate"
+    }
+  ],
+  "cases": [
+    {
+      "id": "CASE-1",
+      "task": "TASK-1",
+      "ac": "AC-1",
+      "given": "第七周的本地样本",
+      "when": "保存 v1、查审批、重新读取",
+      "then": "各步返回约定的逐项结果，最终核对适用的语义规则",
+      "driver": "python-json",
+      "entry": "report.py",
+      "steps": [
+        {
+          "send": {
+            "op": "save",
+            "version": "v1",
+            "state": "draft"
+          },
+          "expect": {
+            "id": "week-7",
+            "version": "v1",
+            "state": "draft",
+            "download": "available"
+          }
+        },
+        {
+          "send": {
+            "op": "approval"
+          },
+          "expect": {
+            "id": "week-7",
+            "version": "v1",
+            "approval": "approved",
+            "by": "lab-editor"
+          }
+        },
+        {
+          "send": {
+            "op": "read"
+          },
+          "expect": {
+            "id": "week-7",
+            "version": "v1",
+            "state": "draft",
+            "download": "available"
+          }
+        }
+      ]
+    }
+  ],
+  "slices": [
+    {
+      "task": "TASK-1",
+      "depends": [],
+      "paths": [
+        "report.py"
+      ],
+      "resources": []
+    }
+  ],
+  "actors": {
+    "lead": "lead",
+    "developers": [
+      "maker"
+    ],
+    "reviewers": [
+      "checker"
+    ]
+  }
+}

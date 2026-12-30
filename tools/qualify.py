@@ -15,6 +15,8 @@ import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
+import semantic_evidence
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -195,9 +197,12 @@ def main():
                                                   if entry.get("version")})
             report["screenshots"] = len(list((out / "quality/raw").glob("*.png")))
             report["relay"] = relay_summary(out)
+            report["coverage"] = semantic_evidence.coverage(printed)
+            report["semantics"] = semantic_evidence.summary(out)
             if code:
                 report["result"] = "FAIL"
-            elif (not report["relay"]["complete"] or not rows or not report["tests"] or report["skipped"] or report["unexpected_exits"]
+            elif (not report["relay"]["complete"] or not rows or not report["coverage"]["complete"]
+                  or not report["semantics"]["complete"] or report["skipped"] or report["unexpected_exits"]
                   or not report["browser_versions"] or not report["quality_passes"] or not report["screenshots"]):
                 report["result"] = "BLOCKED"
             else:

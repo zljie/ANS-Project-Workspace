@@ -22,6 +22,8 @@ BASE = {"schema", "project", "id", "version", "revision", "actor", "session", "e
 def request(event):
     validate("event", event)
     keys = BASE | FIELDS[event["action"]]
+    if event["action"] == "submit" and "indexes" in event:
+        keys.add("indexes")
     if event.get("mode") == "scheduled":
         keys.add("due")
     if event["action"] == "recover" and "task" in event:
@@ -41,6 +43,14 @@ def prepare(state, args):
     for key in ("mode", "due", "task", "lease", "commit", "reason", "next_step"):
         if getattr(args, key) is not None:
             event[key] = getattr(args, key)
+    if args.index:
+        require(args.subject == "submit", "--index applies only to submit")
+        indexes = {}
+        for pair in args.index:
+            key, sep, ref = pair.partition("=")
+            require(sep and key not in indexes, "supply each TASK-ID=INDEX exactly once")
+            indexes[token(key)] = ref
+        event["indexes"] = indexes
     return request(event)
 
 
@@ -108,7 +118,7 @@ def timely(begin, at):
             and instant(at) < instant(state["deadline"]))
 
 
-def append(ws, event, flow, previous, stage="ack", lease=None, reservation=None):
+def append(ws, event, flow, previous, stage="ack", lease=None, reservation=None, semantic=None, submit_until=None):
     at = now()
     observed = None
     if stage == "finish":
@@ -117,6 +127,7 @@ def append(ws, event, flow, previous, stage="ack", lease=None, reservation=None)
         started = reservation["state"]
         if not timely(reservation, at):
             # Publication time includes saving and re-reading observations. Never promote a late result.
+            semantic = None
             flow = dict(started, phase="BLOCKED", verification=None, repair=[],
                         reason="verification lease, deadline or clock changed before completion",
                         next_step="review the late result and agree a new run")
@@ -126,6 +137,9 @@ def append(ws, event, flow, previous, stage="ack", lease=None, reservation=None)
         require(instant(at) < instant(flow["deadline"]), "run deadline elapsed before receipt")
         if stage == "begin":
             require(instant(at) < instant(flow["verification"]["until"]), "check lease expired before dispatch")
+        if event["action"] == "submit":
+            require(submit_until and instant(at) < instant(submit_until),
+                    "submission lease expired before receipt")
         if event["action"] == "claim":
             require(instant(at) < instant(flow["leases"][event["task"]]["until"]),
                     "worker lease expired before dispatch")
@@ -136,6 +150,8 @@ def append(ws, event, flow, previous, stage="ack", lease=None, reservation=None)
                    revision=revision, phase=flow["phase"], received_at=at, stage=stage, lease=lease,
                    evidence=observed,
                    reason=flow["reason"], next_step=flow["next_step"])
+    if semantic:
+        receipt["semantic"] = semantic
     row = {"schema": "awp-relay/1", "previous": previous, "request": event, "receipt": receipt,
            "stage": stage, "state": flow}
     row["proof"] = evidence.proof(ws, "relay:" + digest(row), create=True)

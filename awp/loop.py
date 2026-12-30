@@ -5,7 +5,7 @@ import copy
 import os
 import subprocess
 
-from . import alignment, relay
+from . import alignment, relay, semantics
 from .contracts import validate
 from .coordination import collision, instant, resources
 from .git import git, snapshot
@@ -45,6 +45,10 @@ def offers(state, flow, intent):
         if key in flow["leases"] or key in flow["submitted"] or not set(spec["depends"]) <= flow["submitted"].keys():
             continue
         task = state["records"]["task"][key]
+        if intent.get("semantics") and any(state["records"]["task"][k]["repo"] == task["repo"]
+                                             for k in flow["leases"]):
+            # One reviewed index per repository snapshot. Other repositories can still run concurrently.
+            continue
         req = requested(task, spec)
         if any(collision(x, y) for row in flow["leases"].values() for x in row["resources"] for y in req):
             continue
@@ -65,6 +69,11 @@ def project(ws, state):
             flow = copy.deepcopy(rows[-1]["state"])
     flow.update(attention=[], outbox=[])
     if flow["phase"] == "NOT_STARTED":
+        if aligned.get("semantic") and aligned["status"] == "FROZEN":
+            try:
+                semantics.reviewed(ws, state, alignment.current(ws)[0])
+            except Problem as exc:
+                flow["attention"].append("SEMANTIC_DRIFT: " + str(exc))
         return flow
     attention = flow["attention"]
     stamp = instant(now())
@@ -88,7 +97,13 @@ def project(ws, state):
                 break
     if not attention:
         contract, _, _, _ = alignment.current(ws)
-        flow["outbox"] = offers(state, flow, contract["intent"])
+        if contract.get("semantic"):
+            try:
+                semantics.reviewed(ws, state, contract, flow.get("indexes"))
+            except Problem as exc:
+                attention.append("SEMANTIC_DRIFT: " + str(exc))
+        if not attention:
+            flow["outbox"] = offers(state, flow, contract["intent"])
     return flow
 
 
@@ -107,13 +122,17 @@ def packet(ws, state, task):
             commits=flow["commits"], baseline=state["baseline"], contract=name, attempt=flow["attempts"] + 1,
             authority=dict(goal=goal["authorization"], freeze=freeze["authority"], environment=env["authorization"],
                            repositories={k: r["authorization"] for k, r in ws.repos.items()}),
-            deadline=flow["deadline"], limits=intent["limits"], action="check"))
+            deadline=flow["deadline"], limits=intent["limits"], action="check",
+            **semantics.packet(ws, state, body)))
     lease = flow["leases"].get(token(task, "task"))
     require(lease and flow["phase"] in WORKING and not flow["attention"], "no active lease, inspect loop status")
     body, version, freeze, name = alignment.current(ws)
     intent = body["intent"]
     spec = next(x for x in intent["slices"] if x["task"] == task)
     goal, story, item = by_task(state["records"], task)
+    if body.get("semantic"):
+        require(lease["commits"][item["repo"]] == flow["commits"][item["repo"]],
+                "semantic packet lease is for an older snapshot")
     return validate("packet", dict(
         schema="awp-packet/1", project=ws.project["id"], version=version, revision=flow["revision"],
         lease=lease["id"], actor=lease["actor"], session=lease["session"], until=lease["until"],
@@ -126,6 +145,7 @@ def packet(ws, state, task):
         next_step=("repair, resubmit and request independent validation" if flow["repair"] else item["next_step"]),
         limits=intent["limits"], deadline=flow["deadline"],
         contract=name, context=flow["context"], adapter="local-checkout/1",
+        **semantics.packet(ws, state, body, task),
     ))
 
 
@@ -145,6 +165,10 @@ def claim(ws, state, flow, intent, event, at):
     item = next((x for x in state["loop"]["outbox"] if x.get("task") == key), None)
     require(item, "not ready, already claimed, dependency pending or resource limit reached")
     task = state["records"]["task"][key]
+    if intent.get("semantics"):
+        # No worker checkout is created until the pre-action policy accepts the requested scope.
+        body = alignment.current(ws)[0]
+        semantics.event_check(ws, state, body, flow, event)
     lease = reserve(flow, event, intent["limits"], at)
     repo = task["repo"]
     dest = ws.local("workers/" + lease["id"] + "/code")
@@ -175,6 +199,8 @@ def submit(ws, state, flow, intent, event):
             and (event["actor"], event["session"]) == (lease["actor"], lease["session"]),
             "submission must match a live developer lease")
     repo = state["records"]["task"][key]["repo"]
+    if intent.get("semantics"):
+        require(lease["commits"][repo] == flow["commits"][repo], "semantic submission has an old lease base")
     selected = event["commit"]
     expected = {**flow["commits"], repo: selected}
     require(expected == state["candidate"]["commits"]
@@ -268,7 +294,7 @@ def control(flow, event, at):
 
 def send(root, args):
     from .view import project_view
-    require(args.file and args.subject is None and all(getattr(args, k) is None for k in
+    require(args.file and not args.index and args.subject is None and all(getattr(args, k) is None for k in
             ("actor", "id", "mode", "due", "task", "session", "lease", "commit", "reason", "next_step")),
             "send takes a single prepared --file, without event overrides")
     event = relay.request(load(explicit(args.file)))
@@ -307,13 +333,14 @@ def send(root, args):
             if action == "recover":
                 attention.discard("LEASE_EXPIRED")
             require(not attention and flow["phase"] not in TERMINAL, "human review required: " + str(attention))
-        lease = None
+        lease = submit_until = None
         if action == "start":
             start(state, body, flow, event, at)
         elif action == "claim":
             lease = claim(ws, state, flow, intent, event, at)
         elif action == "submit":
             submit(ws, state, flow, intent, event)
+            submit_until = state["loop"]["leases"][event["task"]]["until"]
             lease = event["lease"]
         elif action == "check":
             require(flow["phase"] == "TEST_READY" and event["actor"] in intent["actors"]["reviewers"]
@@ -326,11 +353,12 @@ def send(root, args):
             lease = v["id"]
         else:
             control(flow, event, at)
+        semantic = semantics.event_check(ws, state, body, flow, event)
         stop_if_spent(flow, limits)
         if action != "check":
-            return relay.append(ws, event, flow, last, lease=lease)
+            return relay.append(ws, event, flow, last, lease=lease, semantic=semantic, submit_until=submit_until)
         # First persist the reservation. A repeated message can never start the same tests twice.
-        relay.append(ws, event, flow, last, stage="begin", lease=lease)
+        relay.append(ws, event, flow, last, stage="begin", lease=lease, semantic=semantic)
     from .delivery import run, finish
     try:
         with timebox(flow["verification"]["until"]):
@@ -348,7 +376,7 @@ def send(root, args):
         require(not after["errors"], " | ".join(after["errors"]))
         if after["loop"]["attention"] or state["baseline"] != after["baseline"]:
             outcome = {"blocked": "verification lost its lease, input or deadline"}
-        finish(current_ws, after, body, flow, event, outcome)
+        completion = finish(current_ws, after, body, flow, event, outcome)
         stop_if_spent(flow, limits)
         return relay.append(current_ws, event, flow, previous, stage="finish", lease=lease,
-                            reservation=history[-1])
+                            reservation=history[-1], semantic=completion)

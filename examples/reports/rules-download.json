@@ -1,0 +1,114 @@
+[
+  {
+    "id": "RULE-mapped",
+    "hook": "context",
+    "relation": "mapped",
+    "enabled": true,
+    "version": 1,
+    "concept": "BIZ-WeeklyReport",
+    "case": "CASE-1"
+  },
+  {
+    "id": "RULE-scope",
+    "hook": "pre_action",
+    "relation": "paths_within",
+    "enabled": true,
+    "version": 1,
+    "concept": "BIZ-WeeklyReport",
+    "case": "CASE-1",
+    "paths": [
+      "report.py"
+    ]
+  },
+  {
+    "id": "RULE-dependency",
+    "hook": "post_action",
+    "relation": "depends_on",
+    "enabled": true,
+    "version": 1,
+    "concept": "BIZ-WeeklyReport",
+    "case": "CASE-1"
+  },
+  {
+    "id": "RULE-download",
+    "hook": "delivery",
+    "relation": "equals",
+    "enabled": true,
+    "version": 1,
+    "concept": "BIZ-WeeklyReport",
+    "case": "CASE-1",
+    "step": 1,
+    "field": "download",
+    "value": "available"
+  },
+  {
+    "id": "RULE-published",
+    "hook": "delivery",
+    "relation": "equals",
+    "enabled": false,
+    "version": 1,
+    "concept": "BIZ-WeeklyReport",
+    "case": "CASE-1",
+    "step": 1,
+    "field": "state",
+    "value": "published"
+  },
+  {
+    "id": "RULE-approval",
+    "hook": "delivery",
+    "relation": "equals",
+    "enabled": false,
+    "version": 1,
+    "concept": "BIZ-WeeklyReport",
+    "case": "CASE-1",
+    "step": 2,
+    "field": "approval",
+    "value": "approved",
+    "operation": "approval"
+  },
+  {
+    "id": "RULE-approval-id",
+    "hook": "delivery",
+    "relation": "same",
+    "enabled": false,
+    "version": 1,
+    "concept": "BIZ-WeeklyReport",
+    "case": "CASE-1",
+    "step": 1,
+    "field": "id",
+    "other_step": 2,
+    "other_field": "id",
+    "operation": "approval"
+  },
+  {
+    "id": "RULE-approval-version",
+    "hook": "delivery",
+    "relation": "same",
+    "enabled": false,
+    "version": 1,
+    "concept": "BIZ-WeeklyReport",
+    "case": "CASE-1",
+    "step": 1,
+    "field": "version",
+    "other_step": 2,
+    "other_field": "version",
+    "operation": "approval"
+  },
+  {
+    "id": "RULE-read",
+    "hook": "delivery",
+    "relation": "readback",
+    "enabled": false,
+    "version": 1,
+    "concept": "BIZ-WeeklyReport",
+    "case": "CASE-1",
+    "step": 1,
+    "other_step": 3,
+    "operation": "read",
+    "keys": [
+      "id",
+      "version",
+      "state"
+    ]
+  }
+]

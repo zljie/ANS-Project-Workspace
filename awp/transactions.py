@@ -87,8 +87,8 @@ def _migration(ws, args):
     data = copy.deepcopy(ws.data)
     if not args.source:
         old = data["awp_version"]
-        require(old in ("1.0", "1.5") and not (args.id or args.authorization),
-                "expected a 1.0/1.5 workspace, or specify --source, --id and --authorization")
+        require(old in ("1.0", "1.5", "2.0") and not (args.id or args.authorization),
+                "expected a 1.0/1.5/2.0 workspace, or specify --source, --id and --authorization")
         from .view import project_view
         state = project_view(ws)
         require(not state["errors"], "resolve integrity or binding errors before upgrade: "
@@ -100,7 +100,21 @@ def _migration(ws, args):
         require(not any(x["in_flight"] or x["conflicts"] for x in state["legacy_review"].values()),
                 "resolve legacy ownership first")
         # Older projects may already use these names for unrelated custom documents.
-        reserved = [("control", "contracts"), ("scrum", "loops"), ("evidence", "independent")]
+        reserved = []
+        if old == "2.0":
+            from .loop import inactive
+            require(inactive(state["loop"]), "stop open 2.0 relay work and resolve leases before upgrading")
+        else:
+            reserved += [("control", "contracts"), ("scrum", "loops"), ("evidence", "independent")]
+        cache = ws.local("code-index")
+        if cache.exists():
+            # A rollback leaves only rebuildable local projections. Never adopt arbitrary user files.
+            from .code_index import stored
+            require(cache.is_dir(), "reserved local index in use, review explicitly")
+            for item in cache.iterdir():
+                require(item.is_file() and not item.is_symlink() and item.suffix == ".json",
+                        "reserved local index in use, review explicitly")
+                stored(ws, item.stem)
         if old == "1.0":
             reserved += [("control", "quality.json"), ("scrum", "handoffs"), ("evidence", "checks")]
         for domain, name in reserved:

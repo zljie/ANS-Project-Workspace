@@ -11,14 +11,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
-from . import alignment, evidence, quality, relay, web
+from . import alignment, evidence, quality, relay, web, semantic_rules, semantics
 from .coordination import instant
 from .git import blob, environment, snapshot
 from .storage import (Problem, decode, digest, encode, load, now, read_bytes, require, safe, sha, timeout, write)
 from .verify import checkout
 
 
-def dispatch_json(ws, state, repo, case, until):
+def dispatch_json(ws, state, repo, case, until, *, semantic=False):
     """Every action starts a fresh local program. Only its isolated data directory survives."""
     root = ws.location(ws.repos[repo])
     commit = state["candidate"]["commits"][repo]
@@ -40,7 +40,14 @@ def dispatch_json(ws, state, repo, case, until):
             require(len(proc.stdout) <= 4096 and len(proc.stderr) <= 4096
                     and not evidence.SECRET.search((proc.stdout + proc.stderr).decode(errors="replace")),
                     "sensitive or oversized fixture output")
-            result = decode(proc.stdout, "JSON fixture response") if proc.returncode == 0 else None
+            try:
+                result = decode(proc.stdout, "JSON fixture response") if proc.returncode == 0 else None
+            except Problem:
+                if not semantic:
+                    raise
+                observations.append(dict(send=digest(step["send"]), exit=proc.returncode, actual=None,
+                                         invalid_output=sha(proc.stdout), stderr=sha(proc.stderr)))
+                break
             observations.append(dict(send=digest(step["send"]), exit=proc.returncode, actual=result,
                                      stderr=sha(proc.stderr)))
             if proc.returncode or result != step["expect"]:
@@ -69,7 +76,8 @@ def run(ws, state, body, event, flow, args):
                 browser[repo] = observed
                 images.update(files)
         else:
-            commands[case["id"]] = dispatch_json(ws, state, repo, case, v["until"])
+            commands[case["id"]] = dispatch_json(ws, state, repo, case, v["until"],
+                                                     semantic=bool(body.get("semantic")))
     return dict(images=images, payload=dict(
         schema="awp-observations/1", event=digest(event), version=event["version"], baseline=state["baseline"],
         project=ws.project["id"], process=sha(os.urandom(32)), quality=result["receipt"]["id"],
@@ -174,13 +182,21 @@ def finish(ws, state, body, flow, event, outcome):
                   baseline=state["baseline"], event=digest(event), attempt=flow["attempts"],
                   actor=event["actor"], session=event["session"], process=data["process"],
                   quality=data["quality"], raw=raw, at=now())
+    semantic = semantics.delivery_check(ws, state, body, flow, data, raw)
+    if semantic:
+        record["semantic"] = semantic
     record["proof"] = evidence.proof(ws, "independent:" + digest(record), create=True)
     ref = evidence.store(ws, "independent", record)
     require(ref not in flow["evidence"], "duplicate independent receipt")
     rows = observations(ws, state, body, data, ref)
     flow["evidence"].append(ref)
     flow["repair"] = feedback(state, rows, ref)
-    if verdict(rows) == "PASS" and state["quality"]["qualified"]:
+    if semantic:
+        flow["repair"].extend(semantic_rules.differences(semantic, ref))
+    if semantic and semantic["result"] in ("FAIL", "UNKNOWN"):
+        flow.update(phase="BLOCKED", reason="semantic " + semantic["result"],
+                    next_step="review observed facts, mappings and policy before another attempt")
+    elif verdict(rows) == "PASS" and state["quality"]["qualified"]:
         flow.update(phase="CANDIDATE", reason="current independent journeys and technical checks passed",
                     next_step="review delivery differences and obtain any required Owner acceptance")
     elif verdict(rows) == "UNVERIFIED":
@@ -199,6 +215,7 @@ def finish(ws, state, body, flow, event, outcome):
         retained = {k: v for k, v in flow["submitted"].items() if k not in affected}
         flow.update(phase="REPAIR", submitted=retained, reason="failed checks",
                     next_step="repair against the recorded expected result, resubmit, then retest")
+    return semantic
 
 
 def read_current(ws, state, body, flow, ref):
@@ -223,7 +240,13 @@ def read_current(ws, state, body, flow, ref):
             "independent check not bound to its reserved review and completion")
     require(all(raw[k] == receipt[k] for k in ("event", "version", "baseline", "project", "process", "quality")),
             "independent observations do not match their receipt")
-    return observations(ws, state, body, raw, ref)
+    measured = observations(ws, state, body, raw, ref)
+    semantic = semantics.delivery_check(ws, state, body, flow, raw, receipt["raw"])
+    require(semantic == receipt.get("semantic") and any(
+            row["stage"] == "finish" and row["receipt"]["evidence"] == ref
+            and row["receipt"].get("semantic") == semantic for row in rows),
+            "delivery semantic verification differs from the original receipts")
+    return measured
 
 
 def report(ws, state):
@@ -266,7 +289,12 @@ def report(ws, state):
                sources={"receipt": str(evidence.filename(ws, "independent", ref).relative_to(ws.root)),
                         "raw": str(evidence.filename(ws, "raw", record["raw"]).relative_to(ws.root))},
                evidence_level="local process and isolated checkout, host identity is declared")
+    semantic = record.get("semantic")
+    if semantic:
+        out["semantic"] = semantic
+        out["differences"].extend(semantic_rules.differences(semantic, ref))
     if (flow["phase"] == "CANDIDATE" and technical["qualified"] and independent == "PASS"
+            and (not semantic or semantic["result"] in ("PASS", "N/A"))
             and state["ready"] and record["attempt"] == flow["attempts"]):
         out.update(qualified=True, candidate=state["candidate"])
     elif flow["phase"] == "CANDIDATE":
@@ -294,6 +322,11 @@ def render(report):
                       f"  操作  {case['given']} → {case['action']}", "  预期  " + case["expected"],
                       "  实际  " + actual, "  差异  " + (case["difference"] or "无"),
                       "  观察  " + case["observation"]])
+    if report.get("semantic"):
+        lines.append("语义规则  " + report["semantic"]["rules"])
+        for check in report["semantic"]["checks"]:
+            lines.append(f"  {check['id']} v{check['version']}  {check['result']}  {check['relation']}  "
+                         f"期望 {check['expected']}  实际 {check['actual']}")
     for issue in report.get("differences", []):
         if issue["case"] == "engineering":
             lines.append(f"工程差异  {issue['actual']} · {issue['difference']}")

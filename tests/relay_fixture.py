@@ -1,6 +1,7 @@
 """Black-box drive of the same public AWP CLI used by a relay host."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 from datetime import datetime, timedelta, timezone
@@ -104,9 +105,19 @@ class RelayFixture(Sandbox):
                    "observed": {k: data[k] for k in (
                        "phase", "status", "version", "revision", "event", "duplicate", "evidence",
                        "qualified", "differences", "cases", "owner_acceptance", "error",
-                       "mode", "route", "engineering", "independent", "stage", "receipt") if k in data}}
+                       "mode", "route", "engineering", "independent", "stage", "receipt",
+                       "candidate", "semantic", "observation", "quality_receipt") if k in data}}
             stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
         if "delivery" in proc.args and data.get("cases"):
+            if "semantic" in data:
+                # Preserve only derived projections. No local receipt key or worker checkout leaves the lab.
+                folder = dest / self.id() / "Projection"
+                folder.mkdir(parents=True, exist_ok=True)
+                for src in (self.ws / ".awp-local/code-index").glob("*.json"):
+                    write(folder / src.name, read(src)["index"])
+                for src in (self.ws / "Project-Wiki/wiki/business").glob("*.md"):
+                    raw = src.read_bytes()
+                    (folder / (hashlib.sha256(raw).hexdigest() + ".md")).write_bytes(raw)
             for domain, folder in (("Control", "contracts"), ("Scrum", "loops"), ("Evidence", "independent"),
                                    ("Evidence", "checks"), ("Evidence", "raw"), ("Evidence", "runs"),
                                    ("Evidence", "verifications"), ("Evidence", "artifacts")):

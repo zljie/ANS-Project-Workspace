@@ -1,0 +1,11 @@
+{
+  "id": "BIZ-Approval",
+  "kind": "Approval",
+  "name": "编辑复核记录",
+  "definition": "复核人对具体编号和版本的确认记录",
+  "boundary": "审批其他版本不代表本版本已获批",
+  "aliases": ["editor_review"],
+  "revision": 1,
+  "decision": "DEC-1",
+  "relations": []
+}

@@ -1,8 +1,10 @@
-# AWP 2.0 快速上手
+# AWP 2.1 快速上手
+
+从[经营周报语义演练](release-v2.1/CLI.md)可以测试下载与发布的区别。下面的画布示例保留 2.0 的完整工作流，无需语义规则。
 
 ## 先跑通一个隔离项目
 
-在源码根运行 `python3 -B tools/build.py` 得到单文件 `dist/ans-workspace`。完整发行包解压后进入 `awp-2.0`，可直接用其中的单文件。CLI 使用 PATH 中的 Python 3.9+、标准库、POSIX 文件锁与 Git，不会自动安装依赖。实际运行测试须信任本地源码、测试及依赖。
+在源码根运行 `python3 -B tools/build.py` 得到单文件 `dist/ans-workspace`。完整发行包解压后进入 `awp-2.1`，可直接用其中的单文件。CLI 使用 PATH 中的 Python 3.9+、标准库、POSIX 文件锁与 Git，不会自动安装依赖。实际运行测试须信任本地源码、测试及依赖。
 
 画布演示还需 Node 22、已准备的本地资源。将以下环境变量指向绝对路径。
 
@@ -37,7 +39,7 @@ WS="$PWD/$RUN/manager"
 
 ## 安装自然语言入口
 
-先确认管理根和授权，已有 1.5 工作空间先按[迁移指南](release-v2.0/RELEASE.md)处理。可以在刚完成的临时项目练习。每个项目单独安装一次。用户家目录、独立业务仓和其他工作空间都不需要改。
+先确认管理根和授权，已有 1.5 或 2.0 工作空间先按[迁移指南](release-v2.1/RELEASE.md)处理。可以在刚完成的临时项目练习。每个项目单独安装一次。用户家目录、独立业务仓和其他工作空间都不需要改。
 
 ~~~sh
 "$AWP" -C "$WS" skill status
@@ -109,7 +111,7 @@ INTENT="$ROOT/examples/canvas-intent.json"
 
 ## 兼容命令
 
-1.5 的工作项、质量策略、旧式任务占用及技术检查继续可用。具体字段和示例见 [1.5 指南](CLI-1.5.md)。2.0 管理根使用 `board --engineering --check` 查看旧工程口径。`board --check` 还要求当前冻结版本和独立验收。`work` 与 `loop` 不同时持有工作，不会把旧的 `work claim` 当作新租约。`upgrade --dry-run` 仍只预演 ANS 升级。管理根版本升级使用 `migrate`。
+1.5 的工作项、质量策略、旧式任务占用及技术检查继续可用。具体字段和示例见 [1.5 指南](CLI-1.5.md)。2.0 和 2.1 管理根使用 `board --engineering --check` 查看旧工程口径。`board --check` 还要求当前冻结版本和独立验收。`work` 与 `loop` 不同时持有工作，不会把旧的 `work claim` 当作新租约。`upgrade --dry-run` 仍只预演 ANS 升级。管理根版本升级使用 `migrate`。
 
 ## 从提交复验
 
@@ -124,4 +126,4 @@ PATH="$V:$PATH" "$V/python" -B tools/qualify.py --entry zip --ans-source "$ANS" 
 python3 -B tools/package.py
 ~~~
 
-每次从准确的 HEAD 归档到新目录，双入口分别建包和测试。`dist/evidence/<完整提交>/<入口-运行ID>/` 下有 `result.json`、`suite.log`、`cli.jsonl`、`quality/` 和 `relay/`。跳过测试、意外退出、缺技术或独立验收正反例均阻塞完整验证。`package.py` 重验两个清单及原件摘要后才组装便携包。`dist/` 只留本机，仓库保存复验代码和筛选过的合成摘要。独立升级演练、模型宿主试验另见[复验记录](release-v2.0/VERIFICATION.md)。
+每次从准确的 HEAD 归档到新目录，双入口分别建包和测试。`dist/evidence/<完整提交>/<入口-运行ID>/` 下有 `result.json`、`suite.log`、`cli.jsonl`、`quality/` 和 `relay/`。跳过测试、意外退出、缺技术或独立验收正反例均阻塞完整验证。`package.py` 重验两个清单及原件摘要后才组装便携包。`dist/` 只留本机，仓库保存复验代码和筛选过的合成摘要。2.1 还核对历史测试 ID、四个语义检查点、四类规则结果和原始证据链。独立升级演练和宿主覆盖详见[复验记录](release-v2.1/VERIFICATION.md)。

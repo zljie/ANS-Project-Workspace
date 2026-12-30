@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise both released 1.5 and candidate 2.0 in a new local synthetic manager."""
+"""Exercise both released 1.5 and candidate 2.1 in a new local synthetic manager."""
 from __future__ import annotations
 
 import argparse

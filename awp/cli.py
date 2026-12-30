@@ -70,7 +70,7 @@ def parser():
     schema.add_argument("kind", choices=sorted(SCHEMAS))
     for name, help_text in (
         ("plan", "validate and add a batch of Control/Scrum records"),
-        ("migrate", "onboard an external Git root or upgrade a 1.0 or 1.5 manager"),
+        ("migrate", "onboard an external Git root or upgrade a 1.0, 1.5 or 2.0 manager"),
         ("rollback", "restore an unchanged local transaction"),
     ):
         edit = command(name, help_text)
@@ -107,6 +107,7 @@ def parser():
     skill.add_argument("action", choices=("status", "context", "install"))
     skill.add_argument("--mode", choices=INTENTS, help="classification supplied by the host")
     skill.add_argument("--goal", help="select one existing Goal")
+    skill.add_argument("--task", help="read just this task's frozen semantic context")
     changes = skill.add_mutually_exclusive_group()
     changes.add_argument("--dry-run", action="store_true")
     changes.add_argument("--confirm", metavar="SHA256")
@@ -116,6 +117,9 @@ def parser():
     align.add_argument("--confirm", metavar="VERSION")
     align.add_argument("--actor")
     align.add_argument("--authority")
+    align.add_argument("--confirm-semantics", metavar="SHA256", help="explicit Owner review of the compiled model")
+    from .semantic_cli import register
+    register(command("semantic", "inspect task-scoped knowledge, code and evidence"), shared)
     loop = command("loop", "inspect the outbox or send one bounded local event")
     loop.add_argument("operation", choices=("prepare", "send", "status", "packet", "receipt"))
     loop.add_argument("subject", nargs="?", help="prepare ACTION, packet TASK-ID or review, receipt EVENT-ID")
@@ -123,6 +127,7 @@ def parser():
     for field in ("id", "actor", "session", "due", "task", "lease", "commit", "reason", "next-step"):
         loop.add_argument("--" + field)
     loop.add_argument("--mode", choices=MODES)
+    loop.add_argument("--index", action="append", help="submit: rebind TASK-ID=INDEX for changed commits")
     loop.add_argument("--playwright", help="trusted local playwright-core, only for check")
     loop.add_argument("--browser-cache", help="trusted local browser cache")
     delivery = command("delivery", "expected, actual, difference and evidence for a frozen Goal")
@@ -146,6 +151,9 @@ def dispatch(args):
     if cmd == "adopt":
         report = adopt(root)
         return report, int(bool(report["conflicts"]))
+    if cmd == "semantic":
+        from .semantic_cli import dispatch as semantic_dispatch
+        return semantic_dispatch(root, args)
     if cmd == "skill":
         from . import entry
         from .storage import require
@@ -154,10 +162,14 @@ def dispatch(args):
         with locked(root, shared=not args.confirm):
             ws = Workspace(root)
             if args.action == "install":
-                require((args.dry_run or args.confirm) and not args.mode and not args.goal,
+                require((args.dry_run or args.confirm) and not args.mode and not args.goal and not args.task,
                         "install requires --dry-run or --confirm TRANSACTION")
                 return transact(ws, args), 0
             require(not args.dry_run and not args.confirm, "only install takes transaction options")
+            if args.task:
+                require(args.action == "context" and args.mode, "--task requires context and --mode")
+                from .semantic_cli import task_context
+                return task_context(ws, project_view(ws, focused=True), args.task, args.goal, args.mode)
             if args.action == "context":
                 return entry.context(ws, project_view(ws), args)
             return entry.status(ws), 0
@@ -169,8 +181,11 @@ def dispatch(args):
         from .storage import require
         with locked(root, shared=cmd != "align" or args.action in ("status", "preview")):
             ws = Workspace(root)
-            require(ws.data["awp_version"] == VERSION, "migrate this manager before using 2.0 commands")
-            state = project_view(ws)
+            legacy_read = ws.data["awp_version"] == "2.0" and (
+                cmd == "delivery" or (cmd == "align" and args.action == "status")
+                or (cmd == "loop" and args.operation in ("receipt", "status")))
+            require(legacy_read or ws.data["awp_version"] == VERSION, "migrate before using 2.1 commands")
+            state = project_view(ws, focused=cmd == "loop" and args.operation == "packet")
             if cmd == "delivery":
                 report = state["delivery"]
                 return report, int(bool(state["errors"]) or (args.check and not report["qualified"]))
@@ -181,6 +196,7 @@ def dispatch(args):
             require(not state["errors"], " | ".join(state["errors"]))
             require(not (args.file or args.playwright or args.browser_cache), "send-only options")
             if args.operation != "prepare":
+                require(not args.index, "--index is only for preparing submit")
                 require(all(getattr(args, k) is None for k in
                             ("actor", "id", "mode", "due", "task", "session", "lease", "commit", "reason", "next_step")),
                         "event fields only apply to prepare")
@@ -266,6 +282,9 @@ def main(argv=None):
         msg = str(exc)
         if isinstance(exc, subprocess.SubprocessError):
             msg = "tool invocation failed or timed out"
+        if getattr(args, "host", None) == "codex-prompt":
+            print(json.dumps({"decision": "block", "reason": "AWP semantic guard: " + msg}, ensure_ascii=False))
+            return 0
         if as_json:
             print(json.dumps({"stage": args.command, "error": msg, "result": "BLOCKED"}, ensure_ascii=False))
         else:

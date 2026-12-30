@@ -34,6 +34,12 @@ def current(ws, *, latest=None):
         path = safe(directory, filename)
         body = validate("contract", load(path))
         require("limits" in body["intent"], "missing normalized budget")
+        spec = body["intent"].get("semantics")
+        pin = body.get("semantic")
+        require(bool(spec) == bool(pin) and (not spec or (
+            pin["profile"] == digest(spec) and pin["rules"] == digest(spec["rules"])
+            and pin["revision"] == spec["revision"] and set(pin["pages"]) == set(spec["pages"])
+            and body["basis"] is None)), "inconsistent semantic pin")
         if body["basis"]:
             basis = body["basis"]
             require(approved.get(basis["version"]) == (body["intent"]["goal"], basis["approval"]),
@@ -52,6 +58,8 @@ def current(ws, *, latest=None):
             freeze = validate("freeze", load(safe(directory, approval)))
             require(freeze["version"] == ref and freeze["project"] == ws.project["id"],
                     "freeze belongs to a different version")
+            require(freeze.get("semantic") == (digest(pin) if pin else None),
+                    "missing or changed semantic confirmation")
             if not body["basis"] and body["material_decisions"]:
                 approved[ref] = (body["intent"]["goal"], digest(freeze))
             files.remove(approval)
@@ -132,6 +140,9 @@ def observe(ws, context, repos):
     changed = []
     if context != body["context"]:
         changed.append("Goal, charter, guide, ADR, risk, AC, task, quality, authority or ANS context")
+    if body.get("semantic"):
+        from .semantics import drift
+        changed.extend(drift(ws, body))
     if body["glossary"]:
         path = ws.module("wiki", glossary_name(body["glossary"]))
         if not path.is_file() or sha(read_bytes(path)) != body["glossary"]:
@@ -159,6 +170,7 @@ def observe(ws, context, repos):
     if changed and status != "UNVERIFIED":
         status = "DRIFT"
     return {"status": status, "goal": intent["goal"], "version": version, "contract": name,
+            **({"semantic": body["semantic"]} if body.get("semantic") else {}),
             "authority": freeze["authority"] if freeze else None, "locally_proven": locally_proven,
             "track": intent["track"], "limits": intent["limits"], "trace": body["trace"],
             "superseded": body["superseded"], "approval": approval(body), "basis": body["basis"],
@@ -167,7 +179,7 @@ def observe(ws, context, repos):
 
 
 def approval(body):
-    return "owner" if body["material_decisions"] and not body["basis"] else "goal"
+    return "owner" if body.get("semantic") or (body["material_decisions"] and not body["basis"]) else "goal"
 
 
 def prior_approval(intent, previous, parent, freeze, state, trace, pins):
@@ -386,7 +398,10 @@ def propose(ws, state, path):
                 earlier = rows_then[-1]["state"]["evidence"]
         for key, values in impact(prior_goal, earlier).items():
             superseded[key] = sorted(set(superseded[key]).union(values))
-    basis = prior_approval(intent, prior_goal if prior_goal is previous else None, parent, frozen, state, trace, pins)
+    from .semantics import proposal
+    extra, review = proposal(ws, state, intent, trace, prior_goal)
+    basis = None if extra else prior_approval(
+        intent, prior_goal if prior_goal is previous else None, parent, frozen, state, trace, pins)
     if basis:
         superseded["decisions"] = []
     body = validate("contract", dict(
@@ -394,7 +409,7 @@ def propose(ws, state, path):
         context=state["base_context"], commits=state["candidate"]["commits"],
         branches={k: repo["branch"] for k, repo in state["repositories"].items()},
         trace=trace, glossary=sha(page) if page else None, protected=pins,
-        material_decisions=material, superseded=superseded, basis=basis,
+        material_decisions=material, superseded=superseded, basis=basis, **extra,
     ))
     require(len(encode(body)) <= 500_000, "contract exceeds 500KB")
     pending = [q for q in intent["questions"] if q["selected"] is None]
@@ -405,12 +420,13 @@ def propose(ws, state, path):
                    decisions=[rows["decision"][q["decision"]] for q in intent["questions"]],
                    choices=intent["questions"], trace=trace, limits=intent["limits"], actors=actors,
                    slices=intent["slices"], cases=intent["cases"], commits=body["commits"],
-                   protected=pins, impact=superseded, approval=approval(body), basis=basis)
+                   protected=pins, impact=superseded, approval=approval(body), basis=basis, **review)
     return body, page, preview
 
 
 def align(ws, state, args):
-    require(ws.data["awp_version"] == VERSION, "migrate the manager before using alignment")
+    require(ws.data["awp_version"] == VERSION or args.action == "status", "migrate before alignment")
+    require(args.action == "freeze" or not args.confirm_semantics, "semantic confirmation only applies to freeze")
     if args.action == "status":
         require(not (args.file or args.confirm or args.actor or args.authority), "status takes no change options")
         return state["alignment"]
@@ -463,6 +479,16 @@ def align(ws, state, args):
                 "reversible engineering must reuse the confirmed Goal authority")
     record = dict(schema="awp-freeze/1", project=ws.project["id"], version=version,
                   actor=actor, authority=args.authority, at=now())
+    if body.get("semantic"):
+        from .semantics import reviewed, task_view
+        model = reviewed(ws, state, body)
+        require(args.confirm_semantics == digest(model["pin"]),
+                "review terms, mappings and rules, then supply --confirm-semantics from preview")
+        for task in model["indexes"]:
+            task_view(model, task, version)
+        record["semantic"] = args.confirm_semantics
+    else:
+        require(not args.confirm_semantics, "no semantic review for this draft")
     record["proof"] = approval_seal(ws, record, create=True)
     write(safe(ws.root, name[:-5] + ".freeze.json"), validate("freeze", record))
     checkpoint(ws, version, load(marker)["serial"], record)
@@ -482,6 +508,15 @@ def render(preview):
             lines.append(label + "  " + " / ".join(values))
     for term in preview["terms"]:
         lines.append(f"术语  {term['name']} · {term['definition']} · {term['boundary']}")
+    if preview.get("semantic"):
+        model = preview["semantic"]
+        lines.append("语义复核  " + model["confirmation"])
+        for row in model["mappings"]:
+            where = [s["path"] + ":" + str(s["line"]) + " " + s["name"] for s in row["symbols"]]
+            lines.append("  " + row["binding"]["concept"] + "  实现 / 调用 / 测试  " + " → ".join(where))
+        for rule in model["policy"]:
+            lines.append(f"  {rule['id']} v{rule['version']} · {rule['hook']} · {rule['relation']}  "
+                         + ("启用" if rule["enabled"] else "N/A"))
     for i, frame in enumerate(preview["frames"], 1):
         cases = ", ".join([frame["case"], *frame.get("also", [])])
         lines.extend([f"{i}. {frame['role']} · {frame['trigger']} · {cases}",

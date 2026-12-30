@@ -66,14 +66,16 @@ def check_link(root, current, link):
         require(not sensitive(rel) and safe(root, rel).exists(), "broken or protected local link")
 
 
-def inspect(ws, snapshots):
+def inspect(ws, snapshots, selected=None):
     bundle = ws.module("wiki", "wiki")
     spec = load(ws.module("wiki", "schema/okf.json"))
     require(
         isinstance(spec, dict) and spec.get("commit") == OKF and spec.get("okf_version") == "0.3",
         "OKF schema revision mismatch",
     )
-    pages = inventory(bundle)
+    # Task context uses a bounded read. Authoritative checks still inventory the full bundle.
+    pages = (inventory(bundle) if selected is None else
+             {p: sha(read_bytes(safe(bundle, p))) for p in sorted(set(selected) | {"index.md", "log.md"})})
     require({"index.md", "log.md"} <= pages.keys(), "missing OKF index or log")
     findings, concepts, sources = [], [], set()
     for name in pages:

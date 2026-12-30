@@ -1,0 +1,13 @@
+{
+  "id": "BIZ-WeeklyReport",
+  "kind": "Report",
+  "name": "经营周报",
+  "definition": "按编号和版本区分的经营报告",
+  "boundary": "下载草稿不能证明已发布",
+  "aliases": [
+    "weekly_report"
+  ],
+  "revision": 1,
+  "decision": "DEC-1",
+  "relations": []
+}

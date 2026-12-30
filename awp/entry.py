@@ -23,7 +23,7 @@ def package():
 
 
 def status(ws):
-    require(ws.data["awp_version"] == VERSION, "migrate before using the AWP 2.0 entry")
+    require(ws.data["awp_version"] == VERSION, "migrate before using the AWP 2.1 entry")
     paths = list(ws.data["modules"].values()) + [r["location"] for r in ws.repos.values()
                                                 if not r["location"].startswith("local:")]
     require(not any(overlaps(".agents/skills/awp-goal", p) for p in paths), "entry conflicts with registered root")
