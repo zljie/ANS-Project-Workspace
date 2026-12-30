@@ -14,7 +14,7 @@ AWP is a repository-agnostic framework for human–AI project collaboration. It 
 
 复制下面这段话，发送给能够操作本地文件和终端的 Codex、Claude Code 或其他开发 Agent：
 
-> 请使用 AWP 2.2（https://github.com/zljie/ANS-Project-Workspace/tree/release/v2.2 ，正式提交 48540f3ba3baab96416adb5ffb6759089a1448b3）为当前项目初始化 ANS Project Workspace：先识别项目及现有仓库，在独立目录获取并核对该版本，阅读官方快速开始和 awp-goal Skill，构建 CLI、预演接入并按我的授权初始化或迁移唯一的项目管理根，绑定可信的 ANS 版本和适用角色、安装项目级 awp-goal，执行 status、doctor、skill status 检查并验证宿主能否发现 Skill；保留原有代码、未提交修改和历史记录，有冲突或缺失依赖时据实说明，不强制迁移、不伪造验收，最后告诉我工作空间的位置、检查结果、如何开始第一个 Goal 以及仅需要我确认的关键选择。
+> 请使用 AWP 2.2（https://github.com/zljie/ANS-Project-Workspace/tree/release/v2.2 ，正式提交 48540f3ba3baab96416adb5ffb6759089a1448b3）为当前项目初始化 ANS Project Workspace：先识别项目及现有仓库，在独立目录获取并核对该版本，阅读官方快速开始和 awp-goal Skill，构建 CLI、预演接入并按我的授权初始化或迁移唯一的项目管理根，绑定可信的 ANS 版本和适用角色、安装项目级 awp-goal，执行 status、doctor、skill status 检查并独立验证宿主能否发现 Skill；若宿主不能发现 awp-goal，显式读取项目内已安装的 .agents/skills/awp-goal/SKILL.md，继续使用已核验的 AWP CLI，原生发现状态标记为 UNVERIFIED；保留原有代码、未提交修改和历史记录，有冲突或缺失依赖时据实说明，不强制迁移、不伪造验收，最后告诉我工作空间的位置、检查结果、如何开始第一个 Goal 以及仅需要我确认的关键选择。
 
 如果你还没有项目，Agent 可以先在新的空目录创建管理根；如果已有项目，它应该先做只读接入预演，而不是重新生成或覆盖你的工程。之后在该管理根内直接提出业务需求，例如：
 
