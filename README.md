@@ -14,7 +14,7 @@ AWP is repository-agnostic and model-agnostic. It works with existing repositori
 
 Copy the prompt below into Codex, Claude Code, or another development agent with access to your project's files and terminal:
 
-> Set up AWP 2.2 for my current project using the verified release at https://github.com/zljie/ANS-Project-Workspace/tree/release/v2.2 (commit 48540f3ba3baab96416adb5ffb6759089a1448b3). Inspect my existing repositories, clone the release into a separate directory, read the CLI guide and awp-goal skill, build the CLI, preview and initialize or migrate a single management workspace within my authorization, bind a trusted ANS revision and appropriate roles, install the project-scoped awp-goal skill, and verify status, doctor, skill status, and host skill discovery separately. If the host cannot discover awp-goal, explicitly read the installed project-local .agents/skills/awp-goal/SKILL.md and continue with the verified AWP CLI while reporting native discovery as UNVERIFIED. Preserve existing code, uncommitted changes, and history; report conflicts or missing dependencies rather than forcing migration or inventing acceptance results. Show me the workspace location, readiness, how to start the first Goal, and only the meaningful choices that require my decision.
+> Set up AWP 2.2 for my current project using the verified release at https://github.com/zljie/ANS-Project-Workspace/tree/release/v2.2 (commit 48540f3ba3baab96416adb5ffb6759089a1448b3). Inspect my existing repositories, clone the release into a separate directory, read the CLI guide and awp-goal skill, build the CLI, preview and initialize or migrate a single management workspace within my authorization, preserve an existing ANS lock or, for a new instance with no approved source, propose the public ANS bootstrap revision https://github.com/zljie/AI-Native-Scrum/commit/8af8fd2cd0b8973316d75efffe1440aa65b8ac61 (verify the exact commit and trust before binding) and select appropriate roles, install the project-scoped awp-goal skill, and verify status, doctor, skill status, and host skill discovery separately. If the host cannot discover awp-goal, explicitly read the installed project-local .agents/skills/awp-goal/SKILL.md and continue with the verified AWP CLI while reporting native discovery as UNVERIFIED. Preserve existing code, uncommitted changes, and history; report conflicts or missing dependencies rather than forcing migration or inventing acceptance results. Show me the workspace location, readiness, how to start the first Goal, and only the meaningful choices that require my decision.
 
 For a new project, the agent can start with a separate empty workspace. For an existing project, it should preview adoption before writing anything. Once the workspace is ready, ask in natural language:
 
@@ -46,6 +46,20 @@ WS="$PWD/../my-project-workspace"
 ```
 
 A newly initialized workspace will report BLOCKED or UNVERIFIED until its code repositories, ANS instance, authorized environment, and confirmed Goal are ready. This is expected and does not mean setup has failed. Continue with the [full CLI guide (中文)](https://github.com/zljie/ANS-Project-Workspace/blob/release/v2.2/docs/CLI.md) and [migration guide (中文)](https://github.com/zljie/ANS-Project-Workspace/blob/release/v2.2/docs/release-v2.2/RELEASE.md). For existing projects, use `adopt --dry-run` or `migrate --dry-run` as appropriate before applying changes. Installing a project-scoped skill and confirming that the host discovers it are separate checks.
+
+**Public ANS bootstrap for a new instance:** [AI-Native-Scrum 1.3 at `8af8fd2`](https://github.com/zljie/AI-Native-Scrum/commit/8af8fd2cd0b8973316d75efffe1440aa65b8ac61) is available from an ordinary public clone and has passed an isolated AWP 2.2 onboarding smoke test (local Git binding, `developer_agent` and `test_agent` roles, zero framework-check errors or warnings, Skill installation, and read-only Goal context). After attaching the authorized code repository, a new instance can use:
+
+```sh
+git clone https://github.com/zljie/AI-Native-Scrum.git "$PWD/../ans-bootstrap"
+ANS="$PWD/../ans-bootstrap"
+git -C "$ANS" cat-file -t 8af8fd2cd0b8973316d75efffe1440aa65b8ac61
+# After reviewing the ANS source and selecting roles:
+"$AWP" -C "$WS" instantiate --ans-source "$ANS" \
+  --ans-commit 8af8fd2cd0b8973316d75efffe1440aa65b8ac61 \
+  --role developer_agent --role test_agent
+```
+
+This is a **bootstrap smoke-tested revision**, not the ANS revision used for all 2.2 release qualification tests. The qualification guide's `b275e31047344843c6d75ce40ab542b775cd4eaa` was not present in an ordinary public clone at the time of the check. Do not silently replace existing ANS locks or substitute latest `main`. Host discovery, execution, and full release qualification with the public bootstrap revision remain unverified. If the exact approved source cannot be retrieved, keep ANS binding pending and report what remains blocked.
 
 </details>
 

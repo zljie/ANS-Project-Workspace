@@ -14,7 +14,7 @@ AWP is a repository-agnostic framework for human–AI project collaboration. It 
 
 复制下面这段话，发送给能够操作本地文件和终端的 Codex、Claude Code 或其他开发 Agent：
 
-> 请使用 AWP 2.2（https://github.com/zljie/ANS-Project-Workspace/tree/release/v2.2 ，正式提交 48540f3ba3baab96416adb5ffb6759089a1448b3）为当前项目初始化 ANS Project Workspace：先识别项目及现有仓库，在独立目录获取并核对该版本，阅读官方快速开始和 awp-goal Skill，构建 CLI、预演接入并按我的授权初始化或迁移唯一的项目管理根，绑定可信的 ANS 版本和适用角色、安装项目级 awp-goal，执行 status、doctor、skill status 检查并独立验证宿主能否发现 Skill；若宿主不能发现 awp-goal，显式读取项目内已安装的 .agents/skills/awp-goal/SKILL.md，继续使用已核验的 AWP CLI，原生发现状态标记为 UNVERIFIED；保留原有代码、未提交修改和历史记录，有冲突或缺失依赖时据实说明，不强制迁移、不伪造验收，最后告诉我工作空间的位置、检查结果、如何开始第一个 Goal 以及仅需要我确认的关键选择。
+> 请使用 AWP 2.2（https://github.com/zljie/ANS-Project-Workspace/tree/release/v2.2 ，正式提交 48540f3ba3baab96416adb5ffb6759089a1448b3）为当前项目初始化 ANS Project Workspace：先识别项目及现有仓库，在独立目录获取并核对该版本，阅读官方快速开始和 awp-goal Skill，构建 CLI、预演接入并按我的授权初始化或迁移唯一的项目管理根，保留已有 ANS 锁定版本；如新实例尚无已批准来源，提出公开引导版本 https://github.com/zljie/AI-Native-Scrum/commit/8af8fd2cd0b8973316d75efffe1440aa65b8ac61（核对精确提交及来源可信性后再绑定），选择适用角色、安装项目级 awp-goal，执行 status、doctor、skill status 检查并独立验证宿主能否发现 Skill；若宿主不能发现 awp-goal，显式读取项目内已安装的 .agents/skills/awp-goal/SKILL.md，继续使用已核验的 AWP CLI，原生发现状态标记为 UNVERIFIED；保留原有代码、未提交修改和历史记录，有冲突或缺失依赖时据实说明，不强制迁移、不伪造验收，最后告诉我工作空间的位置、检查结果、如何开始第一个 Goal 以及仅需要我确认的关键选择。
 
 如果你还没有项目，Agent 可以先在新的空目录创建管理根；如果已有项目，它应该先做只读接入预演，而不是重新生成或覆盖你的工程。之后在该管理根内直接提出业务需求，例如：
 
@@ -46,6 +46,20 @@ WS="$PWD/../my-project-workspace"
 ```
 
 初始化后若尚未绑定代码仓、ANS、授权环境和已确认的 Goal，`doctor` 会如实显示 BLOCKED / UNVERIFIED，这是预期行为，不表示安装失败。继续按[完整 CLI 指南](https://github.com/zljie/ANS-Project-Workspace/blob/release/v2.2/docs/CLI.md)和[迁移指南](https://github.com/zljie/ANS-Project-Workspace/blob/release/v2.2/docs/release-v2.2/RELEASE.md)完成项目接入。已有工作空间先使用 `adopt --dry-run` 或 `migrate --dry-run`（按实际版本选择）。项目级 Skill 安装成功与宿主真正发现该 Skill 是两项不同检查。
+
+**新实例的公开 ANS 引导版本：** [AI-Native-Scrum 1.3，`8af8fd2`](https://github.com/zljie/AI-Native-Scrum/commit/8af8fd2cd0b8973316d75efffe1440aa65b8ac61) 已通过普通公开克隆和 AWP 2.2 隔离初始化冒烟测试：本地 Git 绑定、`developer_agent` 与 `test_agent` 角色、框架检查零错误零警告、Skill 安装及 Goal 只读上下文均通过。在接入已授权的代码仓后，新实例可执行：
+
+```sh
+git clone https://github.com/zljie/AI-Native-Scrum.git "$PWD/../ans-bootstrap"
+ANS="$PWD/../ans-bootstrap"
+git -C "$ANS" cat-file -t 8af8fd2cd0b8973316d75efffe1440aa65b8ac61
+# 确认来源可信并选定角色后执行
+"$AWP" -C "$WS" instantiate --ans-source "$ANS" \
+  --ans-commit 8af8fd2cd0b8973316d75efffe1440aa65b8ac61 \
+  --role developer_agent --role test_agent
+```
+
+此版本是**通过引导冒烟测试的公开版本**，并非 AWP 2.2 全量发布验证使用的 ANS 版本。验证指南中的 `b275e31047344843c6d75ce40ab542b775cd4eaa` 在本次普通公开克隆中不存在。不要静默替换现有 ANS 锁或直接跟随最新 `main`。该公开引导版本的宿主发现、实际角色执行和全量发布验证尚未核实。若无法获取已批准的精确来源，保持 ANS 待绑定并明确报告阻塞。
 
 </details>
 
