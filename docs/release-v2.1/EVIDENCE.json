@@ -1,0 +1,2226 @@
+{
+  "archive": {
+    "archive_sha256": "d1be6cbca6ebbc83585963a2289df9951113a055e12047e21896f68703d487ac",
+    "checked_files": 150,
+    "commit": "2cdab15cb01ea85120fa5287fe730d8b424dacda",
+    "executables": [
+      "ans-workspace",
+      "dist/ans-workspace"
+    ],
+    "manifest_sha256": "f57ef3929317081979898d20f6a96f898ba0313dfb68a6f4764fc59116ea2f73",
+    "package": "awp-2.1-2cdab15cb01e.zip",
+    "qualification": {
+      "source": {
+        "calls": 1660,
+        "coverage": {
+          "added": 29,
+          "complete": true,
+          "historical": 116,
+          "names_sha256": "3eebae5b8178e5b1b7a15c932b0147559227ac259ded384ebbcc707d5d2e781f"
+        },
+        "semantic_receipts": 13,
+        "sha256": "c3cf365714b5bb71bfa5659080796fb23f2262d2e3feea3b8c1cf1aae6101a30",
+        "tests": 145
+      },
+      "zip": {
+        "calls": 1660,
+        "coverage": {
+          "added": 29,
+          "complete": true,
+          "historical": 116,
+          "names_sha256": "3eebae5b8178e5b1b7a15c932b0147559227ac259ded384ebbcc707d5d2e781f"
+        },
+        "semantic_receipts": 13,
+        "sha256": "6d53be5fcadb24a3a7d7517183d306ef3371c3f8d105875e31244c90b1c139bb",
+        "tests": 145
+      }
+    },
+    "size": 1411294,
+    "zipapp_sha256": "6241f54432a1df56a1bb6fd88c3677ac06bf02fe5454635c9dbc0d22c9623a2c"
+  },
+  "baseline": {
+    "executable15": "1d700ef109d078bbe15f09ca62ccb2d6813d17e41e5d2dee3b914cb0610a1eca",
+    "executable20": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+    "release15": "26543b0e5f84bf906feae4bf92312464b101c4cc",
+    "release20": "8ac73c864f4bab9f4ec7b0c1529e6946b1a7bef1"
+  },
+  "comparisons": "Synthetic fixtures. No model inference, production approval or deployment.",
+  "implementation": "2cdab15cb01ea85120fa5287fe730d8b424dacda",
+  "independent_review": {
+    "ast_green": "0f167ee84564e37b7646709cb78a2c8756b7c23b9fa02517b75823e68434fb26",
+    "ast_recheck": {
+      "clean": "4fd85e0f10b04ab513fe3416ef2feffadf33217f5ea3ebe5ffcda82ace5e545c",
+      "cli": 19,
+      "parsed": [
+        "report.py",
+        "test_report.py"
+      ],
+      "reused": [],
+      "status": "STALE"
+    },
+    "ast_red": "10641e20223b801aaa911c02acb864c85538cd18331d4de75a86701d2ff50afe",
+    "early": {
+      "cli_invocations": 53,
+      "elapsed_s": 51.517,
+      "entry_sha256": "c800be6bab71394f325b1cfb639aefde463b7dcd7d69b5aa6f09114834495033",
+      "passed": 4,
+      "review_sha256": "b57a0b036cefebf7bbd9d47318f66289b8ae68fecb2bbcf2fa03a5b88623decd",
+      "skipped": 0,
+      "snapshot_sha256": "a5eb5283fa3b3a370a45790e6ab6956bc7f26c289a32ab8f79d198457030c1f0",
+      "unexpected_exits": 0,
+      "utc": "2026-12-30T06:41:52.147835+00:00"
+    },
+    "final": {
+      "archive_files_checked": 148,
+      "ast_sha256": "a08b7722752cea4af71c3dd55d96951b4abe17e168d9a677ab8da4f5dfd75600",
+      "cases": [
+        "nested_class",
+        "except_alias",
+        "external_import"
+      ],
+      "commit": "2cdab15cb01ea85120fa5287fe730d8b424dacda",
+      "counts": {
+        "previous": 1,
+        "source": 17,
+        "zipapp": 12
+      },
+      "entry_sha256": {
+        "previous": "c800be6bab71394f325b1cfb639aefde463b7dcd7d69b5aa6f09114834495033",
+        "source": "c800be6bab71394f325b1cfb639aefde463b7dcd7d69b5aa6f09114834495033",
+        "zipapp": "6241f54432a1df56a1bb6fd88c3677ac06bf02fe5454635c9dbc0d22c9623a2c"
+      },
+      "finished": "2026-12-30T06:53:59.967137+00:00",
+      "review_sha256": "bb96d78aa0c4aa5f5b20760109949dd101b2e64080761a842b6ceed8cca95000",
+      "scope": "Static navigation, suggestions and alignment preview only. No delivery, host, installation, indexing-service, model or application execution.",
+      "started": "2026-12-30T06:53:28.530929+00:00",
+      "static_review_sha256": "c271f0ab0a970e5f1fb2e174ee3c1a353e43319ef24095625e573d435012f817",
+      "status": "PASS",
+      "tree": "949ff2441ae6c9b034ff2e55039b66515f12cd47",
+      "unexpected_exits": 0,
+      "zip_members_checked": 40
+    }
+  },
+  "source": {
+    "baseline": {
+      "browser_versions": [
+        "140.0.7339.16"
+      ],
+      "candidate": "8ac73c864f4bab9f4ec7b0c1529e6946b1a7bef1",
+      "cli_python": "Python 3.9.6",
+      "cli_sha256": "c800be6bab71394f325b1cfb639aefde463b7dcd7d69b5aa6f09114834495033",
+      "directory": "source-jouyu6j4",
+      "entry": "source",
+      "finished": "2026-12-30T06:22:11+00:00",
+      "git": "git version 2.54.0 (Apple Git-157)",
+      "invocations": 1202,
+      "manifest_files": 368,
+      "manifest_sha256": "6430fd53077b77300a6faadb2f3165f9918f895ceb0c488ce8d19606349f843c",
+      "node": "v22.23.5",
+      "playwright": "1.55.0",
+      "quality_passes": 9,
+      "quality_runs": 19,
+      "relay": {
+        "candidates": 2,
+        "duplicate_receipts": 8,
+        "independent_receipts": 7,
+        "mismatches": 4,
+        "observations": 424,
+        "screenshots": 6
+      },
+      "result": "PASS",
+      "screenshots": 11,
+      "skipped": 0,
+      "started": "2026-12-30T06:10:44+00:00",
+      "tests": 116,
+      "tree": "9a2e2ece1a9ef2bff03fe12ea72a8410e3255025",
+      "unexpected_exits": 0,
+      "validation_python": "3.13.18",
+      "zip_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3"
+    },
+    "offline": {
+      "demo": {
+        "after": "6eb2f8d00e4e091b669397d323b75c2b174d364a1013b74eff7dfb7d1c48e4af",
+        "before": "b3dc52d29a197fb8328813ac7c6e5bda1fb35113d72a049f199a5b478d079b9f",
+        "cli_invocations": 32,
+        "commit": "253f2a50f486ee60af355f23dc4e2ffbadca12df",
+        "directory": "dist/demo/run-0wiqjzy5",
+        "entry_sha256": "c800be6bab71394f325b1cfb639aefde463b7dcd7d69b5aa6f09114834495033",
+        "log_sha256": "34ee4759006b60db3abb005cdc63c78c25cf5c46cec96e52c608f3c79450ef67",
+        "phase": "CANDIDATE",
+        "runtime_zip_sha256": "6241f54432a1df56a1bb6fd88c3677ac06bf02fe5454635c9dbc0d22c9623a2c",
+        "summary_sha256": "0b8a339d73cac598b7bbbce942302aed3c1bebd03f77db75d9ad71e09b08ab9a"
+      },
+      "direct_import": {
+        "binding": "static only",
+        "entry": "source",
+        "reference": "@weekly/current",
+        "results": {
+          "after": {
+            "config_sha256": "1ccdfa1fe3246718b343623c15b92f785570323e514806779a5661d886c7378b",
+            "matches": [
+              {
+                "end": 21,
+                "line": 1,
+                "start": 9,
+                "symbol": "scip-typescript npm awp-local 1.0.0 `b.ts`/weeklyReport()."
+              },
+              {
+                "end": 48,
+                "line": 2,
+                "start": 36,
+                "symbol": "scip-typescript npm awp-local 1.0.0 `b.ts`/weeklyReport()."
+              }
+            ],
+            "printed_sha256": "ac95c4f65c868e138a30c35e729e34a9160c80837dace3acf9b04e89263acaa6",
+            "report_sha256": "d42e9d3e918b331f29ef4d3eebaa9deeb6bf7ac577db1101c84ba116c83e9cf5",
+            "revision": "e83a654f4dbfddbd8287c7dfe370b713af00075b",
+            "scip_sha256": "e33fdf30b15555b3161e0b2929cef1349008de1d956ed8e34c69cdc11f4b4884"
+          },
+          "before": {
+            "config_sha256": "7af3e0e8c6f7bd2be4617367191573fa88d331578dab88a6f0551b58009bdcbb",
+            "matches": [
+              {
+                "end": 21,
+                "line": 1,
+                "start": 9,
+                "symbol": "scip-typescript npm awp-local 1.0.0 `a.ts`/weeklyReport()."
+              },
+              {
+                "end": 48,
+                "line": 2,
+                "start": 36,
+                "symbol": "scip-typescript npm awp-local 1.0.0 `a.ts`/weeklyReport()."
+              }
+            ],
+            "printed_sha256": "be2a90512256d406bb7535d859299538033695e9aadd971e69167b75379bb457",
+            "report_sha256": "d42e9d3e918b331f29ef4d3eebaa9deeb6bf7ac577db1101c84ba116c83e9cf5",
+            "revision": "f1f2b5230d6315671809840c66bc90d132ca7bbb",
+            "scip_sha256": "47de68f5c12420e7df9d3fa7442ca8e06601890d36c07acdf86f2e1d26739b3c"
+          }
+        }
+      },
+      "guard": {
+        "cli_invocations": 17,
+        "codex": {
+          "active_event_sha256": "4955acec3d6ddf403dd679924aaef512bf12bdadf2495508bc20056dc414da26",
+          "active_requests": 1,
+          "active_task_context": true,
+          "actual_decision": "block",
+          "blocked_requests": 0,
+          "event": "UserPromptSubmit",
+          "event_sha256": "a103d16a327648f49ae6e006816347d78caf2d26a1220187beb7ea79fb1b9eb6",
+          "exit": 0,
+          "host": "codex-cli 0.180.0",
+          "log_sha256": "9366b06f093c8cc466b96c4d112c5a7efe9907b1d161eddb0e11c47a7f889a7e",
+          "marker": "AWP semantic guard: AWP lease is inactive or outside this session",
+          "no_hook_exit": 1,
+          "no_hook_requests": 1,
+          "scope": "active and stopped lease, disposable user configuration, rejecting loopback, no inference",
+          "usage": {
+            "cache_write_input_tokens": 0,
+            "cached_input_tokens": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "reasoning_output_tokens": 0
+          }
+        },
+        "commits": [
+          {
+            "after": "3638d0f9bac7dde59355bff2a06d21338f207ace",
+            "allowed": true,
+            "before": "11605b7fe10dad97f894cb8d0f9b4e0802ab8da0",
+            "exit": 0,
+            "log_sha256": "1360d5788d96476297bdc0082431e05540aa1721345de94ad140a12071b9a820",
+            "marker": "RULE-scope",
+            "path": "report.py"
+          },
+          {
+            "after": "3638d0f9bac7dde59355bff2a06d21338f207ace",
+            "allowed": false,
+            "before": "3638d0f9bac7dde59355bff2a06d21338f207ace",
+            "exit": 1,
+            "log_sha256": "bd2f3036d2151b3aa64f99f82712a8234f5f73950342f67ba8746eff82e18321",
+            "marker": "outside leased scope",
+            "path": "approval.json"
+          }
+        ],
+        "directory": "dist/guard/run-nj22c16y",
+        "entry_sha256": "c800be6bab71394f325b1cfb639aefde463b7dcd7d69b5aa6f09114834495033",
+        "git": "git version 2.54.0 (Apple Git-157)",
+        "log_sha256": "14517b8e1dd69328a71469d3f52c1bad7265fefcf222a5c908a5d1c7c9e563cf",
+        "runtime_zip_sha256": "6241f54432a1df56a1bb6fd88c3677ac06bf02fe5454635c9dbc0d22c9623a2c",
+        "summary_sha256": "1e970de09b7746c2a082628a2a87fe2af63e0c350cc94ca4a508bc97c7e63a50"
+      },
+      "migration": {
+        "after_upgrade": "STALE",
+        "baseline_zip_sha256": "1d700ef109d078bbe15f09ca62ccb2d6813d17e41e5d2dee3b914cb0610a1eca",
+        "cli_invocations": 23,
+        "delivery": "UNFROZEN",
+        "directory": "dist/migration/run-lme5rznw",
+        "entry": "source",
+        "entry_sha256": "c800be6bab71394f325b1cfb639aefde463b7dcd7d69b5aa6f09114834495033",
+        "log_sha256": "d544fc14ea688e5e1352478ca54bba20d6fea2f92108ac7e5ebe2c165fde5175",
+        "original": "9d16a96b1f934ac6217ca58754f7fb5b6fe13c6fb608c416173b05aa9f6c3a3e",
+        "original_receipt": "84bb9277e056f2cf69dcd4e881de6e9a9c81ea6d20886700a36ba3e447fced27",
+        "pinned_ans": "b275e31047344843c6d75ce40ab542b775cd4eaa",
+        "refreshed": "PASS",
+        "restored": "9d16a96b1f934ac6217ca58754f7fb5b6fe13c6fb608c416173b05aa9f6c3a3e",
+        "restored_files": 72,
+        "restored_receipt": "84bb9277e056f2cf69dcd4e881de6e9a9c81ea6d20886700a36ba3e447fced27",
+        "runtime_zip_sha256": "6241f54432a1df56a1bb6fd88c3677ac06bf02fe5454635c9dbc0d22c9623a2c",
+        "scope": "synthetic canvas with real pinned 1.5 browser and assurance records",
+        "summary_sha256": "8629ec4f757202de77c9cb9cab1fa624a539b46ee480466b96b8c19a35741a65",
+        "upgraded": "b27222137e3ea4ebfafc58d3e47fafa0d07200b44318cfd1a700f7301572afbc"
+      },
+      "migration20": {
+        "alignment_after": "DRIFT",
+        "baseline_zip_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+        "cli_invocations": 56,
+        "commit": "11605b7fe10dad97f894cb8d0f9b4e0802ab8da0",
+        "directory": "dist/migration20/run-4yz397xx",
+        "entry": "source",
+        "entry_sha256": "c800be6bab71394f325b1cfb639aefde463b7dcd7d69b5aa6f09114834495033",
+        "legacy_evidence": "c4e55181d5c33f418685c8a01e08dfa884b4fddec5044e23bdb9c46db80d2113",
+        "legacy_receipt": "fec3c01ce87ab0c2ac327ed02235f54a8d0760213a3c57dd6d9623d2e7491f8c",
+        "legacy_version": "6470d1e198b3c157385ae1015c912076f8ada111d856384b2cd6184118a3c0b9",
+        "live_lease": "BLOCKED",
+        "log_sha256": "dc707a223fbbb9e7431b61e4e70bff971106bcb861fb0a65ed5cc404c0d3f44e",
+        "quality_after": "STALE",
+        "raw": "08016c1e3d719e0ce0da182c42970ac282391f8599662637f36131287818bd80",
+        "renewed": "ab308d865bfab877297380b0508780043047510054de02309b67edc4115370ae",
+        "restored_evidence": "c4e55181d5c33f418685c8a01e08dfa884b4fddec5044e23bdb9c46db80d2113",
+        "restored_files": 78,
+        "retained_local_cache": "0148e4568f55718ef80fe3fbc16458271f868959bb40bf520d5b1043b1861b76",
+        "rollback_after_new_evidence": "BLOCKED",
+        "runtime_zip_sha256": "6241f54432a1df56a1bb6fd88c3677ac06bf02fe5454635c9dbc0d22c9623a2c",
+        "semantic": "PASS",
+        "summary_sha256": "d9e6e096735666f3291066c42afd2ce445b55816abe5cc25c22685a66504cb39",
+        "version": "03e9639dd70495271a5c2ddaa54593e64848958420c4cdb8ab7b0d75c0d7cfc9",
+        "writes": [
+          "project.yaml"
+        ]
+      },
+      "quickstart": {
+        "cli_python": "Python 3.9.6",
+        "entry_sha256": "c800be6bab71394f325b1cfb639aefde463b7dcd7d69b5aa6f09114834495033",
+        "evidence": "7dc72495ac3a1d0bbbe6c8d585db750c301510c085be433b624551801268d557",
+        "invocations": 18,
+        "matches": 3,
+        "route": "READ_ONLY",
+        "summary_sha256": "b04001507ad628499d00b266b207e7de1a1f87dd420a147edd80bcce4f5e1822"
+      },
+      "scip": {
+        "directory": "dist/scip/run-g57rnwqq",
+        "invocations": 51,
+        "java": {
+          "adapter": {
+            "indexer_sha256": "6620a8f2af822ccfa23fbf8a852560edd05c3834dc8cf779ca507abce71586dc",
+            "name": "scip-java",
+            "printer": "scip v0.10.0",
+            "printer_sha256": "dccbb02acf6ca860101cbedef3c12f88b33d6a3df2c6c256f5c1a14f3b61108e",
+            "reported": "0.0.0-SNAPSHOT",
+            "version": "0.14.2"
+          },
+          "cli_invocations": 7,
+          "covered": [
+            "Report.java",
+            "ReportTest.java"
+          ],
+          "index": "d90cc7af0082ad3db35bd48c359187e058e358089c4dde8e53dfaff3910b084b",
+          "log_sha256": "644d6142253179a2bbcfaac56f71f5294c3e8b070330565f6b3f6d1fbb9114e5",
+          "references": [
+            [
+              "download",
+              "weeklyReport"
+            ],
+            [
+              "testDownload",
+              "download"
+            ]
+          ],
+          "runtime": "NOT_RUN"
+        },
+        "python": {
+          "adapter": {
+            "indexer_sha256": "435d7e3551109627316e1ff4311a2cbe792f4ccfedb06ccbc0a049576e4aa03b",
+            "name": "scip-python",
+            "printer": "scip v0.10.0",
+            "printer_sha256": "dccbb02acf6ca860101cbedef3c12f88b33d6a3df2c6c256f5c1a14f3b61108e",
+            "reported": "0.6.8",
+            "version": "0.6.8"
+          },
+          "cli_invocations": 25,
+          "covered": [
+            "report.py",
+            "test_report.py"
+          ],
+          "evidence": "a994d3a3e191925783f3a79a38591c7454cc5ae733ce084fd6e9cd280d92e94b",
+          "index": "1e070c1add9c6722b3e6d5c07f1537096995a8fb18afdd25c1990d7857491e25",
+          "log_sha256": "468a11a5cf06391748b9d56ba18a8432059cc9432c34abfe7acfa081c2d9ddc3",
+          "raw": "e082ec4dc1f2266929dfd5d622f0a9bf9addc9236eebf3718bd6c259cbb46684",
+          "references": [
+            {
+              "line": 14,
+              "path": "report.py",
+              "relation": "references",
+              "source": "9ba46525094ffb4f81a104679f1918c86990ef12ab5b1bcc8e2e20aa6740662d",
+              "target": "04a07832ab46744941d47e40a455fe761848675bddb46e113c7ff584b1d494b7"
+            },
+            {
+              "line": 20,
+              "path": "report.py",
+              "relation": "references",
+              "source": "18ae8aef78b5e2556bb6defe6e9f39bdfb452363651afb0ae6261661bd3fc6c4",
+              "target": "9ba46525094ffb4f81a104679f1918c86990ef12ab5b1bcc8e2e20aa6740662d"
+            },
+            {
+              "line": 7,
+              "path": "test_report.py",
+              "relation": "references",
+              "source": "5817819f17983e3ef03c746186388da9e0bf33155e27d1ad49f6b9bfb3d18007",
+              "target": "9ba46525094ffb4f81a104679f1918c86990ef12ab5b1bcc8e2e20aa6740662d"
+            },
+            {
+              "line": 11,
+              "path": "test_report.py",
+              "relation": "references",
+              "source": "c0db9fc0c4e284068fd50ada5dfebb8762d31da457a36fab46ced41d7506ff0d",
+              "target": "9ba46525094ffb4f81a104679f1918c86990ef12ab5b1bcc8e2e20aa6740662d"
+            },
+            {
+              "line": 14,
+              "path": "test_report.py",
+              "relation": "references",
+              "source": "0c1b1ae44ee4cd41db277b9c284a88535887b11beeab4c48b46902271b0d38db",
+              "target": "18ae8aef78b5e2556bb6defe6e9f39bdfb452363651afb0ae6261661bd3fc6c4"
+            },
+            {
+              "line": 17,
+              "path": "test_report.py",
+              "relation": "references",
+              "source": "d20f51d808a0fe67aaf61749ba443cdb3cdeaacc474e37cd9270f8b6642a4bf3",
+              "target": "9ba46525094ffb4f81a104679f1918c86990ef12ab5b1bcc8e2e20aa6740662d"
+            }
+          ],
+          "reverse_trace": true,
+          "runtime": "independent CLI readback",
+          "semantic": "PASS",
+          "test_verification": "3bff4f1f190e09fd1c2a413b023e673c197a6dc6766f9b106c94a7df203f118c"
+        },
+        "summary_sha256": "8887f23088b75542ab8dbd07643cb5efd7c51183305974fa5593bcff3b2425b3",
+        "typescript": {
+          "adapter": {
+            "compiler_sha256": "569177652966bd528c319171c7dd22860dbf72bde116cbc4f644f1d02bb12e39",
+            "configuration": {
+              "inputs": {},
+              "mode": "isolated defaults",
+              "scope": "declared sources only"
+            },
+            "indexer_sha256": "b231df77b769e83e298a6d5b09000562134a4a08d5589da7a61ad29f011f4c5d",
+            "name": "scip-typescript",
+            "printer": "scip v0.10.0",
+            "printer_sha256": "dccbb02acf6ca860101cbedef3c12f88b33d6a3df2c6c256f5c1a14f3b61108e",
+            "reported": "0.6.2",
+            "typescript": "6.0.3",
+            "version": "0.6.2"
+          },
+          "cli_invocations": 7,
+          "covered": [
+            "report.test.js",
+            "report.ts"
+          ],
+          "index": "7024d4e1958830742ad7e11ccb027c3bff650273936124cd3d90883282ef26ba",
+          "log_sha256": "d7f0d3330c03643c1503258b4597a0da050c974f6bb00d242eadd41973c768f0",
+          "references": [
+            [
+              "download",
+              "weeklyReport"
+            ],
+            [
+              "testDownload",
+              "download"
+            ]
+          ],
+          "runtime": "NOT_RUN"
+        },
+        "typescript-paths": {
+          "after": {
+            "commit": "e83a654f4dbfddbd8287c7dfe370b713af00075b",
+            "files": {
+              "a.ts": "d39e901c27c2ff41da972271fb1f8d6bfa8a1e31647603fcc9d3896124740d77",
+              "b.ts": "75577c3614f40432f8f866283e9c511abdd936e25aa3fca65ac4311676e271a7",
+              "report.test.js": "53edd65fe331f82484a382ed61729dd148baf5178a3115ed57fe7b9a9dce4f7a",
+              "report.ts": "d42e9d3e918b331f29ef4d3eebaa9deeb6bf7ac577db1101c84ba116c83e9cf5",
+              "tsconfig.base.json": "1ccdfa1fe3246718b343623c15b92f785570323e514806779a5661d886c7378b",
+              "tsconfig.json": "22920601f1732a2aa694f098054b7a17e83fc564ed5615b7c49806e16b351f44"
+            },
+            "git_index": "42a0e658677057355cd6f4d475ed2844916b6c473a1b12bf067a913ceac7a020",
+            "tree": "83a34a534ad46f52246441326daf40617769d2da"
+          },
+          "before": {
+            "commit": "f1f2b5230d6315671809840c66bc90d132ca7bbb",
+            "files": {
+              "a.ts": "d39e901c27c2ff41da972271fb1f8d6bfa8a1e31647603fcc9d3896124740d77",
+              "b.ts": "75577c3614f40432f8f866283e9c511abdd936e25aa3fca65ac4311676e271a7",
+              "report.test.js": "53edd65fe331f82484a382ed61729dd148baf5178a3115ed57fe7b9a9dce4f7a",
+              "report.ts": "d42e9d3e918b331f29ef4d3eebaa9deeb6bf7ac577db1101c84ba116c83e9cf5",
+              "tsconfig.base.json": "7af3e0e8c6f7bd2be4617367191573fa88d331578dab88a6f0551b58009bdcbb",
+              "tsconfig.json": "22920601f1732a2aa694f098054b7a17e83fc564ed5615b7c49806e16b351f44"
+            },
+            "git_index": "2004e8633aacf05551eb7ae99d6681aac320a0e7dadc3b9db1b41f6fc0256578",
+            "tree": "84155844cd0c2df790df4e46bc53227c6ec0f066"
+          },
+          "changed": [
+            "tsconfig.base.json"
+          ],
+          "clean": "357de7887dad97f8d6aa9413de78ad500d44a4fe0f15e635bc7bead5795bcdcd",
+          "cli_invocations": 12,
+          "log_sha256": "8b4944d3359877598d3466a0f9597212cdf88ceadd0b818db28559fe1454e927",
+          "new_edge": {
+            "line": 2,
+            "source": {
+              "end": 2,
+              "id": "30d50d442946bcdff5c9ea4e1b335aa306e98cb38ad6455b9d708a9b9b0082b7",
+              "line": 2,
+              "name": "download",
+              "path": "report.ts",
+              "symbol": "scip-typescript npm awp-local 1.0.0 `report.ts`/download()."
+            },
+            "target": {
+              "end": 1,
+              "id": "4322f08b3cfdc9e7de9974db60174f7a08c8a7b5186c22dfe6a9cb3c1ef701c8",
+              "line": 1,
+              "name": "weeklyReport",
+              "path": "b.ts",
+              "symbol": "scip-typescript npm awp-local 1.0.0 `b.ts`/weeklyReport()."
+            }
+          },
+          "old": "7064bf3f94472a4b49f85b48fc072ec2ecc7023920720c42e2627009cf49defc",
+          "old_edge": {
+            "line": 2,
+            "source": {
+              "end": 2,
+              "id": "30d50d442946bcdff5c9ea4e1b335aa306e98cb38ad6455b9d708a9b9b0082b7",
+              "line": 2,
+              "name": "download",
+              "path": "report.ts",
+              "symbol": "scip-typescript npm awp-local 1.0.0 `report.ts`/download()."
+            },
+            "target": {
+              "end": 1,
+              "id": "5bbe0cfa51fff74e45f2ac8acc0dabd500210ae0aae325b590d6bba70da2fe10",
+              "line": 1,
+              "name": "weeklyReport",
+              "path": "a.ts",
+              "symbol": "scip-typescript npm awp-local 1.0.0 `a.ts`/weeklyReport()."
+            }
+          },
+          "old_record_unchanged": true,
+          "parsed": [
+            "a.ts",
+            "b.ts",
+            "report.test.js",
+            "report.ts"
+          ],
+          "previous": "357de7887dad97f8d6aa9413de78ad500d44a4fe0f15e635bc7bead5795bcdcd",
+          "prior": "STALE",
+          "reference": "@weekly/current",
+          "resolution_before_rebuild": "UNKNOWN",
+          "reused": [],
+          "runtime": "NOT_RUN"
+        }
+      },
+      "semantic": {
+        "cases": [
+          {
+            "cli_invocations": 24,
+            "commit": "11605b7fe10dad97f894cb8d0f9b4e0802ab8da0",
+            "engineering": "PASS",
+            "evidence": "47789d89aa1bba8505c1fb90fc8640efcbc542de6d3f62710fb79cdf05fcaaa5",
+            "expected": "PASS",
+            "facts_sha256": "6c387b9ef006685d295f99d8b6bc931c7dfac60daf8390a81de8bb758f4a7124",
+            "independent": "PASS",
+            "log_sha256": "8dec56c7d7d39bdaa00cf7d887f949eaa0eaae8a647aec62c2bd054dbe54054d",
+            "measures": {
+              "initial_index_ms": null,
+              "median_ms": 692,
+              "median_payload_bytes": 7067,
+              "packet_bytes": 3307,
+              "procedure": "3 fresh lookups, no model, compact UTF-8 responses",
+              "samples": [
+                {
+                  "context_bytes": 5423,
+                  "elapsed_ms": 765,
+                  "git_grep": 3,
+                  "grep_bytes": 844,
+                  "wiki_bytes": 800
+                },
+                {
+                  "context_bytes": 5423,
+                  "elapsed_ms": 692,
+                  "git_grep": 3,
+                  "grep_bytes": 844,
+                  "wiki_bytes": 800
+                },
+                {
+                  "context_bytes": 5423,
+                  "elapsed_ms": 611,
+                  "git_grep": 3,
+                  "grep_bytes": 844,
+                  "wiki_bytes": 800
+                }
+              ],
+              "searches": 9
+            },
+            "phase": "CANDIDATE",
+            "project": "weekly-original",
+            "qualified": true,
+            "raw": "1d1afd8b5d6eb8180afd9faeb69bf0bbc7cb4606aa4b9f4f1c16dd617c5f6968",
+            "tree": "2100974bf93b7ffced94e948aee916eee739905e",
+            "version": "202c5ec2abdabdb0022c05bc85d933b24a531e751138c1ba941f7f485f2534db"
+          },
+          {
+            "checks": {
+              "RULE-approval": "N/A",
+              "RULE-approval-id": "N/A",
+              "RULE-approval-version": "N/A",
+              "RULE-download": "PASS",
+              "RULE-published": "N/A",
+              "RULE-read": "N/A"
+            },
+            "cli_invocations": 28,
+            "commit": "11605b7fe10dad97f894cb8d0f9b4e0802ab8da0",
+            "engineering": "PASS",
+            "evidence": "7dc72495ac3a1d0bbbe6c8d585db750c301510c085be433b624551801268d557",
+            "expected": "PASS",
+            "facts_sha256": "6c387b9ef006685d295f99d8b6bc931c7dfac60daf8390a81de8bb758f4a7124",
+            "independent": "PASS",
+            "index": "4c3dce61919d9efdf0a3ea27d09fba17416c52ca2cc2431d2677448817ba6e8a",
+            "log_sha256": "0b7268b0c6b49b9c19ab5957321b2f6c71d0527f5d09d27c926e6e07a6932149",
+            "measures": {
+              "initial_index_ms": 961,
+              "median_ms": 1368,
+              "median_payload_bytes": 4710,
+              "packet_bytes": 7897,
+              "procedure": "3 fresh lookups, no model, compact UTF-8 responses",
+              "samples": [
+                {
+                  "context_bytes": 4710,
+                  "elapsed_ms": 1368,
+                  "git_grep": 0,
+                  "grep_bytes": 0,
+                  "wiki_bytes": 0
+                },
+                {
+                  "context_bytes": 4710,
+                  "elapsed_ms": 1638,
+                  "git_grep": 0,
+                  "grep_bytes": 0,
+                  "wiki_bytes": 0
+                },
+                {
+                  "context_bytes": 4710,
+                  "elapsed_ms": 1128,
+                  "git_grep": 0,
+                  "grep_bytes": 0,
+                  "wiki_bytes": 0
+                }
+              ],
+              "searches": 0
+            },
+            "phase": "CANDIDATE",
+            "project": "weekly-download",
+            "qualified": true,
+            "raw": "0429d0b14d7ab17934416885d660e06cc479ba27f8342b4068db31266167404d",
+            "reverse_trace": true,
+            "rules": "64559c272c77b387dcf7b82bd80558a1eba420c4e7d023a75a88cbb57b6b711e",
+            "semantic": "PASS",
+            "test_verification": "34e0bcff8ce8b613ea226ef1e404893a0e88d54f57fc7fb22ed506cb85a97f55",
+            "tree": "2100974bf93b7ffced94e948aee916eee739905e",
+            "version": "01bffff8b8c59f98ba41937267d592e7a98313524572ad1ffd4343d0efac8491"
+          },
+          {
+            "checks": {
+              "RULE-approval": "PASS",
+              "RULE-approval-id": "PASS",
+              "RULE-approval-version": "PASS",
+              "RULE-download": "PASS",
+              "RULE-published": "FAIL",
+              "RULE-read": "PASS"
+            },
+            "cli_invocations": 25,
+            "commit": "11605b7fe10dad97f894cb8d0f9b4e0802ab8da0",
+            "engineering": "PASS",
+            "evidence": "44ae98fba88e7d1152e72bb4c49da5856d6a68d0f5dc45bf09e493a77f193dd0",
+            "expected": "FAIL",
+            "facts_sha256": "6c387b9ef006685d295f99d8b6bc931c7dfac60daf8390a81de8bb758f4a7124",
+            "independent": "PASS",
+            "index": "8f4d54aa5a46bf06af320d2b5a2b8c2bef92d0f8f4ad5be098ef037dffcfba09",
+            "log_sha256": "890386aa70e0f8de4c3010af5393ecd09d11eaa13759f6fe5fa1d3f254dab537",
+            "phase": "BLOCKED",
+            "project": "weekly-strict",
+            "qualified": false,
+            "raw": "d3d035f9604984e3ce113cad2aa442852cc41dec30254741a23084d46bf26acb",
+            "reverse_trace": true,
+            "rules": "d68ba4ef09a325cdc7d3b9195c8ec53a6333f065720844abd1ebc4d959d91664",
+            "semantic": "FAIL",
+            "test_verification": "e295c00dc7f0d107fb8d36d75ee624b2108b1a56cfbcb458dfd9424fbf7ae56c",
+            "tree": "2100974bf93b7ffced94e948aee916eee739905e",
+            "version": "0c49c0e01211401ac28e138523867634b7cfe6e225124535d1384546bc847408"
+          },
+          {
+            "checks": {
+              "RULE-approval": "PASS",
+              "RULE-approval-id": "PASS",
+              "RULE-approval-version": "PASS",
+              "RULE-download": "PASS",
+              "RULE-published": "PASS",
+              "RULE-read": "PASS"
+            },
+            "cli_invocations": 25,
+            "commit": "11605b7fe10dad97f894cb8d0f9b4e0802ab8da0",
+            "engineering": "PASS",
+            "evidence": "c0b7eab9c50ce270a33d0741814e3bcccfc96d4ad7d11f4cda2918c128a71b2a",
+            "expected": "PASS",
+            "facts_sha256": "8e46817c4e4fc16d21c3391926715922aa94d2ede02c8c08f73d06e7bb7437d3",
+            "independent": "PASS",
+            "index": "56b0402d998bd52b7578917ee844baebdb103ce91ab0c86509d83235a82d6499",
+            "log_sha256": "ea8fbaea31ca02e8c99b952364f5db641828876f63acf3ebe943f71a7a540b8f",
+            "phase": "CANDIDATE",
+            "project": "weekly-approved",
+            "qualified": true,
+            "raw": "f8f32ca3c41436f762a2bcd2610e88d9121d6332eeb47f6802b2b1d94d22c508",
+            "reverse_trace": true,
+            "rules": "d68ba4ef09a325cdc7d3b9195c8ec53a6333f065720844abd1ebc4d959d91664",
+            "semantic": "PASS",
+            "test_verification": "61b20d167834b28b3f780ec198be0aaacc75dc222a0d933eab6f7f5bb0d038db",
+            "tree": "2100974bf93b7ffced94e948aee916eee739905e",
+            "version": "22c9211968e272a5f1269798c3377d754510e2d2f4d77b72c78c01f403e97f58"
+          },
+          {
+            "checks": {
+              "RULE-approval": "PASS",
+              "RULE-approval-id": "PASS",
+              "RULE-approval-version": "FAIL",
+              "RULE-download": "PASS",
+              "RULE-published": "PASS",
+              "RULE-read": "PASS"
+            },
+            "cli_invocations": 25,
+            "commit": "4f13cb49ce262ee2254653cbf6cf54c6dc29e9de",
+            "engineering": "PASS",
+            "evidence": "7dc819109b8aa7fb8311a374a5e83855739b535b1d41451cfb0f407da1937fba",
+            "expected": "FAIL",
+            "facts_sha256": "340b4690ab62f783fdd05c7902c8bf9401580404b902419c09ef9d52f60d9db5",
+            "independent": "PASS",
+            "index": "485c5eeaee57d1bc3f84495b648e5f8e695721e0c9db3d92be1d8334dd8d75b0",
+            "log_sha256": "3b8ba01f0953ae0d9d0c66054946bf17f1038710010c83d6269f14d36c3873bd",
+            "phase": "BLOCKED",
+            "project": "weekly-mismatch",
+            "qualified": false,
+            "raw": "be1cb263cf67b7a97990ebb2a9670b7a82a536cc5f265b4b2913aebb0ce2c0f3",
+            "reverse_trace": true,
+            "rules": "d68ba4ef09a325cdc7d3b9195c8ec53a6333f065720844abd1ebc4d959d91664",
+            "semantic": "FAIL",
+            "test_verification": "452c0404b4da03be5ccec897f5e2c1db22dd0db5c5401e48aab5ef85549940d2",
+            "tree": "21037925602a52c4e2548444aa6ef478753e6f02",
+            "version": "13598b2750117556da945a62e5c230f3e19a664e5094afd9ba43858abfe82259"
+          },
+          {
+            "checks": {
+              "RULE-approval": "PASS",
+              "RULE-approval-id": "PASS",
+              "RULE-approval-version": "PASS",
+              "RULE-download": "PASS",
+              "RULE-published": "PASS",
+              "RULE-read": "UNKNOWN"
+            },
+            "cli_invocations": 25,
+            "commit": "11605b7fe10dad97f894cb8d0f9b4e0802ab8da0",
+            "engineering": "PASS",
+            "evidence": "bad79a2120512e9cd9ce75a10b114e18f6f361f19702d600157ca5db24b0279c",
+            "expected": "UNKNOWN",
+            "facts_sha256": "c2259bb069fcb0bce283497174a0c51ce06b1dd3decf5b25f94ada0b32ad8a9d",
+            "independent": "PASS",
+            "index": "f7db323caebf8ef8d7299ed97c43d88b2fb9179b3f3ccee148e3385ad1ebf157",
+            "log_sha256": "ca7d098e2bcc59ce767cec9771c0710a2099b7d61b2d43e32152af9d66e01838",
+            "phase": "BLOCKED",
+            "project": "weekly-missing",
+            "qualified": false,
+            "raw": "34a077cd3e8b5fc04e7b276b4dd42c17bbd59755c0f565026e965b88797ef456",
+            "reverse_trace": true,
+            "rules": "d68ba4ef09a325cdc7d3b9195c8ec53a6333f065720844abd1ebc4d959d91664",
+            "semantic": "UNKNOWN",
+            "test_verification": "76704f17d8723193fc74fb36fd259fb5ea3ad1a4bbc56d84f7c083904d26672e",
+            "tree": "2100974bf93b7ffced94e948aee916eee739905e",
+            "version": "53de3391f6f8a6c9f5dfef58a5e7eac1c30217bcf8ed5604584fa0e245865730"
+          },
+          {
+            "checks": {
+              "RULE-approval": "N/A",
+              "RULE-approval-id": "N/A",
+              "RULE-approval-version": "N/A",
+              "RULE-download": "PASS",
+              "RULE-published": "N/A",
+              "RULE-read": "N/A"
+            },
+            "cli_invocations": 25,
+            "commit": "11605b7fe10dad97f894cb8d0f9b4e0802ab8da0",
+            "engineering": "PASS",
+            "evidence": "a2c2d43cb58bf935afa8c0816f4fbbd70c94f9ce0b46f776881c292deb44ef50",
+            "expected": "PASS",
+            "facts_sha256": "04d0259953b2166fef9aac2138df9165dbb8e97bc03b211e8a1f0a9ad188ea07",
+            "independent": "PASS",
+            "index": "8783f100d667f03e98d80ce44771828d0fe9621b147d26aa137e9b5cbb49dbca",
+            "log_sha256": "42982d0a51478d9b22f6345862f5124a1f2a1c2ca5407fc0bf383c1f20e0aa26",
+            "phase": "CANDIDATE",
+            "project": "weekly-disabled",
+            "qualified": true,
+            "raw": "fc7ae3563fac02805c137d13971f524a1ec13503915c0127945be5c91f236d83",
+            "reverse_trace": true,
+            "rules": "64559c272c77b387dcf7b82bd80558a1eba420c4e7d023a75a88cbb57b6b711e",
+            "semantic": "PASS",
+            "test_verification": "b905978ea5a35b1b642153140289e6ea911e15dac06e5df976e40b9b36ca5be6",
+            "tree": "2100974bf93b7ffced94e948aee916eee739905e",
+            "version": "f8e6df9e077d900c15bc033404f42ec9109b7c2759caaecb1b4eee695f416b34"
+          }
+        ],
+        "comparisons": 6,
+        "directory": "dist/semantic/run-kjypurll",
+        "example": {
+          "adapter": {
+            "grammar": "3.9",
+            "name": "python-ast",
+            "version": "2"
+          },
+          "baseline": {
+            "branch": "fixture",
+            "commit": "11605b7fe10dad97f894cb8d0f9b4e0802ab8da0",
+            "files": {
+              "approval.json": "b566d0ddbd7630c80cdb5f563bb111d20b29791a649f9b7fc1cc6bcfb1a27f76",
+              "report.py": "bec0e549ed2f299acb0f2e027a55cc50d9ccd07ddf4d64f1c3548938bbf6918b",
+              "requirements.md": "c095aa1e03e2969f948c847cfb6cfdeb25b06cbd3fde8cb27504d1c278526013",
+              "test_report.py": "65b50f4c05ba5d075b4dc14175177c3a0a12de6a4ffce483d27d272d0eac5e01"
+            },
+            "git_index": "a4e2baa55eda51e1cf001f87f9b2c0a3b88b0412193347c8c548dae761bf00d1",
+            "project": "weekly-download",
+            "repo": "code",
+            "repository": "ff1f9946ba7ed59f43a79f511f564fa7de1a3f9732d47c3cd69fff8c223dbd4b",
+            "task": "TASK-1",
+            "tests": [
+              "test_report.py"
+            ],
+            "tree": "2100974bf93b7ffced94e948aee916eee739905e",
+            "worktree": "85d41b810ac47485a10a6954b9cc282b4fca5df1649b3764afae330e3c7bd753"
+          },
+          "checks": [
+            {
+              "actual": "[[\"available\",\"available\"]]",
+              "case": "CASE-1",
+              "concept": "BIZ-WeeklyReport",
+              "evidence": [
+                "4c3dce61919d9efdf0a3ea27d09fba17416c52ca2cc2431d2677448817ba6e8a",
+                "171d286e9e9207e95197ca8078b2da2f0830c03819ecd6a028beac6966a4e1f9",
+                "0429d0b14d7ab17934416885d660e06cc479ba27f8342b4068db31266167404d#CASE-1"
+              ],
+              "expected": "{\"field\":\"download\",\"step\":1,\"value\":\"available\"}",
+              "hook": "delivery",
+              "id": "RULE-download",
+              "relation": "equals",
+              "result": "PASS",
+              "version": 1
+            },
+            {
+              "actual": "disabled by reviewed policy",
+              "case": "CASE-1",
+              "concept": "BIZ-WeeklyReport",
+              "evidence": [
+                "4c3dce61919d9efdf0a3ea27d09fba17416c52ca2cc2431d2677448817ba6e8a",
+                "171d286e9e9207e95197ca8078b2da2f0830c03819ecd6a028beac6966a4e1f9"
+              ],
+              "expected": "{\"field\":\"state\",\"step\":1,\"value\":\"published\"}",
+              "hook": "delivery",
+              "id": "RULE-published",
+              "relation": "equals",
+              "result": "N/A",
+              "version": 1
+            },
+            {
+              "actual": "disabled by reviewed policy",
+              "case": "CASE-1",
+              "concept": "BIZ-WeeklyReport",
+              "evidence": [
+                "4c3dce61919d9efdf0a3ea27d09fba17416c52ca2cc2431d2677448817ba6e8a",
+                "171d286e9e9207e95197ca8078b2da2f0830c03819ecd6a028beac6966a4e1f9"
+              ],
+              "expected": "{\"field\":\"approval\",\"operation\":\"approval\",\"step\":2,\"value\":\"approved\"}",
+              "hook": "delivery",
+              "id": "RULE-approval",
+              "relation": "equals",
+              "result": "N/A",
+              "version": 1
+            },
+            {
+              "actual": "disabled by reviewed policy",
+              "case": "CASE-1",
+              "concept": "BIZ-WeeklyReport",
+              "evidence": [
+                "4c3dce61919d9efdf0a3ea27d09fba17416c52ca2cc2431d2677448817ba6e8a",
+                "171d286e9e9207e95197ca8078b2da2f0830c03819ecd6a028beac6966a4e1f9"
+              ],
+              "expected": "{\"field\":\"id\",\"operation\":\"approval\",\"other_field\":\"id\",\"other_step\":2,\"step\":1}",
+              "hook": "delivery",
+              "id": "RULE-approval-id",
+              "relation": "same",
+              "result": "N/A",
+              "version": 1
+            },
+            {
+              "actual": "disabled by reviewed policy",
+              "case": "CASE-1",
+              "concept": "BIZ-WeeklyReport",
+              "evidence": [
+                "4c3dce61919d9efdf0a3ea27d09fba17416c52ca2cc2431d2677448817ba6e8a",
+                "171d286e9e9207e95197ca8078b2da2f0830c03819ecd6a028beac6966a4e1f9"
+              ],
+              "expected": "{\"field\":\"version\",\"operation\":\"approval\",\"other_field\":\"version\",\"other_step\":2,\"step\":1}",
+              "hook": "delivery",
+              "id": "RULE-approval-version",
+              "relation": "same",
+              "result": "N/A",
+              "version": 1
+            },
+            {
+              "actual": "disabled by reviewed policy",
+              "case": "CASE-1",
+              "concept": "BIZ-WeeklyReport",
+              "evidence": [
+                "4c3dce61919d9efdf0a3ea27d09fba17416c52ca2cc2431d2677448817ba6e8a",
+                "171d286e9e9207e95197ca8078b2da2f0830c03819ecd6a028beac6966a4e1f9"
+              ],
+              "expected": "{\"keys\":[\"id\",\"version\",\"state\"],\"operation\":\"read\",\"other_step\":3,\"step\":1}",
+              "hook": "delivery",
+              "id": "RULE-read",
+              "relation": "readback",
+              "result": "N/A",
+              "version": 1
+            }
+          ],
+          "concept": {
+            "aliases": [
+              "weekly_report"
+            ],
+            "boundary": "下载草稿不能证明已发布",
+            "decision": "DEC-1",
+            "definition": "按编号和版本区分的经营报告",
+            "file": "requirements.md",
+            "id": "BIZ-WeeklyReport",
+            "kind": "Report",
+            "name": "经营周报",
+            "relations": [],
+            "repo": "code",
+            "revision": 1,
+            "sha256": "171d286e9e9207e95197ca8078b2da2f0830c03819ecd6a028beac6966a4e1f9",
+            "source": "awp:code:requirements.md",
+            "source_commit": "11605b7fe10dad97f894cb8d0f9b4e0802ab8da0",
+            "source_sha256": "c095aa1e03e2969f948c847cfb6cfdeb25b06cbd3fde8cb27504d1c278526013",
+            "wiki": "business/weekly.md"
+          },
+          "dependencies": [
+            {
+              "line": 14,
+              "path": "report.py",
+              "relation": "calls",
+              "source": "6d7826b7e776f10a6ef3af4ee90f284e9970893a3b0631a379594429619c6843",
+              "target": "08537e711ce4cb58adb11f837b3478fc5fc73d5269093a54e62a41560dc60397"
+            },
+            {
+              "line": 7,
+              "path": "test_report.py",
+              "relation": "calls",
+              "source": "0f49d8508cce6c0606177f85a264320cb84dc4ace8f5b07b4e5771eafb399ba7",
+              "target": "6d7826b7e776f10a6ef3af4ee90f284e9970893a3b0631a379594429619c6843"
+            }
+          ],
+          "engineering": {
+            "Acceptance": "CASE-1",
+            "Agent": {
+              "developers": [
+                "maker"
+              ],
+              "lead": "lead",
+              "reviewers": [
+                "checker"
+              ]
+            },
+            "Commit": "11605b7fe10dad97f894cb8d0f9b4e0802ab8da0",
+            "Decision": "DEC-1",
+            "Evidence": {
+              "independent": "7dc72495ac3a1d0bbbe6c8d585db750c301510c085be433b624551801268d557",
+              "quality": "3390501a805a2c7199fac0cdec03ea3d0133f2aec03ec49200f527f2b1c17c0a",
+              "raw": "0429d0b14d7ab17934416885d660e06cc479ba27f8342b4068db31266167404d",
+              "test": "34e0bcff8ce8b613ea226ef1e404893a0e88d54f57fc7fb22ed506cb85a97f55",
+              "test_raw": "baa82dbdb319e0f9ba00c4faf7a9ece099e992156034a8cc0889411ad46dd94f"
+            },
+            "Goal": "GOAL-1",
+            "Story": "STORY-1",
+            "Task": "TASK-1"
+          },
+          "execution": {
+            "ac": "AC-1",
+            "action": "保存 v1、查审批、重新读取",
+            "actual": "[{\"download\": \"available\", \"id\": \"week-7\", \"state\": \"draft\", \"version\": \"v1\"}, {\"approval\": \"approved\", \"by\": \"lab-editor\", \"id\": \"week-7\", \"version\": \"v1\"}, {\"download\": \"available\", \"id\": \"week-7\", \"state\": \"draft\", \"version\": \"v1\"}]",
+            "case": "CASE-1",
+            "difference": "",
+            "driver": "python-json",
+            "evidence": "7dc72495ac3a1d0bbbe6c8d585db750c301510c085be433b624551801268d557",
+            "expected": "各步返回约定的逐项结果，最终核对适用的语义规则",
+            "given": "第七周的本地样本",
+            "observation": "53daa0f1e286bea9199890f102b1662c6e3a080e2452fb82c0fe7a6ebf73977a",
+            "result": "PASS",
+            "task": "TASK-1"
+          },
+          "index": "4c3dce61919d9efdf0a3ea27d09fba17416c52ca2cc2431d2677448817ba6e8a",
+          "mapping": {
+            "caller": "6d7826b7e776f10a6ef3af4ee90f284e9970893a3b0631a379594429619c6843",
+            "case": "CASE-1",
+            "concept": "BIZ-WeeklyReport",
+            "implementation": "08537e711ce4cb58adb11f837b3478fc5fc73d5269093a54e62a41560dc60397",
+            "test": "0f49d8508cce6c0606177f85a264320cb84dc4ace8f5b07b4e5771eafb399ba7"
+          },
+          "observations": [
+            {
+              "actual": {
+                "download": "available",
+                "id": "week-7",
+                "state": "draft",
+                "version": "v1"
+              },
+              "exit": 0,
+              "send": "37545b86583b0b823f72591658b34efeea5e9d5c7cbf88f46fb8782e0e1cd103",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "actual": {
+                "approval": "approved",
+                "by": "lab-editor",
+                "id": "week-7",
+                "version": "v1"
+              },
+              "exit": 0,
+              "send": "f756b5af23e56582b555a877f71b12f8030b95854ca3a919aa5efc4e100570db",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "actual": {
+                "download": "available",
+                "id": "week-7",
+                "state": "draft",
+                "version": "v1"
+              },
+              "exit": 0,
+              "send": "024d95dc481c872f8a8eb605c734c88c8d50398dc138d8ba30c408ea2213ae06",
+              "stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ],
+          "related": [],
+          "requirement": {
+            "ac": "AC-1",
+            "application": "report.py",
+            "case": "CASE-1",
+            "check": "985958c898b8038086b7c676065c250feb6a90b8731bce9b532d0e04f09bace2",
+            "environment": "lab",
+            "expected": "可下载 week-7 的 v1 并按约定展示状态",
+            "goal": "GOAL-1",
+            "gsc": "GSC-1",
+            "negative": "test_unavailable",
+            "positive": "test_download",
+            "repo": "code",
+            "story": "STORY-1",
+            "task": "TASK-1"
+          },
+          "rules": [
+            {
+              "case": "CASE-1",
+              "concept": "BIZ-WeeklyReport",
+              "enabled": true,
+              "hook": "context",
+              "id": "RULE-mapped",
+              "relation": "mapped",
+              "version": 1
+            },
+            {
+              "case": "CASE-1",
+              "concept": "BIZ-WeeklyReport",
+              "enabled": true,
+              "hook": "pre_action",
+              "id": "RULE-scope",
+              "paths": [
+                "report.py"
+              ],
+              "relation": "paths_within",
+              "version": 1
+            },
+            {
+              "case": "CASE-1",
+              "concept": "BIZ-WeeklyReport",
+              "enabled": true,
+              "hook": "post_action",
+              "id": "RULE-dependency",
+              "relation": "depends_on",
+              "version": 1
+            },
+            {
+              "case": "CASE-1",
+              "concept": "BIZ-WeeklyReport",
+              "enabled": true,
+              "field": "download",
+              "hook": "delivery",
+              "id": "RULE-download",
+              "relation": "equals",
+              "step": 1,
+              "value": "available",
+              "version": 1
+            },
+            {
+              "case": "CASE-1",
+              "concept": "BIZ-WeeklyReport",
+              "enabled": false,
+              "field": "state",
+              "hook": "delivery",
+              "id": "RULE-published",
+              "relation": "equals",
+              "step": 1,
+              "value": "published",
+              "version": 1
+            },
+            {
+              "case": "CASE-1",
+              "concept": "BIZ-WeeklyReport",
+              "enabled": false,
+              "field": "approval",
+              "hook": "delivery",
+              "id": "RULE-approval",
+              "operation": "approval",
+              "relation": "equals",
+              "step": 2,
+              "value": "approved",
+              "version": 1
+            },
+            {
+              "case": "CASE-1",
+              "concept": "BIZ-WeeklyReport",
+              "enabled": false,
+              "field": "id",
+              "hook": "delivery",
+              "id": "RULE-approval-id",
+              "operation": "approval",
+              "other_field": "id",
+              "other_step": 2,
+              "relation": "same",
+              "step": 1,
+              "version": 1
+            },
+            {
+              "case": "CASE-1",
+              "concept": "BIZ-WeeklyReport",
+              "enabled": false,
+              "field": "version",
+              "hook": "delivery",
+              "id": "RULE-approval-version",
+              "operation": "approval",
+              "other_field": "version",
+              "other_step": 2,
+              "relation": "same",
+              "step": 1,
+              "version": 1
+            },
+            {
+              "case": "CASE-1",
+              "concept": "BIZ-WeeklyReport",
+              "enabled": false,
+              "hook": "delivery",
+              "id": "RULE-read",
+              "keys": [
+                "id",
+                "version",
+                "state"
+              ],
+              "operation": "read",
+              "other_step": 3,
+              "relation": "readback",
+              "step": 1,
+              "version": 1
+            }
+          ],
+          "symbols": [
+            {
+              "end": 10,
+              "id": "08537e711ce4cb58adb11f837b3478fc5fc73d5269093a54e62a41560dc60397",
+              "line": 7,
+              "name": "weekly_report",
+              "path": "report.py",
+              "symbol": "python:weekly_report"
+            },
+            {
+              "end": 14,
+              "id": "6d7826b7e776f10a6ef3af4ee90f284e9970893a3b0631a379594429619c6843",
+              "line": 13,
+              "name": "download",
+              "path": "report.py",
+              "symbol": "python:download"
+            },
+            {
+              "end": 8,
+              "id": "0f49d8508cce6c0606177f85a264320cb84dc4ace8f5b07b4e5771eafb399ba7",
+              "line": 6,
+              "name": "test_download",
+              "path": "test_report.py",
+              "symbol": "python:ReportTests.test_download"
+            }
+          ],
+          "test_execution": {
+            "case": "CASE-1",
+            "concept": "BIZ-WeeklyReport",
+            "method": "test_report.ReportTests.test_download",
+            "raw": "baa82dbdb319e0f9ba00c4faf7a9ece099e992156034a8cc0889411ad46dd94f",
+            "result": "PASS",
+            "task": "TASK-1",
+            "test": "0f49d8508cce6c0606177f85a264320cb84dc4ace8f5b07b4e5771eafb399ba7",
+            "verification": "34e0bcff8ce8b613ea226ef1e404893a0e88d54f57fc7fb22ed506cb85a97f55"
+          }
+        },
+        "false_accepts": 0,
+        "false_rejects": 0,
+        "invocations": 177,
+        "matched": 18,
+        "mode": "offline, independent CLI replay per project, no model or upload",
+        "summary_sha256": "1047b876b188971831dde70ef25ed0c52415976973bd2e725eae4f6046e88d16",
+        "unique_locations": 3
+      },
+      "smoke": {
+        "calls": 16,
+        "change": {
+          "affected": [
+            "weekly_report",
+            "download",
+            "handle",
+            "test_download",
+            "test_version"
+          ],
+          "binding": {
+            "caller": "6d7826b7e776f10a6ef3af4ee90f284e9970893a3b0631a379594429619c6843",
+            "case": "CASE-1",
+            "concept": "BIZ-WeeklyReport",
+            "implementation": "08537e711ce4cb58adb11f837b3478fc5fc73d5269093a54e62a41560dc60397",
+            "test": "0f49d8508cce6c0606177f85a264320cb84dc4ace8f5b07b4e5771eafb399ba7"
+          },
+          "changed": [
+            "report.py"
+          ],
+          "clean": "1363a97695e5df735fa5be8a66acb601f02521559bfec9618b12ea75973a408d",
+          "cli_invocations": 27,
+          "commit": "0641070271285a4fa4d26b4e2a83fdcac198eaae",
+          "entry_sha256": "c800be6bab71394f325b1cfb639aefde463b7dcd7d69b5aa6f09114834495033",
+          "evidence": "83075cc3a037c7cc3543022d638dcd21fed398a18213ba56a195e47399a802ff",
+          "frozen_mapping_preserved": true,
+          "index": "1363a97695e5df735fa5be8a66acb601f02521559bfec9618b12ea75973a408d",
+          "log_sha256": "09366d51810670e759b91f8f39ff7699a812308f142a9718c4826d0eabc7910a",
+          "observation": "4051f7d7365d1b77f9f31c54992d485c38509bbfafca9f06f17cb7508e519e66",
+          "original": "11605b7fe10dad97f894cb8d0f9b4e0802ab8da0",
+          "original_index": "fdb21a456bfc46a7a8b5539a980b081d4e3b6d02424cc107beaf48564dd037aa",
+          "parsed": [
+            "report.py"
+          ],
+          "phase": "CANDIDATE",
+          "renewed_qualified": true,
+          "reused": [
+            "test_report.py"
+          ],
+          "rules": [
+            "RULE-mapped",
+            "RULE-scope",
+            "RULE-dependency",
+            "RULE-download",
+            "RULE-published",
+            "RULE-approval",
+            "RULE-approval-id",
+            "RULE-approval-version",
+            "RULE-read"
+          ],
+          "runtime_zip_sha256": "6241f54432a1df56a1bb6fd88c3677ac06bf02fe5454635c9dbc0d22c9623a2c",
+          "stale_reason": "STALE: commit, tree, index or files changed, rebuild first",
+          "status": "STALE",
+          "version": "1b6c67766c48112b54865b023597a6e32864973500104a5a0fad3e67ae7683ef"
+        },
+        "check": [
+          {
+            "entry_sha256": "c800be6bab71394f325b1cfb639aefde463b7dcd7d69b5aa6f09114834495033",
+            "evidence": "7dc72495ac3a1d0bbbe6c8d585db750c301510c085be433b624551801268d557",
+            "executable": "ans-workspace",
+            "host": "UNVERIFIED",
+            "installed": "INSTALLED",
+            "qualified": true,
+            "raw": "0429d0b14d7ab17934416885d660e06cc479ba27f8342b4068db31266167404d",
+            "route": "READ_DELIVERY"
+          },
+          {
+            "entry_sha256": "6241f54432a1df56a1bb6fd88c3677ac06bf02fe5454635c9dbc0d22c9623a2c",
+            "evidence": "7dc72495ac3a1d0bbbe6c8d585db750c301510c085be433b624551801268d557",
+            "executable": "dist/ans-workspace",
+            "host": "UNVERIFIED",
+            "installed": "INSTALLED",
+            "qualified": true,
+            "raw": "0429d0b14d7ab17934416885d660e06cc479ba27f8342b4068db31266167404d",
+            "route": "READ_DELIVERY"
+          }
+        ],
+        "directory": "dist/smoke/run-zq86uy2j",
+        "entry": "source",
+        "log": "497202624ecb6308f238e7470f0969f3382447fa0e6652b0c3563365dad62b06",
+        "skill_restore": true,
+        "summary_sha256": "267ad798096d3f8806687287078ec4f9d3f6f883dcb7cd47b980953c0ed8ced1"
+      }
+    },
+    "package_negative": {
+      "candidate": "2cdab15cb01ea85120fa5287fe730d8b424dacda",
+      "entry": "source",
+      "manifest": "c3cf365714b5bb71bfa5659080796fb23f2262d2e3feea3b8c1cf1aae6101a30",
+      "rejected": {
+        "altered raw, refreshed inventory": "inconsistent source observations",
+        "incomplete CLI trace": "inconsistent source observations",
+        "mismatched confirmation, refreshed inventory": "inconsistent source observations",
+        "missing receipt": "incomplete source file inventory",
+        "removed build log": "incomplete source file inventory",
+        "renamed historical test, same count and updated inventory": "inconsistent source observations",
+        "unavailable projection, refreshed inventory": "inconsistent source observations",
+        "unexpected extra file": "incomplete source file inventory"
+      },
+      "restored": 8
+    },
+    "qualification": {
+      "browser_versions": [
+        "140.0.7339.16"
+      ],
+      "candidate": "2cdab15cb01ea85120fa5287fe730d8b424dacda",
+      "cli_python": "Python 3.9.6",
+      "cli_sha256": "c800be6bab71394f325b1cfb639aefde463b7dcd7d69b5aa6f09114834495033",
+      "coverage": {
+        "added": 29,
+        "complete": true,
+        "historical": 116,
+        "names_sha256": "3eebae5b8178e5b1b7a15c932b0147559227ac259ded384ebbcc707d5d2e781f"
+      },
+      "directory": "source-8xa0fgpa",
+      "entry": "source",
+      "finished": "2026-12-30T07:35:42+00:00",
+      "git": "git version 2.54.0 (Apple Git-157)",
+      "invocations": 1660,
+      "manifest_files": 604,
+      "manifest_sha256": "c3cf365714b5bb71bfa5659080796fb23f2262d2e3feea3b8c1cf1aae6101a30",
+      "node": "v22.23.5",
+      "playwright": "1.55.0",
+      "quality_passes": 9,
+      "quality_runs": 19,
+      "relay": {
+        "candidates": 9,
+        "duplicate_receipts": 9,
+        "independent_receipts": 20,
+        "mismatches": 5,
+        "observations": 621,
+        "screenshots": 6
+      },
+      "result": "PASS",
+      "screenshots": 11,
+      "semantic": {
+        "checks": [
+          "FAIL",
+          "N/A",
+          "PASS",
+          "UNKNOWN"
+        ],
+        "complete": true,
+        "errors": [],
+        "hooks": [
+          "context",
+          "delivery",
+          "post_action",
+          "pre_action"
+        ],
+        "verdicts": {
+          "FAIL": 2,
+          "PASS": 7,
+          "UNKNOWN": 4
+        }
+      },
+      "skipped": 0,
+      "started": "2026-12-30T07:16:32+00:00",
+      "tests": 145,
+      "tree": "949ff2441ae6c9b034ff2e55039b66515f12cd47",
+      "unexpected_exits": 0,
+      "validation_python": "3.13.18",
+      "zip_sha256": "6241f54432a1df56a1bb6fd88c3677ac06bf02fe5454635c9dbc0d22c9623a2c"
+    }
+  },
+  "tree": "949ff2441ae6c9b034ff2e55039b66515f12cd47",
+  "zip": {
+    "baseline": {
+      "browser_versions": [
+        "140.0.7339.16"
+      ],
+      "candidate": "8ac73c864f4bab9f4ec7b0c1529e6946b1a7bef1",
+      "cli_python": "Python 3.13.18",
+      "cli_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+      "directory": "zip-8l1qx1um",
+      "entry": "zip",
+      "finished": "2026-12-30T06:33:09+00:00",
+      "git": "git version 2.54.0 (Apple Git-157)",
+      "invocations": 1202,
+      "manifest_files": 368,
+      "manifest_sha256": "3698f2220b25f04c4b7281922a2ff1f19e29d784d9f1c75ef514ad9495ac71ce",
+      "node": "v22.23.5",
+      "playwright": "1.55.0",
+      "quality_passes": 9,
+      "quality_runs": 19,
+      "relay": {
+        "candidates": 2,
+        "duplicate_receipts": 8,
+        "independent_receipts": 7,
+        "mismatches": 4,
+        "observations": 424,
+        "screenshots": 6
+      },
+      "result": "PASS",
+      "screenshots": 11,
+      "skipped": 0,
+      "started": "2026-12-30T06:22:11+00:00",
+      "tests": 116,
+      "tree": "9a2e2ece1a9ef2bff03fe12ea72a8410e3255025",
+      "unexpected_exits": 0,
+      "validation_python": "3.13.18",
+      "zip_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3"
+    },
+    "offline": {
+      "demo": {
+        "after": "408722c0a23bccb96fab4a2f18c013b4f0acb1d03b06ef10d3ac1236ad1b623a",
+        "before": "22f72a9fef8d9cd40dbc75c28fd29a88c90ba609be56933c4bb059fa90fbf7f5",
+        "cli_invocations": 32,
+        "commit": "253f2a50f486ee60af355f23dc4e2ffbadca12df",
+        "directory": "dist/demo/run-3f_9k55f",
+        "entry_sha256": "6241f54432a1df56a1bb6fd88c3677ac06bf02fe5454635c9dbc0d22c9623a2c",
+        "log_sha256": "4a66753e5993b4f83694cd8ac2288945acaa2edef1dcd234c357db973d6873a0",
+        "phase": "CANDIDATE",
+        "runtime_zip_sha256": "6241f54432a1df56a1bb6fd88c3677ac06bf02fe5454635c9dbc0d22c9623a2c",
+        "summary_sha256": "03cc379b759bfaace7f985df242f027a0a2c7d63648c95795a9cb9dd42281533"
+      },
+      "direct_import": {
+        "binding": "static only",
+        "entry": "zip",
+        "reference": "@weekly/current",
+        "results": {
+          "after": {
+            "config_sha256": "1ccdfa1fe3246718b343623c15b92f785570323e514806779a5661d886c7378b",
+            "matches": [
+              {
+                "end": 21,
+                "line": 1,
+                "start": 9,
+                "symbol": "scip-typescript npm awp-local 1.0.0 `b.ts`/weeklyReport()."
+              },
+              {
+                "end": 48,
+                "line": 2,
+                "start": 36,
+                "symbol": "scip-typescript npm awp-local 1.0.0 `b.ts`/weeklyReport()."
+              }
+            ],
+            "printed_sha256": "92ffd3df2434850bf31f10d0e2874d170eebb4850cbf08c110ebb73b6316f3b6",
+            "report_sha256": "d42e9d3e918b331f29ef4d3eebaa9deeb6bf7ac577db1101c84ba116c83e9cf5",
+            "revision": "e83a654f4dbfddbd8287c7dfe370b713af00075b",
+            "scip_sha256": "92adb06305bb731bc34b7aa61c4444894ab7a54732e2dba8592a256b4660eeec"
+          },
+          "before": {
+            "config_sha256": "7af3e0e8c6f7bd2be4617367191573fa88d331578dab88a6f0551b58009bdcbb",
+            "matches": [
+              {
+                "end": 21,
+                "line": 1,
+                "start": 9,
+                "symbol": "scip-typescript npm awp-local 1.0.0 `a.ts`/weeklyReport()."
+              },
+              {
+                "end": 48,
+                "line": 2,
+                "start": 36,
+                "symbol": "scip-typescript npm awp-local 1.0.0 `a.ts`/weeklyReport()."
+              }
+            ],
+            "printed_sha256": "99fa1452ddffac4fa40dbcb4891148458395366675b4a86c6a736257f815a5a7",
+            "report_sha256": "d42e9d3e918b331f29ef4d3eebaa9deeb6bf7ac577db1101c84ba116c83e9cf5",
+            "revision": "f1f2b5230d6315671809840c66bc90d132ca7bbb",
+            "scip_sha256": "419bedf5b9f3b89d4af34eab36c6286a4b06ddc8bdd3403c58678eb968af8624"
+          }
+        }
+      },
+      "guard": {
+        "cli_invocations": 17,
+        "codex": {
+          "active_event_sha256": "7ffcd508f06795257761a91c962fa0b2ce4f4754b97e5d843450b3ed02f7cc6a",
+          "active_requests": 1,
+          "active_task_context": true,
+          "actual_decision": "block",
+          "blocked_requests": 0,
+          "event": "UserPromptSubmit",
+          "event_sha256": "793fb94f7a188d413d01f0c4c364c9e380fb3dde6e84657f14f1f878701c4cbe",
+          "exit": 0,
+          "host": "codex-cli 0.180.0",
+          "log_sha256": "2de46cd0159b44ecc5e853a6a95899135bf72f28537906861ed512e5088b0f43",
+          "marker": "AWP semantic guard: AWP lease is inactive or outside this session",
+          "no_hook_exit": 1,
+          "no_hook_requests": 1,
+          "scope": "active and stopped lease, disposable user configuration, rejecting loopback, no inference",
+          "usage": {
+            "cache_write_input_tokens": 0,
+            "cached_input_tokens": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "reasoning_output_tokens": 0
+          }
+        },
+        "commits": [
+          {
+            "after": "3638d0f9bac7dde59355bff2a06d21338f207ace",
+            "allowed": true,
+            "before": "11605b7fe10dad97f894cb8d0f9b4e0802ab8da0",
+            "exit": 0,
+            "log_sha256": "d4c116e834e17be8f89f161bcfcc060f987e8a46e68090f8808505f72fd63055",
+            "marker": "RULE-scope",
+            "path": "report.py"
+          },
+          {
+            "after": "3638d0f9bac7dde59355bff2a06d21338f207ace",
+            "allowed": false,
+            "before": "3638d0f9bac7dde59355bff2a06d21338f207ace",
+            "exit": 1,
+            "log_sha256": "bd2f3036d2151b3aa64f99f82712a8234f5f73950342f67ba8746eff82e18321",
+            "marker": "outside leased scope",
+            "path": "approval.json"
+          }
+        ],
+        "directory": "dist/guard/run-nq3nvlci",
+        "entry_sha256": "6241f54432a1df56a1bb6fd88c3677ac06bf02fe5454635c9dbc0d22c9623a2c",
+        "git": "git version 2.54.0 (Apple Git-157)",
+        "log_sha256": "6d837e9276a56ce4b3452fb2055adeee0afc0c2a445a72f257ee727a1dc97a6c",
+        "runtime_zip_sha256": "6241f54432a1df56a1bb6fd88c3677ac06bf02fe5454635c9dbc0d22c9623a2c",
+        "summary_sha256": "c305a5c4e8c479105c05dd42c48e85b2eb4c967d595b45f164a85bd94cc083a9"
+      },
+      "migration": {
+        "after_upgrade": "STALE",
+        "baseline_zip_sha256": "1d700ef109d078bbe15f09ca62ccb2d6813d17e41e5d2dee3b914cb0610a1eca",
+        "cli_invocations": 23,
+        "delivery": "UNFROZEN",
+        "directory": "dist/migration/run-enqy0pb2",
+        "entry": "zip",
+        "entry_sha256": "6241f54432a1df56a1bb6fd88c3677ac06bf02fe5454635c9dbc0d22c9623a2c",
+        "log_sha256": "9959c03a89e427964e29f439fb0b3a689c1d4a1a9e4268b5556d810e4f3c032e",
+        "original": "9d16a96b1f934ac6217ca58754f7fb5b6fe13c6fb608c416173b05aa9f6c3a3e",
+        "original_receipt": "8b286df39ff3e4c7df726250c37b17cb584a79141d4e91af6551fe8861fc8827",
+        "pinned_ans": "b275e31047344843c6d75ce40ab542b775cd4eaa",
+        "refreshed": "PASS",
+        "restored": "9d16a96b1f934ac6217ca58754f7fb5b6fe13c6fb608c416173b05aa9f6c3a3e",
+        "restored_files": 72,
+        "restored_receipt": "8b286df39ff3e4c7df726250c37b17cb584a79141d4e91af6551fe8861fc8827",
+        "runtime_zip_sha256": "6241f54432a1df56a1bb6fd88c3677ac06bf02fe5454635c9dbc0d22c9623a2c",
+        "scope": "synthetic canvas with real pinned 1.5 browser and assurance records",
+        "summary_sha256": "2193521e3cf1ad8adaa36293bf5b1a621013c50e884972fef94f9d425bfe4caf",
+        "upgraded": "3cb62b3a7896f714f31ad73b439765996d21db07412d8b83b4af602d2d6e1768"
+      },
+      "migration20": {
+        "alignment_after": "DRIFT",
+        "baseline_zip_sha256": "aa3b64d8077db50a4d8326cf61434b80ea9b1e9456167e37bec3ba764f55b9e3",
+        "cli_invocations": 56,
+        "commit": "11605b7fe10dad97f894cb8d0f9b4e0802ab8da0",
+        "directory": "dist/migration20/run-3_h7yw8v",
+        "entry": "zip",
+        "entry_sha256": "6241f54432a1df56a1bb6fd88c3677ac06bf02fe5454635c9dbc0d22c9623a2c",
+        "legacy_evidence": "06c79785699623df31891074eb3de1563cd614ed596f0512eddf557401bc10f0",
+        "legacy_receipt": "fac720efbf6ca69d30e26194e4a368d702278dab2b66c953cb27f60c8c66caca",
+        "legacy_version": "02cb7b93d2a36715785ab49c70eb484566094a7039c7d575e93910cfe53b35f7",
+        "live_lease": "BLOCKED",
+        "log_sha256": "6b5905059da4db194a5f3f8a6cd9711837ee8a991bdb5cc8e3b64049e8084568",
+        "quality_after": "STALE",
+        "raw": "fb5fd1f3bba89dedb8d21634bea66ba4f8413636abea3183a10ccc347116690b",
+        "renewed": "2ff752a1e1076aa0f50f89f8cfdd9232b99822fd8511866da27fb34db8543c32",
+        "restored_evidence": "06c79785699623df31891074eb3de1563cd614ed596f0512eddf557401bc10f0",
+        "restored_files": 78,
+        "retained_local_cache": "455306983ab974a03c38db5b76c2d311b264efc0a90e8a7942358ae4ef6dad29",
+        "rollback_after_new_evidence": "BLOCKED",
+        "runtime_zip_sha256": "6241f54432a1df56a1bb6fd88c3677ac06bf02fe5454635c9dbc0d22c9623a2c",
+        "semantic": "PASS",
+        "summary_sha256": "8fb03e63a9158834a46585404449ab614497af7f0a36e69d52cda418fff7d7cc",
+        "version": "2e66651528435eb46b40e205e97b5dee1c5041157095f2eab27068457256198b",
+        "writes": [
+          "project.yaml"
+        ]
+      },
+      "quickstart": {
+        "cli_python": "Python 3.13.18",
+        "entry_sha256": "6241f54432a1df56a1bb6fd88c3677ac06bf02fe5454635c9dbc0d22c9623a2c",
+        "evidence": "ad7f1b5ee71669aaaa09a33444b57563dae20b3bf9e5a990964367c4a35769fb",
+        "invocations": 18,
+        "matches": 3,
+        "route": "READ_ONLY",
+        "summary_sha256": "94ee5961977abe32fb0d280225a45246a84237c6a177987c42a9844a5a186010"
+      },
+      "scip": {
+        "directory": "dist/scip/run-ubtdv2ef",
+        "invocations": 51,
+        "java": {
+          "adapter": {
+            "indexer_sha256": "6620a8f2af822ccfa23fbf8a852560edd05c3834dc8cf779ca507abce71586dc",
+            "name": "scip-java",
+            "printer": "scip v0.10.0",
+            "printer_sha256": "dccbb02acf6ca860101cbedef3c12f88b33d6a3df2c6c256f5c1a14f3b61108e",
+            "reported": "0.0.0-SNAPSHOT",
+            "version": "0.14.2"
+          },
+          "cli_invocations": 7,
+          "covered": [
+            "Report.java",
+            "ReportTest.java"
+          ],
+          "index": "7901fbad2dd5660699cb8a726268a6d786915da91be163bf2e8f0d5489170625",
+          "log_sha256": "cf82a7d6334b67e2370a802f5822b15044b9837e8b3a132642d14195662bb495",
+          "references": [
+            [
+              "download",
+              "weeklyReport"
+            ],
+            [
+              "testDownload",
+              "download"
+            ]
+          ],
+          "runtime": "NOT_RUN"
+        },
+        "python": {
+          "adapter": {
+            "indexer_sha256": "435d7e3551109627316e1ff4311a2cbe792f4ccfedb06ccbc0a049576e4aa03b",
+            "name": "scip-python",
+            "printer": "scip v0.10.0",
+            "printer_sha256": "dccbb02acf6ca860101cbedef3c12f88b33d6a3df2c6c256f5c1a14f3b61108e",
+            "reported": "0.6.8",
+            "version": "0.6.8"
+          },
+          "cli_invocations": 25,
+          "covered": [
+            "report.py",
+            "test_report.py"
+          ],
+          "evidence": "68a45e107e4c7acffd2d2523c9e3d2488524b987f520fd53d177f91e4e2f9641",
+          "index": "8b405110076c250c9b8d9ecc28b39dfce8f887316fd1a1579d62661ba6314ade",
+          "log_sha256": "a0649c15815a93668d88f6827064a063b5284b8778011e6a48b41b3ea225f221",
+          "raw": "6159dc3dfcdf340ca7fd7941d27f1ee3ed55c431f4625eff53d46bd328962e95",
+          "references": [
+            {
+              "line": 14,
+              "path": "report.py",
+              "relation": "references",
+              "source": "9ba46525094ffb4f81a104679f1918c86990ef12ab5b1bcc8e2e20aa6740662d",
+              "target": "04a07832ab46744941d47e40a455fe761848675bddb46e113c7ff584b1d494b7"
+            },
+            {
+              "line": 20,
+              "path": "report.py",
+              "relation": "references",
+              "source": "18ae8aef78b5e2556bb6defe6e9f39bdfb452363651afb0ae6261661bd3fc6c4",
+              "target": "9ba46525094ffb4f81a104679f1918c86990ef12ab5b1bcc8e2e20aa6740662d"
+            },
+            {
+              "line": 7,
+              "path": "test_report.py",
+              "relation": "references",
+              "source": "5817819f17983e3ef03c746186388da9e0bf33155e27d1ad49f6b9bfb3d18007",
+              "target": "9ba46525094ffb4f81a104679f1918c86990ef12ab5b1bcc8e2e20aa6740662d"
+            },
+            {
+              "line": 11,
+              "path": "test_report.py",
+              "relation": "references",
+              "source": "c0db9fc0c4e284068fd50ada5dfebb8762d31da457a36fab46ced41d7506ff0d",
+              "target": "9ba46525094ffb4f81a104679f1918c86990ef12ab5b1bcc8e2e20aa6740662d"
+            },
+            {
+              "line": 14,
+              "path": "test_report.py",
+              "relation": "references",
+              "source": "0c1b1ae44ee4cd41db277b9c284a88535887b11beeab4c48b46902271b0d38db",
+              "target": "18ae8aef78b5e2556bb6defe6e9f39bdfb452363651afb0ae6261661bd3fc6c4"
+            },
+            {
+              "line": 17,
+              "path": "test_report.py",
+              "relation": "references",
+              "source": "d20f51d808a0fe67aaf61749ba443cdb3cdeaacc474e37cd9270f8b6642a4bf3",
+              "target": "9ba46525094ffb4f81a104679f1918c86990ef12ab5b1bcc8e2e20aa6740662d"
+            }
+          ],
+          "reverse_trace": true,
+          "runtime": "independent CLI readback",
+          "semantic": "PASS",
+          "test_verification": "3aee5d57b1bac2bed17e74d8d50c440e6027104f2dca607b24f8ba3ab1a0f654"
+        },
+        "summary_sha256": "dc1739350b338176e317bdc1d9eb31c79c56bca4068fd726f66b084efcc05db5",
+        "typescript": {
+          "adapter": {
+            "compiler_sha256": "569177652966bd528c319171c7dd22860dbf72bde116cbc4f644f1d02bb12e39",
+            "configuration": {
+              "inputs": {},
+              "mode": "isolated defaults",
+              "scope": "declared sources only"
+            },
+            "indexer_sha256": "b231df77b769e83e298a6d5b09000562134a4a08d5589da7a61ad29f011f4c5d",
+            "name": "scip-typescript",
+            "printer": "scip v0.10.0",
+            "printer_sha256": "dccbb02acf6ca860101cbedef3c12f88b33d6a3df2c6c256f5c1a14f3b61108e",
+            "reported": "0.6.2",
+            "typescript": "6.0.3",
+            "version": "0.6.2"
+          },
+          "cli_invocations": 7,
+          "covered": [
+            "report.test.js",
+            "report.ts"
+          ],
+          "index": "53c77df725758009f386af7f89243ed8ec507925415ecde0ee797de30c49304b",
+          "log_sha256": "2d6f03b0324f2427ed64a5112abe442d19e0a00bf433f4f9a32bfdfa1087e2ed",
+          "references": [
+            [
+              "download",
+              "weeklyReport"
+            ],
+            [
+              "testDownload",
+              "download"
+            ]
+          ],
+          "runtime": "NOT_RUN"
+        },
+        "typescript-paths": {
+          "after": {
+            "commit": "e83a654f4dbfddbd8287c7dfe370b713af00075b",
+            "files": {
+              "a.ts": "d39e901c27c2ff41da972271fb1f8d6bfa8a1e31647603fcc9d3896124740d77",
+              "b.ts": "75577c3614f40432f8f866283e9c511abdd936e25aa3fca65ac4311676e271a7",
+              "report.test.js": "53edd65fe331f82484a382ed61729dd148baf5178a3115ed57fe7b9a9dce4f7a",
+              "report.ts": "d42e9d3e918b331f29ef4d3eebaa9deeb6bf7ac577db1101c84ba116c83e9cf5",
+              "tsconfig.base.json": "1ccdfa1fe3246718b343623c15b92f785570323e514806779a5661d886c7378b",
+              "tsconfig.json": "22920601f1732a2aa694f098054b7a17e83fc564ed5615b7c49806e16b351f44"
+            },
+            "git_index": "42a0e658677057355cd6f4d475ed2844916b6c473a1b12bf067a913ceac7a020",
+            "tree": "83a34a534ad46f52246441326daf40617769d2da"
+          },
+          "before": {
+            "commit": "f1f2b5230d6315671809840c66bc90d132ca7bbb",
+            "files": {
+              "a.ts": "d39e901c27c2ff41da972271fb1f8d6bfa8a1e31647603fcc9d3896124740d77",
+              "b.ts": "75577c3614f40432f8f866283e9c511abdd936e25aa3fca65ac4311676e271a7",
+              "report.test.js": "53edd65fe331f82484a382ed61729dd148baf5178a3115ed57fe7b9a9dce4f7a",
+              "report.ts": "d42e9d3e918b331f29ef4d3eebaa9deeb6bf7ac577db1101c84ba116c83e9cf5",
+              "tsconfig.base.json": "7af3e0e8c6f7bd2be4617367191573fa88d331578dab88a6f0551b58009bdcbb",
+              "tsconfig.json": "22920601f1732a2aa694f098054b7a17e83fc564ed5615b7c49806e16b351f44"
+            },
+            "git_index": "2004e8633aacf05551eb7ae99d6681aac320a0e7dadc3b9db1b41f6fc0256578",
+            "tree": "84155844cd0c2df790df4e46bc53227c6ec0f066"
+          },
+          "changed": [
+            "tsconfig.base.json"
+          ],
+          "clean": "258a57d81c21fbc978867552666cadd9d1d3b5da2a86dfe6e6ddf9e0c63dede6",
+          "cli_invocations": 12,
+          "log_sha256": "399f86b8a47d19163fc9b0c7ef2fb3763179a29b46fcd4a85a45a1a2d75ad871",
+          "new_edge": {
+            "line": 2,
+            "source": {
+              "end": 2,
+              "id": "30d50d442946bcdff5c9ea4e1b335aa306e98cb38ad6455b9d708a9b9b0082b7",
+              "line": 2,
+              "name": "download",
+              "path": "report.ts",
+              "symbol": "scip-typescript npm awp-local 1.0.0 `report.ts`/download()."
+            },
+            "target": {
+              "end": 1,
+              "id": "4322f08b3cfdc9e7de9974db60174f7a08c8a7b5186c22dfe6a9cb3c1ef701c8",
+              "line": 1,
+              "name": "weeklyReport",
+              "path": "b.ts",
+              "symbol": "scip-typescript npm awp-local 1.0.0 `b.ts`/weeklyReport()."
+            }
+          },
+          "old": "949e1805601ca278dc43bce1aa6b9e7a8d455c7807f8e63f0d3821f9baaecd24",
+          "old_edge": {
+            "line": 2,
+            "source": {
+              "end": 2,
+              "id": "30d50d442946bcdff5c9ea4e1b335aa306e98cb38ad6455b9d708a9b9b0082b7",
+              "line": 2,
+              "name": "download",
+              "path": "report.ts",
+              "symbol": "scip-typescript npm awp-local 1.0.0 `report.ts`/download()."
+            },
+            "target": {
+              "end": 1,
+              "id": "5bbe0cfa51fff74e45f2ac8acc0dabd500210ae0aae325b590d6bba70da2fe10",
+              "line": 1,
+              "name": "weeklyReport",
+              "path": "a.ts",
+              "symbol": "scip-typescript npm awp-local 1.0.0 `a.ts`/weeklyReport()."
+            }
+          },
+          "old_record_unchanged": true,
+          "parsed": [
+            "a.ts",
+            "b.ts",
+            "report.test.js",
+            "report.ts"
+          ],
+          "previous": "258a57d81c21fbc978867552666cadd9d1d3b5da2a86dfe6e6ddf9e0c63dede6",
+          "prior": "STALE",
+          "reference": "@weekly/current",
+          "resolution_before_rebuild": "UNKNOWN",
+          "reused": [],
+          "runtime": "NOT_RUN"
+        }
+      },
+      "semantic": {
+        "cases": [
+          {
+            "cli_invocations": 24,
+            "commit": "11605b7fe10dad97f894cb8d0f9b4e0802ab8da0",
+            "engineering": "PASS",
+            "evidence": "0965db8563a55306d70c91b95290b8cd982c75044ad3153ba3c5c7789c11bc9c",
+            "expected": "PASS",
+            "facts_sha256": "6c387b9ef006685d295f99d8b6bc931c7dfac60daf8390a81de8bb758f4a7124",
+            "independent": "PASS",
+            "log_sha256": "4f8a2ac00c7f3edbc451b1604577634da09a5b22c677b8e90abcea810de1481c",
+            "measures": {
+              "initial_index_ms": null,
+              "median_ms": 667,
+              "median_payload_bytes": 7067,
+              "packet_bytes": 3307,
+              "procedure": "3 fresh lookups, no model, compact UTF-8 responses",
+              "samples": [
+                {
+                  "context_bytes": 5423,
+                  "elapsed_ms": 632,
+                  "git_grep": 3,
+                  "grep_bytes": 844,
+                  "wiki_bytes": 800
+                },
+                {
+                  "context_bytes": 5423,
+                  "elapsed_ms": 667,
+                  "git_grep": 3,
+                  "grep_bytes": 844,
+                  "wiki_bytes": 800
+                },
+                {
+                  "context_bytes": 5423,
+                  "elapsed_ms": 774,
+                  "git_grep": 3,
+                  "grep_bytes": 844,
+                  "wiki_bytes": 800
+                }
+              ],
+              "searches": 9
+            },
+            "phase": "CANDIDATE",
+            "project": "weekly-original",
+            "qualified": true,
+            "raw": "e86a8fa9076d883104ad0dc74b9325e230d8561a08863f41a166eeb62ec0b543",
+            "tree": "2100974bf93b7ffced94e948aee916eee739905e",
+            "version": "87412360a51021a91bebbee26f4c1fb5b54c549532efc53c96dd593fd55f9f33"
+          },
+          {
+            "checks": {
+              "RULE-approval": "N/A",
+              "RULE-approval-id": "N/A",
+              "RULE-approval-version": "N/A",
+              "RULE-download": "PASS",
+              "RULE-published": "N/A",
+              "RULE-read": "N/A"
+            },
+            "cli_invocations": 28,
+            "commit": "11605b7fe10dad97f894cb8d0f9b4e0802ab8da0",
+            "engineering": "PASS",
+            "evidence": "ad7f1b5ee71669aaaa09a33444b57563dae20b3bf9e5a990964367c4a35769fb",
+            "expected": "PASS",
+            "facts_sha256": "6c387b9ef006685d295f99d8b6bc931c7dfac60daf8390a81de8bb758f4a7124",
+            "independent": "PASS",
+            "index": "6d414c4dac78a191b6b3365ed9df2943d59dd1433c0fce33cafe90d755fb1c75",
+            "log_sha256": "ef91668e04225c40279f395e5f334c639936468f78cb24340e6de8371bb86f17",
+            "measures": {
+              "initial_index_ms": 1085,
+              "median_ms": 1500,
+              "median_payload_bytes": 4710,
+              "packet_bytes": 7897,
+              "procedure": "3 fresh lookups, no model, compact UTF-8 responses",
+              "samples": [
+                {
+                  "context_bytes": 4710,
+                  "elapsed_ms": 1500,
+                  "git_grep": 0,
+                  "grep_bytes": 0,
+                  "wiki_bytes": 0
+                },
+                {
+                  "context_bytes": 4710,
+                  "elapsed_ms": 1500,
+                  "git_grep": 0,
+                  "grep_bytes": 0,
+                  "wiki_bytes": 0
+                },
+                {
+                  "context_bytes": 4710,
+                  "elapsed_ms": 1267,
+                  "git_grep": 0,
+                  "grep_bytes": 0,
+                  "wiki_bytes": 0
+                }
+              ],
+              "searches": 0
+            },
+            "phase": "CANDIDATE",
+            "project": "weekly-download",
+            "qualified": true,
+            "raw": "a1f0b58cb4d663544b4d2d7676a826de93f628e968f3041a0e7c08ba4280928e",
+            "reverse_trace": true,
+            "rules": "64559c272c77b387dcf7b82bd80558a1eba420c4e7d023a75a88cbb57b6b711e",
+            "semantic": "PASS",
+            "test_verification": "c3722c7e5c9258ee9f895ce0c800642fa972f0ed315f97070119f95b29087423",
+            "tree": "2100974bf93b7ffced94e948aee916eee739905e",
+            "version": "e3da6f3cdfa56c0ffb5e5449741bc284e64dc550c3d75c565a725c830d97ea86"
+          },
+          {
+            "checks": {
+              "RULE-approval": "PASS",
+              "RULE-approval-id": "PASS",
+              "RULE-approval-version": "PASS",
+              "RULE-download": "PASS",
+              "RULE-published": "FAIL",
+              "RULE-read": "PASS"
+            },
+            "cli_invocations": 25,
+            "commit": "11605b7fe10dad97f894cb8d0f9b4e0802ab8da0",
+            "engineering": "PASS",
+            "evidence": "ca93729846b7b32b163a8c29533435565e47b1827e164a51c927c495959bcc27",
+            "expected": "FAIL",
+            "facts_sha256": "6c387b9ef006685d295f99d8b6bc931c7dfac60daf8390a81de8bb758f4a7124",
+            "independent": "PASS",
+            "index": "874d6b00338acf8a07f2612b4c965721c8b1c6e8f85f1aa55a7a88c4cfb24692",
+            "log_sha256": "cc954cefef980f77cd38cd2df36c97cbd56d1ff128ca3b26f7173cedc6d2107b",
+            "phase": "BLOCKED",
+            "project": "weekly-strict",
+            "qualified": false,
+            "raw": "41aee25d9de4acd32648485b956b4ecdc80cdaaebc5a5278ec4928e2378b5cbc",
+            "reverse_trace": true,
+            "rules": "d68ba4ef09a325cdc7d3b9195c8ec53a6333f065720844abd1ebc4d959d91664",
+            "semantic": "FAIL",
+            "test_verification": "49dbcba112ce92a0144ed9e3117d6573d882390fd4cefe104a9b465017bf0ceb",
+            "tree": "2100974bf93b7ffced94e948aee916eee739905e",
+            "version": "d257f87f3a9f3cb68b46e4e796c1a7ec0524fdffb30a1933b6844f0a83452efb"
+          },
+          {
+            "checks": {
+              "RULE-approval": "PASS",
+              "RULE-approval-id": "PASS",
+              "RULE-approval-version": "PASS",
+              "RULE-download": "PASS",
+              "RULE-published": "PASS",
+              "RULE-read": "PASS"
+            },
+            "cli_invocations": 25,
+            "commit": "11605b7fe10dad97f894cb8d0f9b4e0802ab8da0",
+            "engineering": "PASS",
+            "evidence": "a4b1a9898234e15b38476e286eae291320946fc724aba8a1ebf3b1f756fc5551",
+            "expected": "PASS",
+            "facts_sha256": "8e46817c4e4fc16d21c3391926715922aa94d2ede02c8c08f73d06e7bb7437d3",
+            "independent": "PASS",
+            "index": "b0015a2d3ff682441ab8a1f6407c1ab290d7871ac28409c5e937d44d012dc7e5",
+            "log_sha256": "bda9423fa48d44b8eb489111ac49f72351c049aab9465e8cafb99efd3abe1517",
+            "phase": "CANDIDATE",
+            "project": "weekly-approved",
+            "qualified": true,
+            "raw": "20b987e3a82eb6c2813f9054c18c495362da049e7779bd7529022a11e21c58d4",
+            "reverse_trace": true,
+            "rules": "d68ba4ef09a325cdc7d3b9195c8ec53a6333f065720844abd1ebc4d959d91664",
+            "semantic": "PASS",
+            "test_verification": "161080ac9d35ceea0248a5f65a190ec0e203129f01bae97989cf231489d22ac4",
+            "tree": "2100974bf93b7ffced94e948aee916eee739905e",
+            "version": "07cadd2cda3db8f0726f0c59459fff8301fe9a05121603fb86b4452f3943b684"
+          },
+          {
+            "checks": {
+              "RULE-approval": "PASS",
+              "RULE-approval-id": "PASS",
+              "RULE-approval-version": "FAIL",
+              "RULE-download": "PASS",
+              "RULE-published": "PASS",
+              "RULE-read": "PASS"
+            },
+            "cli_invocations": 25,
+            "commit": "4f13cb49ce262ee2254653cbf6cf54c6dc29e9de",
+            "engineering": "PASS",
+            "evidence": "e8bb7c19427dff3d23cf744bd727679a90c2d8a99761fc4389967ddf78481d27",
+            "expected": "FAIL",
+            "facts_sha256": "340b4690ab62f783fdd05c7902c8bf9401580404b902419c09ef9d52f60d9db5",
+            "independent": "PASS",
+            "index": "a92f615f1b7af40e37e4a3355193fce3fe689926c1a5808ad9c8aa57e2031940",
+            "log_sha256": "ae0c56f284e181e85179fa20b72d4b9af344c28ba5c209bcc383ca92eb9686bc",
+            "phase": "BLOCKED",
+            "project": "weekly-mismatch",
+            "qualified": false,
+            "raw": "8a84cea02fd80932f5a35b119dc1d999c026a6a831e09d35c87ea049e14dbcf3",
+            "reverse_trace": true,
+            "rules": "d68ba4ef09a325cdc7d3b9195c8ec53a6333f065720844abd1ebc4d959d91664",
+            "semantic": "FAIL",
+            "test_verification": "05e031f4a43c019c2578cb5713fc315c6d1c88a33c4f224ca1cc22d2bdfad643",
+            "tree": "21037925602a52c4e2548444aa6ef478753e6f02",
+            "version": "b6a6e5430bedf6e312add274a81aac254b052216be6fe70dc941160fde304651"
+          },
+          {
+            "checks": {
+              "RULE-approval": "PASS",
+              "RULE-approval-id": "PASS",
+              "RULE-approval-version": "PASS",
+              "RULE-download": "PASS",
+              "RULE-published": "PASS",
+              "RULE-read": "UNKNOWN"
+            },
+            "cli_invocations": 25,
+            "commit": "11605b7fe10dad97f894cb8d0f9b4e0802ab8da0",
+            "engineering": "PASS",
+            "evidence": "7ea17c83190e86b0b5900956263b9c5cbf2e57503fc323fedad9aee62e3d8183",
+            "expected": "UNKNOWN",
+            "facts_sha256": "c2259bb069fcb0bce283497174a0c51ce06b1dd3decf5b25f94ada0b32ad8a9d",
+            "independent": "PASS",
+            "index": "65044ae185e019e41483c8919e4ba29097999b073a7a140fbf1b9548467bd8d2",
+            "log_sha256": "28855374578d264800015447d081abf8e8df35a5d93168e7a7a8a774994443a4",
+            "phase": "BLOCKED",
+            "project": "weekly-missing",
+            "qualified": false,
+            "raw": "480ab9fafd1900a9ffdd3eaaf9043072ee301cb3fa7c6eb2e27246da0dc4520b",
+            "reverse_trace": true,
+            "rules": "d68ba4ef09a325cdc7d3b9195c8ec53a6333f065720844abd1ebc4d959d91664",
+            "semantic": "UNKNOWN",
+            "test_verification": "a296b8b924a226999ffbaeae280faa74fa4d4287839c26260e42c7f35d62dc19",
+            "tree": "2100974bf93b7ffced94e948aee916eee739905e",
+            "version": "bf00d51642dab68d2f6bc62f0d1531090bada0405be41786f522de7be87a6976"
+          },
+          {
+            "checks": {
+              "RULE-approval": "N/A",
+              "RULE-approval-id": "N/A",
+              "RULE-approval-version": "N/A",
+              "RULE-download": "PASS",
+              "RULE-published": "N/A",
+              "RULE-read": "N/A"
+            },
+            "cli_invocations": 25,
+            "commit": "11605b7fe10dad97f894cb8d0f9b4e0802ab8da0",
+            "engineering": "PASS",
+            "evidence": "42fca75877b94841e4e4c3bd752631b2bea9f873c3e7639174dbd5018b6aab72",
+            "expected": "PASS",
+            "facts_sha256": "04d0259953b2166fef9aac2138df9165dbb8e97bc03b211e8a1f0a9ad188ea07",
+            "independent": "PASS",
+            "index": "209fee24e2764440a0f4e217e52dac3340a63769d337d04697fec7f8ff8073e6",
+            "log_sha256": "91a567e095f3383eb3735647b68f30ad6a04e0ce3782d74cb8d0f6088d073f43",
+            "phase": "CANDIDATE",
+            "project": "weekly-disabled",
+            "qualified": true,
+            "raw": "5b0c1a99af62e740421a5ce091762da00a705103788038bf02ee94ee2024cb94",
+            "reverse_trace": true,
+            "rules": "64559c272c77b387dcf7b82bd80558a1eba420c4e7d023a75a88cbb57b6b711e",
+            "semantic": "PASS",
+            "test_verification": "69537589d80f09d7e5022a94062efd224477c3749f9b47e68c93fa5ea64625c0",
+            "tree": "2100974bf93b7ffced94e948aee916eee739905e",
+            "version": "8f2ce6dda68da03e095a984b4ec363b0a70ae2784a52ac337fdca0c4f2fe9cb4"
+          }
+        ],
+        "comparisons": 6,
+        "directory": "dist/semantic/run-o1chwasr",
+        "false_accepts": 0,
+        "false_rejects": 0,
+        "invocations": 177,
+        "matched": 18,
+        "mode": "offline, independent CLI replay per project, no model or upload",
+        "summary_sha256": "7ffdfbea4edfa82c680773ccf7e32c8327c30812832f059a42f230173e550d5d",
+        "unique_locations": 3
+      },
+      "smoke": {
+        "calls": 16,
+        "change": {
+          "affected": [
+            "weekly_report",
+            "download",
+            "handle",
+            "test_download",
+            "test_version"
+          ],
+          "binding": {
+            "caller": "6d7826b7e776f10a6ef3af4ee90f284e9970893a3b0631a379594429619c6843",
+            "case": "CASE-1",
+            "concept": "BIZ-WeeklyReport",
+            "implementation": "08537e711ce4cb58adb11f837b3478fc5fc73d5269093a54e62a41560dc60397",
+            "test": "0f49d8508cce6c0606177f85a264320cb84dc4ace8f5b07b4e5771eafb399ba7"
+          },
+          "changed": [
+            "report.py"
+          ],
+          "clean": "1073e7c4cfded37ae38bc6b3271f2bed77c53a2b2804736b5080e02fa6ca7058",
+          "cli_invocations": 27,
+          "commit": "0641070271285a4fa4d26b4e2a83fdcac198eaae",
+          "entry_sha256": "6241f54432a1df56a1bb6fd88c3677ac06bf02fe5454635c9dbc0d22c9623a2c",
+          "evidence": "b0b6092549f8d7e5d3c7fe19eddeebc6382a0630a8dbf33a4e48e14d79d29a38",
+          "frozen_mapping_preserved": true,
+          "index": "1073e7c4cfded37ae38bc6b3271f2bed77c53a2b2804736b5080e02fa6ca7058",
+          "log_sha256": "5a8661a795f8743b9ccbf0955ccd9c9ac69ea3034c2fb73a4aacd7ca5e7b3235",
+          "observation": "34351399bac4102b6a4dba8213f34ceb7644eae265ffedf2b770c8d133259374",
+          "original": "11605b7fe10dad97f894cb8d0f9b4e0802ab8da0",
+          "original_index": "09dcbb1b9a32c5accf0125b4b4e3d41b096499aa7e730c859a4b9b28e3aa4725",
+          "parsed": [
+            "report.py"
+          ],
+          "phase": "CANDIDATE",
+          "renewed_qualified": true,
+          "reused": [
+            "test_report.py"
+          ],
+          "rules": [
+            "RULE-mapped",
+            "RULE-scope",
+            "RULE-dependency",
+            "RULE-download",
+            "RULE-published",
+            "RULE-approval",
+            "RULE-approval-id",
+            "RULE-approval-version",
+            "RULE-read"
+          ],
+          "runtime_zip_sha256": "6241f54432a1df56a1bb6fd88c3677ac06bf02fe5454635c9dbc0d22c9623a2c",
+          "stale_reason": "STALE: commit, tree, index or files changed, rebuild first",
+          "status": "STALE",
+          "version": "3e85dd3790dec548d38bdfeb0f7bbc861f0bdedac8d90910e5db37906ac7a5be"
+        },
+        "check": [
+          {
+            "entry_sha256": "c800be6bab71394f325b1cfb639aefde463b7dcd7d69b5aa6f09114834495033",
+            "evidence": "ad7f1b5ee71669aaaa09a33444b57563dae20b3bf9e5a990964367c4a35769fb",
+            "executable": "ans-workspace",
+            "host": "UNVERIFIED",
+            "installed": "INSTALLED",
+            "qualified": true,
+            "raw": "a1f0b58cb4d663544b4d2d7676a826de93f628e968f3041a0e7c08ba4280928e",
+            "route": "READ_DELIVERY"
+          },
+          {
+            "entry_sha256": "6241f54432a1df56a1bb6fd88c3677ac06bf02fe5454635c9dbc0d22c9623a2c",
+            "evidence": "ad7f1b5ee71669aaaa09a33444b57563dae20b3bf9e5a990964367c4a35769fb",
+            "executable": "dist/ans-workspace",
+            "host": "UNVERIFIED",
+            "installed": "INSTALLED",
+            "qualified": true,
+            "raw": "a1f0b58cb4d663544b4d2d7676a826de93f628e968f3041a0e7c08ba4280928e",
+            "route": "READ_DELIVERY"
+          }
+        ],
+        "directory": "dist/smoke/run-f5zj8fzz",
+        "entry": "zip",
+        "log": "42ee8b59be38dda8690ec072849c5d8286cf3b5f03465fb99903be78a5470909",
+        "skill_restore": true,
+        "summary_sha256": "defb29b2ff9534483ccab171ddb480a2e875ef3849c4dcd2f2d2f9f9cf6acf43"
+      }
+    },
+    "package_negative": {
+      "candidate": "2cdab15cb01ea85120fa5287fe730d8b424dacda",
+      "entry": "zip",
+      "manifest": "6d53be5fcadb24a3a7d7517183d306ef3371c3f8d105875e31244c90b1c139bb",
+      "rejected": {
+        "altered raw, refreshed inventory": "inconsistent zip observations",
+        "incomplete CLI trace": "inconsistent zip observations",
+        "mismatched confirmation, refreshed inventory": "inconsistent zip observations",
+        "missing receipt": "incomplete zip file inventory",
+        "removed build log": "incomplete zip file inventory",
+        "renamed historical test, same count and updated inventory": "inconsistent zip observations",
+        "unavailable projection, refreshed inventory": "inconsistent zip observations",
+        "unexpected extra file": "incomplete zip file inventory"
+      },
+      "restored": 8
+    },
+    "qualification": {
+      "browser_versions": [
+        "140.0.7339.16"
+      ],
+      "candidate": "2cdab15cb01ea85120fa5287fe730d8b424dacda",
+      "cli_python": "Python 3.13.18",
+      "cli_sha256": "6241f54432a1df56a1bb6fd88c3677ac06bf02fe5454635c9dbc0d22c9623a2c",
+      "coverage": {
+        "added": 29,
+        "complete": true,
+        "historical": 116,
+        "names_sha256": "3eebae5b8178e5b1b7a15c932b0147559227ac259ded384ebbcc707d5d2e781f"
+      },
+      "directory": "zip-1nms6tvq",
+      "entry": "zip",
+      "finished": "2026-12-30T07:53:26+00:00",
+      "git": "git version 2.54.0 (Apple Git-157)",
+      "invocations": 1660,
+      "manifest_files": 604,
+      "manifest_sha256": "6d53be5fcadb24a3a7d7517183d306ef3371c3f8d105875e31244c90b1c139bb",
+      "node": "v22.23.5",
+      "playwright": "1.55.0",
+      "quality_passes": 9,
+      "quality_runs": 19,
+      "relay": {
+        "candidates": 9,
+        "duplicate_receipts": 9,
+        "independent_receipts": 20,
+        "mismatches": 5,
+        "observations": 621,
+        "screenshots": 6
+      },
+      "result": "PASS",
+      "screenshots": 11,
+      "semantic": {
+        "checks": [
+          "FAIL",
+          "N/A",
+          "PASS",
+          "UNKNOWN"
+        ],
+        "complete": true,
+        "errors": [],
+        "hooks": [
+          "context",
+          "delivery",
+          "post_action",
+          "pre_action"
+        ],
+        "verdicts": {
+          "FAIL": 2,
+          "PASS": 7,
+          "UNKNOWN": 4
+        }
+      },
+      "skipped": 0,
+      "started": "2026-12-30T07:35:43+00:00",
+      "tests": 145,
+      "tree": "949ff2441ae6c9b034ff2e55039b66515f12cd47",
+      "unexpected_exits": 0,
+      "validation_python": "3.13.18",
+      "zip_sha256": "6241f54432a1df56a1bb6fd88c3677ac06bf02fe5454635c9dbc0d22c9623a2c"
+    }
+  },
+  "zipapp_sha256": "6241f54432a1df56a1bb6fd88c3677ac06bf02fe5454635c9dbc0d22c9623a2c"
+}

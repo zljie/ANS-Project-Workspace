@@ -23,6 +23,8 @@ shasum -a 256 -c MANIFEST.sha256
 ./dist/ans-workspace semantic --help
 ~~~
 
+包内[验收报告](VERIFICATION.md)和[工程摘要](EVIDENCE.json)记录已复核的工程提交。发行包旁的 `.verification.md`、`.verification.json` 和 `.SHA256SUMS` 记录含文档的最终提交及完整发行文件。先核对外部摘要中的提交与包内 `COMMIT`，再查对应入口的 `qualification` 和 `offline`。外部核验材料随本地包交付。
+
 源码和可执行单文件要求 POSIX、Git、Python 3.9 或更新版本。运行 ANS、浏览器或外部索引器要先准备并核实相应资源。[工具边界](REFERENCES.md)列出核对过的版本和实际命令。本地代码与测试要可信，临时目录不等于完整安全隔离。本轮不修改全局配置、业务仓或用户家目录的 Skill。
 
 ## 从 1.5 或 2.0 升级
